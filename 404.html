@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page not found | Asadbek Nosirjonov</title>
+  <!-- GitHub Pages shows this file at any broken address, so every link here is a full URL. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="https://rootlab-2404.github.io/web-programing/assets/site.css">
+  <link rel="stylesheet" href="assets/site.css"><!-- used only when previewing locally; harmless 404 elsewhere -->
+  <style>
+    .nf { min-height: 70vh; display: grid; place-items: center; padding: 48px 0; }
+    .nf-card { max-width: 640px; width: 100%; padding: 40px 36px; border-radius: 24px; text-align: center; }
+    .big { font-family: var(--display); font-size: clamp(4.5rem, 16vw, 7.5rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; margin: 0; background: linear-gradient(90deg, #0f766e, #134e4a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .nf-card h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); margin: 10px 0 0; }
+    .msg { color: var(--muted); font-size: 1.08rem; margin: 12px 0 0; }
+    .tried { margin: 18px auto 0; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, .8); border: 1px solid rgba(15, 118, 110, .14); font-family: var(--mono); font-size: .88rem; color: var(--text); word-break: break-all; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 24px; }
+    .actions a, .actions button { font: inherit; font-weight: 700; font-size: .95rem; padding: 11px 20px; border-radius: 999px; text-decoration: none; cursor: pointer; border: 1px solid var(--accent); }
+    .actions .go { background: var(--accent); color: #fff; }
+    .actions button { background: #fff; color: var(--accent); }
+    .quick { list-style: none; margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; }
+    .quick a { font-weight: 600; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="https://rootlab-2404.github.io/web-programing/"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="https://rootlab-2404.github.io/web-programing/">Home</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/#weeks">Assignments</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main" class="container nf">
+    <div class="nf-card glass">
+      <p class="big" aria-hidden="true">404</p>
+      <h1>Page not found</h1>
+      <p class="msg" id="msg">This page doesn't exist, or it has moved.</p>
+      <p class="tried">You tried to open: <span id="path">this address</span></p>
+      <div class="actions">
+        <a class="go" href="https://rootlab-2404.github.io/web-programing/">Go to the home page</a>
+        <button type="button" id="back">Go back</button>
+      </div>
+      <nav aria-label="Popular pages">
+        <ul class="quick">
+          <li><a href="https://rootlab-2404.github.io/web-programing/#weeks">Weekly assignments</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/week9container.html">Week 9 · Accessibility</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/week10container.html">Week 10 · Git</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/week11container.html">Week 11 · React</a></li>
+          <li><a href="https://rootlab-2404.github.io/web-programing/team%20files/index.html">Team project</a></li>
+        </ul>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    // Show the address that was tried, and a friendly message picked at random.
+    document.getElementById('path').textContent = decodeURIComponent(window.location.pathname);
+    const messages = [
+      "This page doesn't exist, or it has moved.",
+      "Looks like this link took a wrong turn.",
+      "Even good links break sometimes. Let's get you back on track.",
+      "This page went missing, but the rest of the site is right here.",
+      "Git can't find this one in the history either."
+    ];
+    document.getElementById('msg').textContent = messages[Math.floor(Math.random() * messages.length)];
+    document.getElementById('back').addEventListener('click', () => {
+      if (history.length > 1) history.back();
+      else window.location.href = 'https://rootlab-2404.github.io/web-programing/';
+    });
+  </script>
+</body>
+</html>

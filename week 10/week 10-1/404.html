@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page not found · Asadbek Nosirjonov</title>
+  <!-- GitHub Pages shows this file at any broken address, so links and the stylesheet use full URLs. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700&display=swap">
+  <link rel="stylesheet" href="https://rootlab-2404.github.io/portfolio/style.css">
+  <link rel="stylesheet" href="./style.css"><!-- used only when previewing locally -->
+  <script>
+    try { const t = localStorage.getItem('an-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <style>
+    .nf { min-height: 72vh; display: grid; place-items: center; padding: 48px 0; }
+    .nf-card { max-width: 600px; width: 100%; text-align: center; padding: 40px 32px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; box-shadow: var(--shadow); }
+    .big { font-family: var(--display); font-size: clamp(4.5rem, 16vw, 7rem); font-weight: 700; line-height: 1; letter-spacing: -.04em; color: var(--accent); margin: 0; }
+    .nf-card h1 { font-size: clamp(1.6rem, 4vw, 2rem); margin: 10px 0 0; }
+    .msg { color: var(--muted); font-size: 1.08rem; margin: 12px 0 0; }
+    .tried { margin: 18px auto 0; padding: 10px 14px; border-radius: 12px; background: var(--chip); color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: .88rem; word-break: break-all; }
+    .nf .cta { justify-content: center; }
+    .nf button.btn { font: inherit; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="https://rootlab-2404.github.io/portfolio/" aria-label="Asadbek Nosirjonov, home">AN<span>.</span></a>
+      <nav aria-label="Main">
+        <ul class="menu">
+          <li><a href="https://rootlab-2404.github.io/portfolio/#about">About</a></li>
+          <li><a href="https://rootlab-2404.github.io/portfolio/#projects">Projects</a></li>
+          <li><a href="https://rootlab-2404.github.io/portfolio/#team">Team</a></li>
+          <li><a href="https://rootlab-2404.github.io/portfolio/#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap nf">
+    <div class="nf-card">
+      <p class="big" aria-hidden="true">404</p>
+      <h1>Page not found</h1>
+      <p class="msg" id="msg">This page doesn't exist, or it has moved.</p>
+      <p class="tried">You tried: <span id="path">this address</span></p>
+      <div class="cta">
+        <a class="btn primary" href="https://rootlab-2404.github.io/portfolio/">Back to my portfolio</a>
+        <button type="button" class="btn ghost" id="back">Go back</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <p>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228</p>
+      <a href="https://rootlab-2404.github.io/portfolio/#projects">See my projects</a>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('path').textContent = decodeURIComponent(window.location.pathname);
+    const messages = [
+      "This page doesn't exist, or it has moved.",
+      "Looks like this link took a wrong turn.",
+      "Nothing here, but my projects are just one click away.",
+      "This page went missing. The rest of the portfolio is safe.",
+      "Even Git can't find this one."
+    ];
+    document.getElementById('msg').textContent = messages[Math.floor(Math.random() * messages.length)];
+    document.getElementById('back').addEventListener('click', () => {
+      if (history.length > 1) history.back();
+      else window.location.href = 'https://rootlab-2404.github.io/portfolio/';
+    });
+  </script>
+</body>
+</html>

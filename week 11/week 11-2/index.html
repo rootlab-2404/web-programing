@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 homework: a React Portfolio Gallery with ProjectCard, ProjectList and FilterBar components.">
+  <title>Week 11-2: Portfolio Gallery in React | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./portfolio-gallery/src/App.css">
+  <style>
+    .tree { margin: 0; padding: 18px 20px; border-radius: 14px; background: #0b1a19; color: #d7ebe8; font-family: var(--mono); font-size: .86rem; line-height: 1.7; overflow-x: auto; }
+    .tree b { color: #5eead4; font-weight: 600; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .panel { padding: 24px; border-radius: var(--radius); }
+    .panel h3 { font-size: 1.1rem; margin-bottom: 10px; }
+    .panel ol { margin: 0; padding-left: 20px; }
+    .panel li + li { margin-top: 6px; }
+    .panel code, .lead code { font-family: var(--mono); font-size: .88em; background: rgba(15,118,110,.08); color: var(--accent-ink); padding: 1px 6px; border-radius: 6px; }
+    .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .files a { font-family: var(--mono); font-size: .9rem; }
+    .noscript { padding: 16px; border-radius: 12px; background: #fef3c7; color: #78350f; }
+    @media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><span aria-current="page">Week 11-2</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Homework</span>
+        <h1>Portfolio Gallery in React</h1>
+        <p class="lead">My projects as reusable React components: a <code>ProjectCard</code> for each project, a <code>ProjectList</code> that renders them from an array, and a <code>FilterBar</code> that filters them by technology.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Components</li><li class="tag">Props</li><li class="tag">Lists &amp; keys</li><li class="tag">Filtering</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live gallery</h2><p>Click a technology to filter</p></div>
+        <div id="root"><p class="noscript">Loading React… If nothing appears, JavaScript may be turned off.</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="tree-title">
+        <div class="section-head"><h2 id="tree-title">Component tree</h2><p>Props flow one way: parent to child</p></div>
+        <div class="two">
+<pre class="tree" tabindex="0" aria-label="Component tree"><b>App</b>                 holds the selected filter
+├── <b>FilterBar</b>       buttons: All · HTML · CSS · JavaScript · API · Accessibility
+│     props: technologies, active, counts, onChange
+└── <b>ProjectList</b>     filters the array, shows an empty message if needed
+      └── <b>ProjectCard</b>   × 6, each with a stable key
+            props: title, description, tech, github, demo, type</pre>
+          <div class="panel glass">
+            <h3>Homework checklist</h3>
+            <ol>
+              <li><strong>React project</strong> <code>portfolio-gallery</code>: full create-react-app source below.</li>
+              <li><strong>ProjectCard</strong>: title, description, tech stack, GitHub link and demo link.</li>
+              <li><strong>ProjectList</strong>: renders an array of 6 cards with <code>.map()</code> and keys.</li>
+              <li><strong>FilterBar</strong>: filters cards by technology and shows a count for each.</li>
+              <li><strong>Submit</strong>: GitHub repo URL on Cybercampus.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="src-title">
+        <div class="section-head"><h2 id="src-title">create-react-app source</h2><p>The same components as separate files</p></div>
+        <div class="two">
+          <div class="panel glass">
+            <h3>Files</h3>
+            <ul class="files">
+              <li><a href="./portfolio-gallery/src/App.js">src/App.js</a></li>
+              <li><a href="./portfolio-gallery/src/components/FilterBar.js">src/components/FilterBar.js</a></li>
+              <li><a href="./portfolio-gallery/src/components/ProjectList.js">src/components/ProjectList.js</a></li>
+              <li><a href="./portfolio-gallery/src/components/ProjectCard.js">src/components/ProjectCard.js</a></li>
+              <li><a href="./portfolio-gallery/src/data/projects.js">src/data/projects.js</a></li>
+              <li><a href="./portfolio-gallery/src/App.css">src/App.css</a></li>
+              <li><a href="./portfolio-gallery/README.md">README.md</a></li>
+            </ul>
+          </div>
+          <div class="panel glass">
+            <h3>Run it on your computer</h3>
+            <ol>
+              <li><code>npx create-react-app portfolio-gallery</code></li>
+              <li>Replace the new project's <code>src</code> folder with this <code>src</code> folder.</li>
+              <li><code>cd portfolio-gallery</code> then <code>npm start</code></li>
+              <li>Push it to a GitHub repo and submit the URL.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What I learned</h2><p>Key ideas from Week 11</p></div>
+        <div class="topics">
+          <div class="topic"><h3>Components</h3><p>Functions that return JSX. Each one here has a single job.</p></div>
+          <div class="topic"><h3>One-way props</h3><p><code>App</code> owns the filter. Children only receive data and report clicks back through a function prop.</p></div>
+          <div class="topic"><h3>Lists &amp; keys</h3><p><code>.map()</code> builds the cards and buttons, each with a unique, stable <code>id</code> as its key.</p></div>
+          <div class="topic"><h3>Conditions</h3><p>A card only shows a demo link if it has one, and the list shows a message when nothing matches.</p></div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Weeks">
+        <a href="../week%2011-1/index.html"><span>Previous</span><strong>&larr; Week 11-1 · ProductCard</strong></a>
+        <a class="next" href="../../week11container.html"><span>Up</span><strong>Week 11 overview &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <!-- Same code as the files in portfolio-gallery/src, combined so it runs in the browser without a build step -->
+  <script type="text/babel" data-presets="react">
+    const { useState } = React;
+
+    // ---- src/data/projects.js ----
+    const REPO = "https://github.com/rootlab-2404/web-programing/tree/main/";
+    const SITE = "https://rootlab-2404.github.io/web-programing/";
+    const projects = [
+      { id: "shelf-finder", title: "Shelf Finder", type: "Week 7",
+        description: "Book search on the Open Library API with cover images and a reading list.",
+        tech: ["JavaScript", "API"], github: REPO + "week%207", demo: SITE + "week%207/book_search.html" },
+      { id: "country-atlas", title: "Country Atlas", type: "Week 6",
+        description: "Country data, flags and statistics loaded live from the World Bank API.",
+        tech: ["JavaScript", "API"], github: REPO + "week%206", demo: SITE + "week%206/task06.html" },
+      { id: "access-lab", title: "Access Lab", type: "Week 9",
+        description: "Interactive lessons on keyboard use, alt text, colour contrast and accessible forms.",
+        tech: ["HTML", "CSS", "Accessibility"], github: REPO + "week%209/week%209-1", demo: SITE + "week%209/week%209-1/index.html" },
+      { id: "portfolio", title: "Personal Portfolio", type: "Week 10",
+        description: "Responsive portfolio with a dark mode toggle and a project filter, deployed on GitHub Pages.",
+        tech: ["HTML", "CSS", "JavaScript"], github: REPO + "week%2010/week%2010-1", demo: SITE + "week%2010/week%2010-1/index.html" },
+      { id: "cybershield", title: "CyberShield", type: "Personal project",
+        description: "Live security news, a threat dashboard, a password lab and a quiz.",
+        tech: ["JavaScript", "API"], github: REPO + "cybershield", demo: SITE + "cybershield/index.html" },
+      { id: "css-portfolio", title: "CSS Portfolio", type: "Week 3",
+        description: "My first fully styled page: colours, typography, the box model and Flexbox.",
+        tech: ["HTML", "CSS"], github: REPO + "week3/week3-1", demo: SITE + "week3/week3-1/Ex-8.html" }
+    ];
+    const technologies = ["All", "HTML", "CSS", "JavaScript", "API", "Accessibility"];
+
+    // ---- src/components/FilterBar.js ----
+    function FilterBar({ technologies, active, counts, onChange }) {
+      return (
+        <div className="filter-bar" role="group" aria-label="Filter projects by technology">
+          {technologies.map((tech) => (
+            <button key={tech} type="button" className="filter-btn"
+              aria-pressed={active === tech} onClick={() => onChange(tech)}>
+              {tech} <span className="count">{counts[tech]}</span>
+            </button>
+          ))}
+        </div>
+      );
+    }
+
+    // ---- src/components/ProjectCard.js ----
+    function ProjectCard({ title, description, tech = [], github, demo, type = "Project" }) {
+      return (
+        <article className="project-card">
+          <span className="project-type">{type}</span>
+          <h3>{title}</h3>
+          <p>{description}</p>
+          <ul className="tech-list" aria-label={title + " technologies"}>
+            {tech.map((t) => <li key={t}>{t}</li>)}
+          </ul>
+          <div className="project-links">
+            {github && <a href={github}>GitHub<span className="sr-only"> code for {title}</span></a>}
+            {demo && <a href={demo} className="primary">Live demo<span className="sr-only"> of {title}</span></a>}
+          </div>
+        </article>
+      );
+    }
+
+    // ---- src/components/ProjectList.js ----
+    function ProjectList({ projects, filter }) {
+      const visible = filter === "All" ? projects : projects.filter((p) => p.tech.includes(filter));
+      if (visible.length === 0) return <p className="empty">No projects use {filter} yet.</p>;
+      return (
+        <>
+          <p className="result" role="status">Showing {visible.length} of {projects.length} projects{filter !== "All" && " using " + filter}</p>
+          <ul className="project-list">
+            {visible.map((p) => <li key={p.id}><ProjectCard {...p} /></li>)}
+          </ul>
+        </>
+      );
+    }
+
+    // ---- src/App.js ----
+    function App() {
+      const [filter, setFilter] = useState("All");
+      const counts = Object.fromEntries(technologies.map((t) => [
+        t, t === "All" ? projects.length : projects.filter((p) => p.tech.includes(t)).length
+      ]));
+      return (
+        <div className="gallery">
+          <FilterBar technologies={technologies} active={filter} counts={counts} onChange={setFilter} />
+          <ProjectList projects={projects} filter={filter} />
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

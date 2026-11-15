@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 10-2: deploying Asadbek Nosirjonov's portfolio on GitHub Pages, with the homework checklist and Lighthouse result.">
+  <title>Week 10-2: Deploying the portfolio | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <style>
+    .panel { padding: 26px; border-radius: var(--radius); }
+    .panel + .panel { margin-top: 18px; }
+    .urls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .url { padding: 18px 20px; border-radius: 14px; background: rgba(255,255,255,.8); border: 1px solid rgba(15,118,110,.14); }
+    .url span { display: block; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .url a { font-family: var(--mono); font-weight: 600; word-break: break-all; }
+    .url p { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    thead th { font-size: .74rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    tbody th { color: var(--ink); font-weight: 700; width: 30%; }
+    .ok { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #dcfce7; color: #14532d; white-space: nowrap; }
+    .todo { display: inline-block; font-size: .78rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: #fef3c7; color: #78350f; white-space: nowrap; }
+    code { font-family: var(--mono); font-size: .88em; background: rgba(15,118,110,.08); color: var(--accent-ink); padding: 1px 6px; border-radius: 6px; }
+    .steps { counter-reset: s; list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; }
+    .steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, #0f766e, #115e59); color: #fff; font-weight: 700; }
+    .steps li > div { min-width: 0; }
+    .steps strong { display: block; color: var(--ink); }
+    .steps p { margin: 2px 0 0; color: var(--muted); }
+    pre { margin: 10px 0 0; padding: 14px 16px; border-radius: 12px; background: #0b1a19; color: #d7ebe8; font-family: var(--mono); font-size: .85rem; line-height: 1.6; overflow-x: auto; }
+    pre .c { color: #8fb3ae; }
+    .shot img { border-radius: 12px; border: 1px solid var(--line); max-width: 640px; width: 100%; height: auto; }
+    .shot .missing { padding: 22px; border-radius: 12px; border: 2px dashed rgba(15,118,110,.35); color: var(--muted); }
+    @media (max-width: 640px) { .urls { grid-template-columns: 1fr; } tbody th { width: auto; } .table-wrap { overflow-x: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week10container.html">Week 10</a></li><li><span aria-current="page">Week 10-2</span></li></ol></nav>
+        <span class="eyebrow">Week 10-2 · Deployment</span>
+        <h1>Deploying my portfolio</h1>
+        <p class="lead">Homework: deploy the portfolio from Week 10-1 on GitHub Pages and meet the six-point checklist: semantic HTML, responsive CSS, a JavaScript interaction, Lighthouse accessibility of 90 or more, alt text and AA colour contrast.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">GitHub Pages</li><li class="tag">Static site</li><li class="tag">Lighthouse</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="live-title">
+        <div class="section-head"><h2 id="live-title">Live site</h2><p>Both URLs serve the same files</p></div>
+        <div class="urls">
+          <div class="url glass">
+            <span>Portfolio repository</span>
+            <a href="https://rootlab-2404.github.io/portfolio/">rootlab-2404.github.io/portfolio/</a>
+            <p>Its own repo called <code>portfolio</code>, as the homework asks.</p>
+          </div>
+          <div class="url glass">
+            <span>Inside this coursework site</span>
+            <a href="../week%2010-1/index.html">web-programing/week 10/week 10-1/</a>
+            <p>The same portfolio, kept here with the other weeks.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="check-title">
+        <div class="section-head"><h2 id="check-title">Homework checklist</h2><p>How each requirement is met</p></div>
+        <div class="panel glass table-wrap" role="region" aria-label="Homework checklist table, scrollable" tabindex="0">
+          <table>
+            <caption class="sr-only">Deployment homework requirements and how the portfolio meets them</caption>
+            <thead><tr><th scope="col">Requirement</th><th scope="col">How it is met</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">1. Semantic HTML</th><td><code>&lt;header&gt;</code> with <code>&lt;nav&gt;</code>, one <code>&lt;main&gt;</code> with labelled <code>&lt;section&gt;</code>s, and a <code>&lt;footer&gt;</code>. Headings go h1 → h2 → h3 with no gaps.</td><td><span class="ok">Done</span></td></tr>
+              <tr><th scope="row">2. Responsive CSS</th><td>CSS Grid layouts that change at 900px and 600px. Hero, skills and project cards stack to one column on phones, with no sideways scrolling at 320px.</td><td><span class="ok">Done</span></td></tr>
+              <tr><th scope="row">3. JS interaction</th><td>Three: a <strong>dark mode toggle</strong> that remembers the choice, a <strong>project filter</strong> (All / APIs / Accessibility) that announces results, and smooth scrolling with the active menu link highlighted.</td><td><span class="ok">Done</span></td></tr>
+              <tr><th scope="row">4. Lighthouse ≥ 90</th><td>Checked with axe-core, the engine Lighthouse uses: no violations in light or dark mode. Screenshot from the live site below.</td><td><span class="todo">Screenshot</span></td></tr>
+              <tr><th scope="row">5. Meaningful alt text</th><td>The only image, the profile photo, has descriptive alt text: who it is and what the photo shows.</td><td><span class="ok">Done</span></td></tr>
+              <tr><th scope="row">6. WCAG AA contrast</th><td>Every text colour is listed with its ratio in <code>style.css</code>. The lowest is 5.5:1 (teal on white) in light mode and 7.6:1 in dark mode.</td><td><span class="ok">Done</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="steps-title">
+        <div class="section-head"><h2 id="steps-title">How I deployed it</h2><p>Following the lab steps</p></div>
+        <div class="panel glass">
+          <ol class="steps">
+            <li><div><strong>Checked the repo structure</strong><p><code>index.html</code> sits in the root of the repo (not in a sub-folder), with <code>style.css</code>, <code>script.js</code> and <code>images/</code> next to it. All paths are relative, such as <code>./style.css</code>.</p></div></li>
+            <li><div><strong>Pushed the code</strong>
+              <pre tabindex="0" aria-label="Commands used to push the portfolio"><span class="c"># inside the portfolio folder</span>
+git init
+git add .
+git commit -m "Add portfolio page"
+git branch -M main
+git remote add origin https://github.com/rootlab-2404/portfolio.git
+git push -u origin main</pre></div></li>
+            <li><div><strong>Turned on GitHub Pages</strong><p>Repository → Settings → Pages → Source: Deploy from a branch → Branch: <code>main</code>, folder <code>/ (root)</code> → Save. The repository is public.</p></div></li>
+            <li><div><strong>Waited for the build</strong><p>About two minutes. The Actions tab showed the "pages build and deployment" run go green.</p></div></li>
+            <li><div><strong>Tested the live site</strong><p>Opened the URL on a laptop and a phone, toggled dark mode, used the project filter and checked every link.</p></div></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="lh-title">
+        <div class="section-head"><h2 id="lh-title">Lighthouse result</h2><p>Accessibility score on the live site</p></div>
+        <div class="panel glass shot">
+          <img id="lh-img" src="lighthouse-portfolio.png" width="656" height="701" alt="Lighthouse accessibility report for the live portfolio">
+          <p id="lh-missing" class="missing" hidden>Lighthouse screenshot coming soon. In Chrome: open the live portfolio, press F12, choose Lighthouse, tick Accessibility and click Analyze page load. Save the screenshot as <code>week 10/week 10-2/lighthouse-portfolio.png</code>.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What I learned</h2><p>Deployment lessons</p></div>
+        <div class="topics">
+          <div class="topic"><h3>Static hosting</h3><p>GitHub Pages serves HTML, CSS, JS and images. Server code like PHP or Node.js does not run there.</p></div>
+          <div class="topic"><h3>Root index.html</h3><p>The most common 404 is an <code>index.html</code> in a sub-folder or with the wrong capitalisation.</p></div>
+          <div class="topic"><h3>Relative paths</h3><p><code>./style.css</code> works on Pages. <code>/style.css</code> points to the wrong place inside a project site.</p></div>
+          <div class="topic"><h3>Push = deploy</h3><p>Every push to <code>main</code> rebuilds the site in one to three minutes. A hard refresh shows the new version.</p></div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Weeks">
+        <a href="../week%2010-1/index.html"><span>Previous</span><strong>&larr; Week 10-1 · Portfolio</strong></a>
+        <a class="next" href="../../week10container.html"><span>Up</span><strong>Week 10 overview &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script>
+    // Show a note instead of a broken image until the Lighthouse screenshot is added.
+    const img = document.getElementById('lh-img');
+    function showMissing() { img.hidden = true; document.getElementById('lh-missing').hidden = false; }
+    if (img.complete && img.naturalWidth === 0) showMissing();
+    img.addEventListener('error', showMissing);
+  </script>
+</body>
+</html>

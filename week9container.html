@@ -3,84 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Week 9 Container</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    a{
-      text-decoration: none;
-    }
-
-    body {
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #eef2f7;
-      color: #1f2937;
-      min-height: 100vh;
-      padding: 32px 16px;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .weeks {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .week-card {
-      width: 100%;
-      height: 56px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 24px;
-      background-color: #e0e7ff;
-      border: 2px solid #6366f1;
-      border-radius: 14px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #3730a3;
-      transition: transform 0.2s ease, background-color 0.2s ease;
-    }
-
-    .week-card:hover {
-      transform: translateY(-2px);
-      background-color: #c7d2fe;
-    }
-
-    @media (max-width: 600px) {
-      body {
-        padding: 20px 12px;
-      }
-
-      .week-card {
-        height: 50px;
-        font-size: 1rem;
-        padding: 0 18px;
-      }
-    }
-    .page-title { font-size: 1.8rem; color: #3730a3; margin: 12px 0 20px; }
-    .home { color: #3730a3; font-weight: 600; text-decoration: underline; }
-    .week-card { padding: 0; }
-    .week-card a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 0 24px; color: inherit; border-radius: 12px; }
-    .week-card a:focus-visible { outline: 3px solid #1e1b4b; outline-offset: 3px; }
-  </style>
+  <meta name="description" content="Week 9: Web accessibility. An interactive Access Lab on keyboard use, alt text, colour contrast and accessible forms, plus a Lighthouse audit of this portfolio.">
+  <title>Week 9: Web accessibility | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-  <main class="container">
-    <a class="home" href="./index.html">&larr; All weeks</a>
-    <h1 class="page-title">Week 9</h1>
-    <div class="weeks">
-      <div class="week-card"><a href="./week 9/week 9-1/index.html">Week 9-1: Access Lab</a></div>
-      <div class="week-card"><a href="./week 9/week 9-2/index.html">Week 9-2: Accessibility audit</a></div>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Week 9</span></li></ol></nav>
+        <span class="eyebrow">Week 9</span>
+        <h1>Web accessibility</h1>
+        <p class="lead">An interactive Access Lab on keyboard use, alt text, colour contrast and accessible forms, plus a Lighthouse audit of this portfolio.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">7 pages</li><li class="tag">WCAG 2.1 AA</li><li class="tag">ARIA</li><li class="tag">Lighthouse</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="s1">
+        <div class="section-head"><h2 id="s1">Week 9-1 · Access Lab</h2><p>6 items</p></div>
+        <ol class="items">
+          <li><a class="item" href="week%209/week%209-1/index.html"><span class="no" aria-hidden="true">01</span><span><span class="t">Access Lab</span><span class="d">Overview of the lab</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="week%209/week%209-1/keyboard.html"><span class="no" aria-hidden="true">02</span><span><span class="t">Keyboard playground</span><span class="d">WCAG 2.1.1 Keyboard</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="week%209/week%209-1/alt.html"><span class="no" aria-hidden="true">03</span><span><span class="t">Alt text workshop</span><span class="d">WCAG 1.1.1 Non-text content</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="week%209/week%209-1/contrast.html"><span class="no" aria-hidden="true">04</span><span><span class="t">Contrast fixer</span><span class="d">WCAG 1.4.3 Contrast</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="week%209/week%209-1/registration-asadbek.html"><span class="no" aria-hidden="true">05</span><span><span class="t">Accessible sign-up form</span><span class="d">WCAG 3.3 Input assistance</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="week%209/week%209-1/audit.html"><span class="no" aria-hidden="true">06</span><span><span class="t">Self-audit</span><span class="d">Measured colour contrast</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        </ol>
+      </section>
+      <section class="section" aria-labelledby="s2">
+        <div class="section-head"><h2 id="s2">Week 9-2 · Audit</h2><p>1 item</p></div>
+        <ol class="items">
+          <li><a class="item" href="week%209/week%209-2/index.html"><span class="no" aria-hidden="true">01</span><span><span class="t">Portfolio Lighthouse audit</span><span class="d">Problems found and fixed</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        </ol>
+      </section>
+      <nav class="pager" aria-label="Weeks">
+        <a href="week8container.html"><span>Previous</span><strong>&larr; Week 8 · Forms and validation</strong></a><a class="next" href="week10container.html"><span>Next</span><strong>Week 10 · Git and deployment &rarr;</strong></a>
+      </nav>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
 </body>
 </html>

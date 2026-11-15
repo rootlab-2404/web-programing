@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-1: a reusable React ProductCard component built with props, defaults and conditional rendering.">
+  <title>Week 11-1: ProductCard component | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <style>
+    .products { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .product { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 20px; border-radius: var(--radius); }
+    .product h3 { font-size: 1.12rem; font-weight: 700; }
+    .price { font-family: var(--display); font-size: 1.35rem; font-weight: 700; color: var(--ink); margin: 0; }
+    .stars { margin: 0; color: #92400e; font-size: 1.1rem; letter-spacing: 1px; }
+    .rating-text { margin: 0; color: var(--muted); font-size: .9rem; }
+    .stock { align-self: flex-start; margin-top: auto; font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .stock.in { background: #dcfce7; color: #14532d; }
+    .stock.out { background: #fee2e2; color: #7f1d1d; }
+    .product.is-out { opacity: .92; }
+    .product.is-out h3::after { content: ""; }
+    .note { margin: 0; color: var(--muted); font-size: .85rem; }
+    details { margin-top: 18px; }
+    summary { cursor: pointer; font-weight: 700; color: var(--accent-ink); }
+    pre { margin: 12px 0 0; padding: 16px 18px; border-radius: 12px; background: #0b1a19; color: #d7ebe8; font-family: var(--mono); font-size: .84rem; line-height: 1.6; overflow-x: auto; }
+    .noscript { padding: 16px; border-radius: 12px; background: #fef3c7; color: #78350f; }
+    @media (max-width: 960px) { .products { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .products { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><span aria-current="page">Week 11-1</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Code challenge</span>
+        <h1>ProductCard component</h1>
+        <p class="lead">A reusable React component that takes <code>name</code>, <code>price</code>, <code>rating</code> and <code>inStock</code> as props. It shows the price in won, star rating and "4.5 / 5 stars", and an "Out of Stock" label when the item isn't available.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Props</li><li class="tag">Default props</li><li class="tag">Conditional rendering</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React from one array</p></div>
+        <div id="root"><p class="noscript">Loading React… If nothing appears, JavaScript may be turned off.</p></div>
+        <details>
+          <summary>Show the component code</summary>
+          <pre tabindex="0" aria-label="ProductCard source code"><code>function Stars({ rating }) {
+  const full = Math.floor(rating);
+  const half = rating - full &gt;= 0.5;
+  return (
+    &lt;p className="stars" aria-hidden="true"&gt;
+      {"★".repeat(full)}{half &amp;&amp; "½"}{"☆".repeat(5 - full - (half ? 1 : 0))}
+    &lt;/p&gt;
+  );
+}
+
+function ProductCard({ name = "Unnamed product", price = 0, rating = 0, inStock = true }) {
+  const safeRating = Math.min(Math.max(rating, 0), 5);   // keep it between 0 and 5
+  return (
+    &lt;article className={"product glass" + (inStock ? "" : " is-out")}&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
+      &lt;p className="price"&gt;{price.toLocaleString("ko-KR")}원&lt;/p&gt;
+      &lt;Stars rating={safeRating} /&gt;
+      &lt;p className="rating-text"&gt;{safeRating} / 5 stars&lt;/p&gt;
+      {inStock
+        ? &lt;span className="stock in"&gt;In Stock&lt;/span&gt;
+        : &lt;span className="stock out"&gt;Out of Stock&lt;/span&gt;}
+    &lt;/article&gt;
+  );
+}
+
+// Expected usage from the slide
+&lt;ProductCard name="Wireless Earbuds" price={89000} rating={4.5} inStock={true} /&gt;</code></pre>
+        </details>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Concepts from the lecture</p></div>
+        <div class="topics">
+          <div class="topic"><h3>Props</h3><p>The parent passes data down like HTML attributes. The card only reads its props and never changes them.</p></div>
+          <div class="topic"><h3>Default values</h3><p><code>name = "Unnamed product"</code> and friends keep the card working when a prop is missing.</p></div>
+          <div class="topic"><h3>Composition</h3><p><code>ProductCard</code> uses a small <code>Stars</code> component, so each piece has one job.</p></div>
+          <div class="topic"><h3>Conditions &amp; lists</h3><p>A ternary picks In Stock or Out of Stock, and <code>.map()</code> with a stable <code>key</code> renders every product.</p></div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Weeks">
+        <a href="../../week11container.html"><span>Up</span><strong>&larr; Week 11 overview</strong></a>
+        <a class="next" href="../week%2011-2/index.html"><span>Next</span><strong>Week 11-2 · Portfolio gallery &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+    // Small helper component: draws the stars (decorative, the text below says the rating)
+    function Stars({ rating }) {
+      const full = Math.floor(rating);
+      const half = rating - full >= 0.5;
+      return (
+        <p className="stars" aria-hidden="true">
+          {"★".repeat(full)}{half && "½"}{"☆".repeat(5 - full - (half ? 1 : 0))}
+        </p>
+      );
+    }
+
+    // The challenge: a reusable ProductCard driven only by props
+    function ProductCard({ name = "Unnamed product", price = 0, rating = 0, inStock = true }) {
+      const safeRating = Math.min(Math.max(rating, 0), 5);
+      return (
+        <article className={"product glass" + (inStock ? "" : " is-out")}>
+          <h3>{name}</h3>
+          <p className="price">{price.toLocaleString("ko-KR")}원</p>
+          <Stars rating={safeRating} />
+          <p className="rating-text">{safeRating} / 5 stars</p>
+          {inStock
+            ? <span className="stock in">In Stock</span>
+            : <span className="stock out">Out of Stock</span>}
+        </article>
+      );
+    }
+
+    const products = [
+      { id: 1, name: "Wireless Earbuds", price: 89000, rating: 4.5, inStock: true },
+      { id: 2, name: "Mechanical Keyboard", price: 129000, rating: 4, inStock: true },
+      { id: 3, name: "USB-C Hub", price: 45000, rating: 3.5, inStock: false },
+      { id: 4, name: "Laptop Stand", price: 32000 } // no rating or inStock: defaults are used
+    ];
+
+    function App() {
+      return (
+        <>
+          <ul className="products">
+            {products.map((p) => (
+              <li key={p.id}><ProductCard {...p} /></li>
+            ))}
+          </ul>
+          <p className="note" style={{ marginTop: 14 }}>The last card passes only a name and price, so it falls back to the default rating (0) and stock (in stock).</p>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
