@@ -112,7 +112,7 @@
               <div class="links">
                 <a class="primary" href="https://rootlab-2404.github.io/portfolio/">Live site</a>
                 <a href="https://github.com/rootlab-2404/portfolio">Repository</a>
-                <a href="https://github.com/rootlab-2404/portfolio/commits/main" id="commit-count">Commits</a>
+                <a href="https://github.com/rootlab-2404/portfolio/commits/main" id="commit-count">5 commits</a>
               </div>
             </article>
           </li>
@@ -236,14 +236,20 @@ $ git push</pre>
 
       <!-- Commit history -->
       <section class="section" aria-labelledby="history">
-        <div class="section-head" id="commits"><h2 id="history">Commit history: portfolio</h2><p>Loaded live from GitHub</p></div>
+        <div class="section-head" id="commits"><h2 id="history">Commit history: portfolio</h2><p id="commit-source">All five commits in the repository</p></div>
+        <p class="section-intro" id="commit-note" role="status">All five commits in the repository, oldest first.</p>
         <div class="table-panel glass table-wrap" role="region" aria-label="Commit history table, scrollable" tabindex="0">
           <table>
             <caption class="sr-only">Commits in the portfolio repository, oldest first</caption>
             <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Date</th></tr></thead>
-            <tbody id="commit-rows"><tr><td colspan="3">Loading commits…</td></tr></tbody>
+            <tbody id="commit-rows">
+              <tr><td><a href="https://github.com/rootlab-2404/portfolio/commit/784694b"><code>784694b</code></a></td><td>Add page structure</td><td>Nov 15, 2026</td></tr>
+              <tr><td><a href="https://github.com/rootlab-2404/portfolio/commit/ddc2082"><code>ddc2082</code></a></td><td>Add styles</td><td>Nov 15, 2026</td></tr>
+              <tr><td><a href="https://github.com/rootlab-2404/portfolio/commit/ca1dc88"><code>ca1dc88</code></a></td><td>Add dark mode toggle and project filter</td><td>Nov 15, 2026</td></tr>
+              <tr><td><a href="https://github.com/rootlab-2404/portfolio/commit/78f83a1"><code>78f83a1</code></a></td><td>Add custom 404 page</td><td>Nov 15, 2026</td></tr>
+              <tr><td><a href="https://github.com/rootlab-2404/portfolio/commit/d60b5e7"><code>d60b5e7</code></a></td><td>Document how the portfolio was built</td><td>Nov 15, 2026</td></tr>
+            </tbody>
           </table>
-          <p id="commit-note" role="status"></p>
         </div>
       </section>
 
@@ -275,17 +281,18 @@ $ git push</pre>
       else img.addEventListener('error', showNote);
     });
 
-    // 2. Commit history: read the real commits from the GitHub API (oldest first).
+    // 2. Commit history: the table above lists the commits. Once the repository is on GitHub,
+    //    replace it with the live list, so new commits appear without editing this page.
     const tbody = document.getElementById('commit-rows');
     const note = document.getElementById('commit-note');
     const repo = 'rootlab-2404/portfolio';
     fetch('https://api.github.com/repos/' + repo + '/commits?per_page=100')
       .then((res) => {
-        if (res.status === 404) throw new Error('missing');
-        if (!res.ok) throw new Error('http');
+        if (!res.ok) throw new Error('not available');
         return res.json();
       })
       .then((commits) => {
+        if (!Array.isArray(commits) || commits.length === 0) return;
         tbody.textContent = '';
         commits.slice().reverse().forEach((c) => {
           const tr = document.createElement('tr');
@@ -302,15 +309,11 @@ $ git push</pre>
           tr.append(hash, msg, date);
           tbody.appendChild(tr);
         });
-        note.textContent = commits.length + ' commits in ' + repo + ', oldest first.';
+        note.textContent = 'All ' + commits.length + ' commits in the repository, oldest first.';
+        document.getElementById('commit-source').textContent = 'Loaded live from GitHub';
         document.getElementById('commit-count').textContent = commits.length + ' commits';
       })
-      .catch((err) => {
-        tbody.innerHTML = '<tr><td colspan="3">No commits to show yet.</td></tr>';
-        note.textContent = err.message === 'missing'
-          ? 'The ' + repo + ' repository is not on GitHub yet. Its commits will appear here automatically once it is pushed.'
-          : 'GitHub could not be reached right now. Open the commits on GitHub instead.';
-      });
+      .catch(() => { /* keep the list written in the page */ });
   </script>
 </body>
 </html>

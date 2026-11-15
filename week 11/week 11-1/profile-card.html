@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Week 11-1 exercise 1: a React ProfileCard component with props, default props and a default avatar.">
+  <meta name="description" content="Week 11-1 exercise 1: a React ProfileCard component with props and a default avatar.">
   <title>ProfileCard · Week 11-1 | Asadbek Nosirjonov</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,70 +30,80 @@
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">ProfileCard</span></li></ol></nav>
-        <span class="eyebrow">Week 11-1 · Exercise 01</span>
-        <h1>ProfileCard</h1>
-        <p class="lead">A <code>ProfileCard</code> that receives a name, role, email, photo and verified flag as props. The email becomes a <code>mailto:</code> link, and when no photo is passed the card falls back to a default avatar made from the person's initials.</p>
-        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Props</li><li class="tag">Default props</li><li class="tag">Conditional rendering</li></ul>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 1 · ProfileCard</span>
+        <h1>Build a ProfileCard component</h1>
+        <p class="lead">A <code>ProfileCard</code> component that shows a person's photo, name, role and email. Everything comes in through props, and a missing photo falls back to a default picture.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Props</li><li class="tag">Default props</li><li class="tag">Template strings</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="section" aria-labelledby="demo-title">
-        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
-        <div id="root"><p class="loading">Loading React…</p></div>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2></div>
+        <div class="demo glass" id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The props are destructured in the function's parameters: <code>{ name, role, email, avatarUrl }</code>.</li><li><code>avatarUrl = PLACEHOLDER</code> is a default value. The second card doesn't pass an <code>avatarUrl</code>, so it gets the placeholder picture.</li><li>The <code>alt</code> text changes too: it describes my photo, or says it is the default picture.</li><li>The email becomes a <code>mailto:</code> link using a template string.</li></ul>
       </section>
 
       <section class="section" aria-labelledby="code-title">
-        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
-        <pre class="code" tabindex="0" aria-label="ProfileCard source code"><code>function Avatar({ name, src }) {
-  const initials = name.split(&quot; &quot;).map((w) =&gt; w[0]).join(&quot;&quot;).slice(0, 2).toUpperCase();
-  return src
-    ? &lt;img className=&quot;avatar&quot; src={src} alt={&quot;Photo of &quot; + name} width=&quot;72&quot; height=&quot;72&quot; /&gt;
-    : &lt;span className=&quot;avatar avatar-default&quot; role=&quot;img&quot; aria-label=&quot;Default avatar&quot;&gt;{initials}&lt;/span&gt;;
-}
+        <div class="section-head"><h2 id="code-title">Code</h2></div>
+        <div class="code-box">
+          <div class="code-bar">ProfileCard.jsx</div>
+          <pre class="code" tabindex="0" aria-label="ProfileCard.jsx source code"><code>// Default picture, used when no avatarUrl is passed
+const PLACEHOLDER =
+  &quot;data:image/svg+xml;utf8,&lt;svg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 80 80&#x27;&gt;&quot; +
+  &quot;&lt;rect width=&#x27;80&#x27; height=&#x27;80&#x27; fill=&#x27;%23ccfbf1&#x27;/&gt;&lt;circle cx=&#x27;40&#x27; cy=&#x27;31&#x27; r=&#x27;14&#x27; fill=&#x27;%230f766e&#x27;/&gt;&quot; +
+  &quot;&lt;path d=&#x27;M14 74c3-16 13-24 26-24s23 8 26 24&#x27; fill=&#x27;%230f766e&#x27;/&gt;&lt;/svg&gt;&quot;;
 
-function ProfileCard({ name, role = &quot;Student&quot;, email, avatar = null, isVerified = false }) {
+function ProfileCard({ name, role, email, avatarUrl = PLACEHOLDER }) {
+  const isDefault = avatarUrl === PLACEHOLDER;
+
   return (
-    &lt;article className=&quot;profile-card ex-card&quot;&gt;
-      &lt;Avatar name={name} src={avatar} /&gt;
-      &lt;h3&gt;
-        {name}
-        {isVerified &amp;&amp; &lt;span className=&quot;verified&quot; title=&quot;Verified&quot;&gt;✓&lt;span className=&quot;sr-only&quot;&gt; verified&lt;/span&gt;&lt;/span&gt;}
-      &lt;/h3&gt;
+    &lt;article className=&quot;profile-card&quot;&gt;
+      &lt;img
+        className=&quot;avatar&quot;
+        src={avatarUrl}
+        alt={isDefault ? &quot;Default profile picture&quot; : `Photo of ${name}`}
+        width=&quot;80&quot;
+        height=&quot;80&quot;
+      /&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
       &lt;p className=&quot;role&quot;&gt;{role}&lt;/p&gt;
-      {email &amp;&amp; &lt;a className=&quot;email&quot; href={`mailto:${email}`}&gt;{email}&lt;/a&gt;}
-      {!avatar &amp;&amp; &lt;p className=&quot;hint&quot;&gt;Default avatar&lt;/p&gt;}
+      &lt;a className=&quot;email&quot; href={`mailto:${email}`}&gt;{email}&lt;/a&gt;
     &lt;/article&gt;
   );
 }
 
 function App() {
   return (
-    &lt;div className=&quot;grid-3&quot;&gt;
-      {/* avatar is passed, so my photo is used */}
-      &lt;ProfileCard name=&quot;Asadbek Nosirjonov&quot; role=&quot;Computer Engineering student&quot;
-        email=&quot;202537228@gachon.ac.kr&quot; avatar=&quot;../../assets/asadbek.jpg&quot; isVerified={true} /&gt;
-      {/* no avatar: the initials fallback is used */}
-      &lt;ProfileCard name=&quot;Kim Minseo&quot; role=&quot;Frontend developer&quot; email=&quot;minseo@example.com&quot; /&gt;
-      {/* only a name: every other prop uses its default */}
-      &lt;ProfileCard name=&quot;Lee Jiho&quot; /&gt;
+    &lt;div className=&quot;row&quot;&gt;
+      {/* avatarUrl is passed, so my photo is used */}
+      &lt;ProfileCard
+        name=&quot;Asadbek Nosirjonov&quot;
+        role=&quot;Computer Engineering student&quot;
+        email=&quot;202537228@gachon.ac.kr&quot;
+        avatarUrl=&quot;../../assets/asadbek.jpg&quot;
+      /&gt;
+
+      {/* no avatarUrl, so the default picture is used */}
+      &lt;ProfileCard
+        name=&quot;Web Programming TA&quot;
+        role=&quot;Teaching assistant&quot;
+        email=&quot;ta@example.com&quot;
+      /&gt;
     &lt;/div&gt;
   );
 }
 
 ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+        </div>
       </section>
 
-      <section class="section" aria-labelledby="learn-title">
-        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
-        <div class="topics"><div class="topic"><h3>Props in, UI out</h3><p>The card is a pure function of its props: the same props always give the same card.</p></div><div class="topic"><h3>Default values</h3><p><code>avatar = null</code> and <code>isVerified = false</code> keep the card working when a prop is left out.</p></div><div class="topic"><h3>Fallback avatar</h3><p>A ternary shows the photo when there is one, and the initials circle when there isn't.</p></div><div class="topic"><h3>Template strings</h3><p><code>{`mailto:${email}`}</code> builds the email link inside JSX curly braces, and it only renders when an email is passed.</p></div></div>
-      </section>
-
-      <nav class="pager" aria-label="Exercises">
-        <a href="index.html"><span>Back</span><strong>&larr; Week 11-1 exercises</strong></a>
-        <a class="next" href="notifications.html"><span>Next</span><strong>02 · Notifications &rarr;</strong></a>
-      </nav>
+      <p class="back-row"><a class="back" href="index.html">&larr; Back to Week 11-1</a></p>
     </div>
   </main>
 
@@ -107,38 +117,48 @@ ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
   <script type="text/babel" data-presets="react">
-function Avatar({ name, src }) {
-  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  return src
-    ? <img className="avatar" src={src} alt={"Photo of " + name} width="72" height="72" />
-    : <span className="avatar avatar-default" role="img" aria-label="Default avatar">{initials}</span>;
-}
+// Default picture, used when no avatarUrl is passed
+const PLACEHOLDER =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'>" +
+  "<rect width='80' height='80' fill='%23ccfbf1'/><circle cx='40' cy='31' r='14' fill='%230f766e'/>" +
+  "<path d='M14 74c3-16 13-24 26-24s23 8 26 24' fill='%230f766e'/></svg>";
 
-function ProfileCard({ name, role = "Student", email, avatar = null, isVerified = false }) {
+function ProfileCard({ name, role, email, avatarUrl = PLACEHOLDER }) {
+  const isDefault = avatarUrl === PLACEHOLDER;
+
   return (
-    <article className="profile-card ex-card">
-      <Avatar name={name} src={avatar} />
-      <h3>
-        {name}
-        {isVerified && <span className="verified" title="Verified">✓<span className="sr-only"> verified</span></span>}
-      </h3>
+    <article className="profile-card">
+      <img
+        className="avatar"
+        src={avatarUrl}
+        alt={isDefault ? "Default profile picture" : `Photo of ${name}`}
+        width="80"
+        height="80"
+      />
+      <h3>{name}</h3>
       <p className="role">{role}</p>
-      {email && <a className="email" href={`mailto:${email}`}>{email}</a>}
-      {!avatar && <p className="hint">Default avatar</p>}
+      <a className="email" href={`mailto:${email}`}>{email}</a>
     </article>
   );
 }
 
 function App() {
   return (
-    <div className="grid-3">
-      {/* avatar is passed, so my photo is used */}
-      <ProfileCard name="Asadbek Nosirjonov" role="Computer Engineering student"
-        email="202537228@gachon.ac.kr" avatar="../../assets/asadbek.jpg" isVerified={true} />
-      {/* no avatar: the initials fallback is used */}
-      <ProfileCard name="Kim Minseo" role="Frontend developer" email="minseo@example.com" />
-      {/* only a name: every other prop uses its default */}
-      <ProfileCard name="Lee Jiho" />
+    <div className="row">
+      {/* avatarUrl is passed, so my photo is used */}
+      <ProfileCard
+        name="Asadbek Nosirjonov"
+        role="Computer Engineering student"
+        email="202537228@gachon.ac.kr"
+        avatarUrl="../../assets/asadbek.jpg"
+      />
+
+      {/* no avatarUrl, so the default picture is used */}
+      <ProfileCard
+        name="Web Programming TA"
+        role="Teaching assistant"
+        email="ta@example.com"
+      />
     </div>
   );
 }

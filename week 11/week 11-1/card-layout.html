@@ -30,23 +30,30 @@
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Card layout</span></li></ol></nav>
-        <span class="eyebrow">Week 11-1 · Exercise 03</span>
-        <h1>Card layout</h1>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 3 · Card layout</span>
+        <h1>Layout with props.children</h1>
         <p class="lead">One <code>Card</code> component that draws the frame, title and optional footer, and puts whatever is written between <code>&lt;Card&gt;</code> and <code>&lt;/Card&gt;</code> inside it through <code>props.children</code>.</p>
         <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">props.children</li><li class="tag">Composition</li><li class="tag">Reuse</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="section" aria-labelledby="demo-title">
-        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
-        <div id="root"><p class="loading">Loading React…</p></div>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2></div>
+        <div class="demo glass" id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><strong>props.children.</strong> Anything between the opening and closing tag arrives as <code>children</code>: text, lists, buttons, even other components.</li><li><strong>One frame, many uses.</strong> The same <code>Card</code> holds student info, a list, a progress bar and a quote without any changes.</li><li><strong>Optional parts.</strong> <code>{footer &amp;&amp; &lt;footer&gt;…}</code> only renders a footer when one is passed.</li><li><strong>Composition.</strong> Small components combine into bigger screens, like the Header, Card, Footer diagram from the lecture.</li></ul>
       </section>
 
       <section class="section" aria-labelledby="code-title">
-        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
-        <pre class="code" tabindex="0" aria-label="Card layout source code"><code>function Card({ title, footer, accent = false, children }) {
+        <div class="section-head"><h2 id="code-title">Code</h2></div>
+        <div class="code-box">
+          <div class="code-bar">CardLayout.jsx</div>
+          <pre class="code" tabindex="0" aria-label="CardLayout.jsx source code"><code>function Card({ title, footer, accent = false, children }) {
   return (
     &lt;section className={&quot;layout-card ex-card&quot; + (accent ? &quot; accent&quot; : &quot;&quot;)}&gt;
       &lt;h3 className=&quot;card-title&quot;&gt;{title}&lt;/h3&gt;
@@ -92,17 +99,10 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+        </div>
       </section>
 
-      <section class="section" aria-labelledby="learn-title">
-        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
-        <div class="topics"><div class="topic"><h3>props.children</h3><p>Anything between the opening and closing tag arrives as <code>children</code>: text, lists, buttons, even other components.</p></div><div class="topic"><h3>One frame, many uses</h3><p>The same <code>Card</code> holds student info, a list, a progress bar and a quote without any changes.</p></div><div class="topic"><h3>Optional parts</h3><p><code>{footer &amp;&amp; &lt;footer&gt;…}</code> only renders a footer when one is passed.</p></div><div class="topic"><h3>Composition</h3><p>Small components combine into bigger screens, like the Header, Card, Footer diagram from the lecture.</p></div></div>
-      </section>
-
-      <nav class="pager" aria-label="Exercises">
-        <a href="notifications.html"><span>Previous</span><strong>&larr; 02 · Notifications</strong></a>
-        <a class="next" href="student-directory.html"><span>Next</span><strong>04 · Student directory &rarr;</strong></a>
-      </nav>
+      <p class="back-row"><a class="back" href="index.html">&larr; Back to Week 11-1</a></p>
     </div>
   </main>
 

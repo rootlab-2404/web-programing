@@ -73,3 +73,20 @@ blockquote { margin: 0; font-family: var(--display); font-size: 1.15rem; color: 
   .notification { grid-template-columns: 40px 1fr; }
   .n-time { grid-column: 2; }
 }
+
+/* Exercise page layout: Live result -> How it works -> Code -> Back */
+.demo { padding: 24px; border-radius: var(--radius); }
+.notes-list { margin: 0; padding: 20px 24px 20px 44px; border-radius: var(--radius); display: grid; gap: 10px; }
+.notes-list li { color: var(--text); }
+.notes-list code, .lead code { font-family: var(--mono); font-size: .88em; background: rgba(15, 118, 110, .08); color: var(--accent-ink); padding: 1px 6px; border-radius: 6px; }
+.code-box { border-radius: 14px; overflow: hidden; border: 1px solid #1f3a37; }
+.code-bar { padding: 9px 16px; background: #102422; color: #9fbab6; font-family: var(--mono); font-size: .82rem; font-weight: 600; border-bottom: 1px solid #1f3a37; }
+.code-box .code { border-radius: 0; }
+.back-row { margin: 36px 0 0; }
+.back { font-weight: 700; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+
+/* 01 ProfileCard: two cards side by side */
+.row { display: flex; flex-wrap: wrap; gap: 18px; }
+.row .profile-card { flex: 1 1 260px; max-width: 340px; background: #fff; border: 1px solid #d6e2df; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 39, 38, .05), 0 12px 28px -14px rgba(15, 39, 38, .3); }
+.row .profile-card .avatar { width: 80px; height: 80px; border: 3px solid #ccfbf1; }

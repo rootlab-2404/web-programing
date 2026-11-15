@@ -30,23 +30,30 @@
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Student directory</span></li></ol></nav>
-        <span class="eyebrow">Week 11-1 · Exercise 04</span>
-        <h1>Student directory</h1>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Exercise 4</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 4 · Student directory</span>
+        <h1>Render a student directory</h1>
         <p class="lead">A <code>StudentDirectory</code> that renders one <code>StudentCard</code> for every student in an array. Each card gets the student's name, ID, major and role as props, and the list is built with <code>.map()</code> and a stable key.</p>
         <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Rendering data</li><li class="tag">StudentCard</li><li class="tag">Lists & keys</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="section" aria-labelledby="demo-title">
-        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
-        <div id="root"><p class="loading">Loading React…</p></div>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2></div>
+        <div class="demo glass" id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><strong>Data in, cards out.</strong> The directory isn't written by hand: it is rendered from the <code>students</code> array with <code>.map()</code>.</li><li><strong>One card component.</strong> <code>StudentCard</code> is written once and reused for every student, so adding a student means adding one object.</li><li><strong>Stable keys.</strong> Each card uses the student ID as its key, which stays the same even if the order changes.</li><li><strong>Props spread.</strong> <code>{...student}</code> passes every field of the object as a separate prop.</li></ul>
       </section>
 
       <section class="section" aria-labelledby="code-title">
-        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
-        <pre class="code" tabindex="0" aria-label="Student directory source code"><code>const students = [
+        <div class="section-head"><h2 id="code-title">Code</h2></div>
+        <div class="code-box">
+          <div class="code-bar">StudentDirectory.jsx</div>
+          <pre class="code" tabindex="0" aria-label="StudentDirectory.jsx source code"><code>const students = [
   { id: &quot;202537228&quot;, name: &quot;Asadbek Nosirjonov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Designer&quot; },
   { id: &quot;202537225&quot;, name: &quot;Abdulazizbek Bahriddinov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Frontend developer&quot; },
   { id: &quot;202537558&quot;, name: &quot;Mukhammadamin Khakimov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Backend developer&quot; },
@@ -84,17 +91,10 @@ function StudentDirectory() {
 }
 
 ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;StudentDirectory /&gt;);</code></pre>
+        </div>
       </section>
 
-      <section class="section" aria-labelledby="learn-title">
-        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
-        <div class="topics"><div class="topic"><h3>Data in, cards out</h3><p>The directory isn't written by hand: it is rendered from the <code>students</code> array with <code>.map()</code>.</p></div><div class="topic"><h3>One card component</h3><p><code>StudentCard</code> is written once and reused for every student, so adding a student means adding one object.</p></div><div class="topic"><h3>Stable keys</h3><p>Each card uses the student ID as its key, which stays the same even if the order changes.</p></div><div class="topic"><h3>Props spread</h3><p><code>{...student}</code> passes every field of the object as a separate prop.</p></div></div>
-      </section>
-
-      <nav class="pager" aria-label="Exercises">
-        <a href="card-layout.html"><span>Previous</span><strong>&larr; 03 · Card layout</strong></a>
-        <a class="next" href="index.html"><span>Back to</span><strong>Week 11-1 exercises &rarr;</strong></a>
-      </nav>
+      <p class="back-row"><a class="back" href="index.html">&larr; Back to Week 11-1</a></p>
     </div>
   </main>
 

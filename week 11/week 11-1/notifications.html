@@ -30,23 +30,30 @@
   <main id="main">
     <div class="page-head">
       <div class="container">
-        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Notifications</span></li></ol></nav>
-        <span class="eyebrow">Week 11-1 · Exercise 02</span>
-        <h1>Notifications</h1>
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 2 · Notifications</span>
+        <h1>Render a list of notifications</h1>
         <p class="lead">A <code>NotificationList</code> that turns an array into list items with <code>.map()</code>. Each <code>Notification</code> picks its icon and colour from its <code>type</code>, unread items get a marker, and an empty list shows a friendly message.</p>
         <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Lists</li><li class="tag">Keys</li><li class="tag">Lookup objects</li><li class="tag">Empty state</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="section" aria-labelledby="demo-title">
-        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
-        <div id="root"><p class="loading">Loading React…</p></div>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2></div>
+        <div class="demo glass" id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><strong>.map() and keys.</strong> Every notification is rendered from the array, with its <code>id</code> as the stable key.</li><li><strong>Icon by type.</strong> A lookup object maps <code>message</code>, <code>like</code>, <code>follow</code> and <code>alert</code> to an icon and a label.</li><li><strong>Conditional parts.</strong> <code>{unread &amp;&amp; …}</code> only shows the marker on unread items.</li><li><strong>Empty state.</strong> When the list is empty, the component returns a message instead of an empty <code>&lt;ul&gt;</code>.</li></ul>
       </section>
 
       <section class="section" aria-labelledby="code-title">
-        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
-        <pre class="code" tabindex="0" aria-label="Notifications source code"><code>const ICONS = {
+        <div class="section-head"><h2 id="code-title">Code</h2></div>
+        <div class="code-box">
+          <div class="code-bar">Notifications.jsx</div>
+          <pre class="code" tabindex="0" aria-label="Notifications.jsx source code"><code>const ICONS = {
   message: { icon: &quot;💬&quot;, label: &quot;Message&quot; },
   like:    { icon: &quot;❤️&quot;, label: &quot;Like&quot; },
   follow:  { icon: &quot;👤&quot;, label: &quot;New follower&quot; },
@@ -100,17 +107,10 @@ function App() {
 }
 
 ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+        </div>
       </section>
 
-      <section class="section" aria-labelledby="learn-title">
-        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
-        <div class="topics"><div class="topic"><h3>.map() and keys</h3><p>Every notification is rendered from the array, with its <code>id</code> as the stable key.</p></div><div class="topic"><h3>Icon by type</h3><p>A lookup object maps <code>message</code>, <code>like</code>, <code>follow</code> and <code>alert</code> to an icon and a label.</p></div><div class="topic"><h3>Conditional parts</h3><p><code>{unread &amp;&amp; …}</code> only shows the marker on unread items.</p></div><div class="topic"><h3>Empty state</h3><p>When the list is empty, the component returns a message instead of an empty <code>&lt;ul&gt;</code>.</p></div></div>
-      </section>
-
-      <nav class="pager" aria-label="Exercises">
-        <a href="profile-card.html"><span>Previous</span><strong>&larr; 01 · ProfileCard</strong></a>
-        <a class="next" href="card-layout.html"><span>Next</span><strong>03 · Card layout &rarr;</strong></a>
-      </nav>
+      <p class="back-row"><a class="back" href="index.html">&larr; Back to Week 11-1</a></p>
     </div>
   </main>
 
