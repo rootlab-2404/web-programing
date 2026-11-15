@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-1 exercise 3: a reusable React Card wrapper that uses props.children to hold any content.">
+  <title>Card layout · Week 11-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./exercises.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Card layout</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 03</span>
+        <h1>Card layout</h1>
+        <p class="lead">One <code>Card</code> component that draws the frame, title and optional footer, and puts whatever is written between <code>&lt;Card&gt;</code> and <code>&lt;/Card&gt;</code> inside it through <code>props.children</code>.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">props.children</li><li class="tag">Composition</li><li class="tag">Reuse</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
+        <div id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
+        <pre class="code" tabindex="0" aria-label="Card layout source code"><code>function Card({ title, footer, accent = false, children }) {
+  return (
+    &lt;section className={&quot;layout-card ex-card&quot; + (accent ? &quot; accent&quot; : &quot;&quot;)}&gt;
+      &lt;h3 className=&quot;card-title&quot;&gt;{title}&lt;/h3&gt;
+      &lt;div className=&quot;card-body&quot;&gt;{children}&lt;/div&gt;
+      {footer &amp;&amp; &lt;footer className=&quot;card-footer&quot;&gt;{footer}&lt;/footer&gt;}
+    &lt;/section&gt;
+  );
+}
+
+function App() {
+  const [done, setDone] = React.useState(2);
+  return (
+    &lt;div className=&quot;grid-2&quot;&gt;
+      &lt;Card title=&quot;Student info&quot; footer=&quot;Updated this week&quot;&gt;
+        &lt;p&gt;&lt;strong&gt;Name:&lt;/strong&gt; Asadbek Nosirjonov&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;Major:&lt;/strong&gt; Computer Engineering&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;ID:&lt;/strong&gt; 202537228&lt;/p&gt;
+      &lt;/Card&gt;
+
+      &lt;Card title=&quot;This week&#x27;s topics&quot;&gt;
+        &lt;ul className=&quot;ticks&quot;&gt;
+          &lt;li&gt;Function components&lt;/li&gt;
+          &lt;li&gt;JSX and curly braces&lt;/li&gt;
+          &lt;li&gt;Props and default props&lt;/li&gt;
+          &lt;li&gt;Lists, keys and conditions&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/Card&gt;
+
+      &lt;Card title=&quot;Exercise progress&quot; accent footer={done + &quot; of 4 exercises done&quot;}&gt;
+        &lt;div className=&quot;bar&quot; role=&quot;progressbar&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;4&quot; aria-valuenow={done} aria-label=&quot;Exercises done&quot;&gt;
+          &lt;span style={{ width: (done / 4) * 100 + &quot;%&quot; }}&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;button type=&quot;button&quot; className=&quot;btn-ex&quot; onClick={() =&gt; setDone(done === 4 ? 0 : done + 1)}&gt;
+          {done === 4 ? &quot;Start over&quot; : &quot;Mark one more done&quot;}
+        &lt;/button&gt;
+      &lt;/Card&gt;
+
+      &lt;Card title=&quot;Quote&quot;&gt;
+        &lt;blockquote&gt;&quot;Think in React: every box in the mock-up is one component.&quot;&lt;/blockquote&gt;
+      &lt;/Card&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
+        <div class="topics"><div class="topic"><h3>props.children</h3><p>Anything between the opening and closing tag arrives as <code>children</code>: text, lists, buttons, even other components.</p></div><div class="topic"><h3>One frame, many uses</h3><p>The same <code>Card</code> holds student info, a list, a progress bar and a quote without any changes.</p></div><div class="topic"><h3>Optional parts</h3><p><code>{footer &amp;&amp; &lt;footer&gt;…}</code> only renders a footer when one is passed.</p></div><div class="topic"><h3>Composition</h3><p>Small components combine into bigger screens, like the Header, Card, Footer diagram from the lecture.</p></div></div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="notifications.html"><span>Previous</span><strong>&larr; 02 · Notifications</strong></a>
+        <a class="next" href="student-directory.html"><span>Next</span><strong>04 · Student directory &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+function Card({ title, footer, accent = false, children }) {
+  return (
+    <section className={"layout-card ex-card" + (accent ? " accent" : "")}>
+      <h3 className="card-title">{title}</h3>
+      <div className="card-body">{children}</div>
+      {footer && <footer className="card-footer">{footer}</footer>}
+    </section>
+  );
+}
+
+function App() {
+  const [done, setDone] = React.useState(2);
+  return (
+    <div className="grid-2">
+      <Card title="Student info" footer="Updated this week">
+        <p><strong>Name:</strong> Asadbek Nosirjonov</p>
+        <p><strong>Major:</strong> Computer Engineering</p>
+        <p><strong>ID:</strong> 202537228</p>
+      </Card>
+
+      <Card title="This week's topics">
+        <ul className="ticks">
+          <li>Function components</li>
+          <li>JSX and curly braces</li>
+          <li>Props and default props</li>
+          <li>Lists, keys and conditions</li>
+        </ul>
+      </Card>
+
+      <Card title="Exercise progress" accent footer={done + " of 4 exercises done"}>
+        <div className="bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow={done} aria-label="Exercises done">
+          <span style={{ width: (done / 4) * 100 + "%" }}></span>
+        </div>
+        <button type="button" className="btn-ex" onClick={() => setDone(done === 4 ? 0 : done + 1)}>
+          {done === 4 ? "Start over" : "Mark one more done"}
+        </button>
+      </Card>
+
+      <Card title="Quote">
+        <blockquote>"Think in React: every box in the mock-up is one component."</blockquote>
+      </Card>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-1 exercise 2: a React notification list rendered with map(), keys and an icon chosen by type.">
+  <title>Notifications · Week 11-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./exercises.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Notifications</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 02</span>
+        <h1>Notifications</h1>
+        <p class="lead">A <code>NotificationList</code> that turns an array into list items with <code>.map()</code>. Each <code>Notification</code> picks its icon and colour from its <code>type</code>, unread items get a marker, and an empty list shows a friendly message.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Lists</li><li class="tag">Keys</li><li class="tag">Lookup objects</li><li class="tag">Empty state</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
+        <div id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
+        <pre class="code" tabindex="0" aria-label="Notifications source code"><code>const ICONS = {
+  message: { icon: &quot;💬&quot;, label: &quot;Message&quot; },
+  like:    { icon: &quot;❤️&quot;, label: &quot;Like&quot; },
+  follow:  { icon: &quot;👤&quot;, label: &quot;New follower&quot; },
+  alert:   { icon: &quot;⚠️&quot;, label: &quot;Alert&quot; },
+};
+
+function Notification({ type, text, time, unread = false }) {
+  const { icon, label } = ICONS[type] ?? { icon: &quot;🔔&quot;, label: &quot;Notification&quot; };
+  return (
+    &lt;li className={&quot;notification type-&quot; + type + (unread ? &quot; unread&quot; : &quot;&quot;)}&gt;
+      &lt;span className=&quot;n-icon&quot; aria-hidden=&quot;true&quot;&gt;{icon}&lt;/span&gt;
+      &lt;div className=&quot;n-body&quot;&gt;
+        &lt;p className=&quot;n-label&quot;&gt;{label}{unread &amp;&amp; &lt;span className=&quot;n-dot&quot;&gt;&lt;span className=&quot;sr-only&quot;&gt;, unread&lt;/span&gt;&lt;/span&gt;}&lt;/p&gt;
+        &lt;p className=&quot;n-text&quot;&gt;{text}&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;time className=&quot;n-time&quot;&gt;{time}&lt;/time&gt;
+    &lt;/li&gt;
+  );
+}
+
+function NotificationList({ items }) {
+  if (items.length === 0) return &lt;p className=&quot;empty&quot;&gt;You&#x27;re all caught up. No notifications.&lt;/p&gt;;
+  return (
+    &lt;ul className=&quot;notifications ex-card&quot;&gt;
+      {items.map((n) =&gt; &lt;Notification key={n.id} {...n} /&gt;)}
+    &lt;/ul&gt;
+  );
+}
+
+const notifications = [
+  { id: 1, type: &quot;message&quot;, text: &quot;Jiho sent you the slides for Friday.&quot;, time: &quot;2 min ago&quot;, unread: true },
+  { id: 2, type: &quot;like&quot;, text: &quot;Minseo liked your CyberShield project.&quot;, time: &quot;1 h ago&quot;, unread: true },
+  { id: 3, type: &quot;follow&quot;, text: &quot;Team 19 started following you.&quot;, time: &quot;Yesterday&quot; },
+  { id: 4, type: &quot;alert&quot;, text: &quot;Week 11 homework is due before next class.&quot;, time: &quot;2 days ago&quot; },
+];
+
+function App() {
+  const [items, setItems] = React.useState(notifications);
+  const unread = items.filter((n) =&gt; n.unread).length;
+  return (
+    &lt;div className=&quot;stack-narrow&quot;&gt;
+      &lt;div className=&quot;toolbar&quot;&gt;
+        &lt;p role=&quot;status&quot;&gt;{items.length} notifications · {unread} unread&lt;/p&gt;
+        &lt;button type=&quot;button&quot; className=&quot;btn-ex&quot; onClick={() =&gt; setItems(items.length ? [] : notifications)}&gt;
+          {items.length ? &quot;Clear all&quot; : &quot;Restore&quot;}
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;NotificationList items={items} /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
+        <div class="topics"><div class="topic"><h3>.map() and keys</h3><p>Every notification is rendered from the array, with its <code>id</code> as the stable key.</p></div><div class="topic"><h3>Icon by type</h3><p>A lookup object maps <code>message</code>, <code>like</code>, <code>follow</code> and <code>alert</code> to an icon and a label.</p></div><div class="topic"><h3>Conditional parts</h3><p><code>{unread &amp;&amp; …}</code> only shows the marker on unread items.</p></div><div class="topic"><h3>Empty state</h3><p>When the list is empty, the component returns a message instead of an empty <code>&lt;ul&gt;</code>.</p></div></div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="profile-card.html"><span>Previous</span><strong>&larr; 01 · ProfileCard</strong></a>
+        <a class="next" href="card-layout.html"><span>Next</span><strong>03 · Card layout &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const ICONS = {
+  message: { icon: "💬", label: "Message" },
+  like:    { icon: "❤️", label: "Like" },
+  follow:  { icon: "👤", label: "New follower" },
+  alert:   { icon: "⚠️", label: "Alert" },
+};
+
+function Notification({ type, text, time, unread = false }) {
+  const { icon, label } = ICONS[type] ?? { icon: "🔔", label: "Notification" };
+  return (
+    <li className={"notification type-" + type + (unread ? " unread" : "")}>
+      <span className="n-icon" aria-hidden="true">{icon}</span>
+      <div className="n-body">
+        <p className="n-label">{label}{unread && <span className="n-dot"><span className="sr-only">, unread</span></span>}</p>
+        <p className="n-text">{text}</p>
+      </div>
+      <time className="n-time">{time}</time>
+    </li>
+  );
+}
+
+function NotificationList({ items }) {
+  if (items.length === 0) return <p className="empty">You're all caught up. No notifications.</p>;
+  return (
+    <ul className="notifications ex-card">
+      {items.map((n) => <Notification key={n.id} {...n} />)}
+    </ul>
+  );
+}
+
+const notifications = [
+  { id: 1, type: "message", text: "Jiho sent you the slides for Friday.", time: "2 min ago", unread: true },
+  { id: 2, type: "like", text: "Minseo liked your CyberShield project.", time: "1 h ago", unread: true },
+  { id: 3, type: "follow", text: "Team 19 started following you.", time: "Yesterday" },
+  { id: 4, type: "alert", text: "Week 11 homework is due before next class.", time: "2 days ago" },
+];
+
+function App() {
+  const [items, setItems] = React.useState(notifications);
+  const unread = items.filter((n) => n.unread).length;
+  return (
+    <div className="stack-narrow">
+      <div className="toolbar">
+        <p role="status">{items.length} notifications · {unread} unread</p>
+        <button type="button" className="btn-ex" onClick={() => setItems(items.length ? [] : notifications)}>
+          {items.length ? "Clear all" : "Restore"}
+        </button>
+      </div>
+      <NotificationList items={items} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

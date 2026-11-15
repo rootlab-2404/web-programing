@@ -3,12 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Week 11: React components and props. A ProductCard challenge and a Portfolio Gallery built from ProjectCard, ProjectList and FilterBar components.">
-  <title>Week 11: React components and props | Asadbek Nosirjonov</title>
+  <meta name="description" content="Week 11: React. Four component exercises: ProfileCard, notifications, card layout and a student directory.">
+  <title>Week 11: React | Asadbek Nosirjonov</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .week-parts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .week-parts li { display: flex; }
+    .part { display: flex; flex-direction: column; gap: 10px; width: 100%; padding: 26px; border-radius: var(--radius); text-decoration: none; color: var(--text); transition: transform .18s, box-shadow .18s; }
+    .part:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); color: var(--text); }
+    .part-kicker { font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+    .part strong { font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--ink); line-height: 1.2; }
+    .part-desc { color: var(--muted); }
+    .part-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .part-foot { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 600; color: var(--muted); font-size: .9rem; }
+    .part-open { color: var(--accent); font-weight: 700; }
+    @media (max-width: 760px) { .week-parts { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -31,24 +44,35 @@
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Week 11</span></li></ol></nav>
         <span class="eyebrow">Week 11</span>
-        <h1>React components and props</h1>
-        <p class="lead">Building user interfaces from small React components: passing data down with props, default values, rendering lists with keys and showing content conditionally.</p>
-        <ul class="meta" aria-label="Summary"><li class="tag accent">2 pages</li><li class="tag">React 18</li><li class="tag">JSX</li><li class="tag">Props</li></ul>
+        <h1>React</h1>
+        <p class="lead">Getting started with React: building components, passing props, rendering lists and showing content conditionally.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">4 tasks</li><li class="tag">React 18</li><li class="tag">JSX</li><li class="tag">Props</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="section" aria-labelledby="s1">
-        <div class="section-head"><h2 id="s1">Week 11-1 · Code challenge</h2><p>1 item</p></div>
-        <ol class="items">
-          <li><a class="item" href="week%2011/week%2011-1/index.html"><span class="no" aria-hidden="true">01</span><span><span class="t">ProductCard component</span><span class="d">Props, defaults and conditional rendering</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
-        </ol>
-      </section>
-      <section class="section" aria-labelledby="s2">
-        <div class="section-head"><h2 id="s2">Week 11-2 · Homework</h2><p>1 item</p></div>
-        <ol class="items">
-          <li><a class="item" href="week%2011/week%2011-2/index.html"><span class="no" aria-hidden="true">01</span><span><span class="t">Portfolio Gallery</span><span class="d">ProjectCard, ProjectList and FilterBar</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
-        </ol>
+      <section class="section" aria-labelledby="parts">
+        <div class="section-head"><h2 id="parts">Parts</h2><p>This week is split into 2 parts</p></div>
+        <ul class="week-parts">
+          <li>
+            <a class="part glass" href="week%2011/week%2011-1/index.html">
+              <span class="part-kicker">Week 11 · Part 1</span>
+              <strong>React Components &amp; Props</strong>
+              <span class="part-desc">Exercises from the Week 11 study guide: function components, props and default props, lists with .map(), conditional rendering and props.children.</span>
+              <span class="part-tags"><span class="tag">ProfileCard</span><span class="tag">Notifications</span><span class="tag">Card layout</span><span class="tag">Student directory</span></span>
+              <span class="part-foot"><span>4 tasks</span><span class="part-open">Open &rarr;</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="part glass" href="week%2011/week%2011-2/index.html">
+              <span class="part-kicker">Week 11 · Part 2</span>
+              <strong>Coming soon</strong>
+              <span class="part-desc">The second part of Week 11 will be added here after the next class.</span>
+              <span class="part-tags"><span class="tag">Coming soon</span></span>
+              <span class="part-foot"><span>Not started yet</span><span class="part-open">Open &rarr;</span></span>
+            </a>
+          </li>
+        </ul>
       </section>
       <nav class="pager" aria-label="Weeks">
         <a href="week10container.html"><span>Previous</span><strong>&larr; Week 10 · Git and deployment</strong></a>

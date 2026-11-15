@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-1 exercise 4: a React student directory that renders a StudentCard for every student in an array.">
+  <title>Student directory · Week 11-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./exercises.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">Student directory</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 04</span>
+        <h1>Student directory</h1>
+        <p class="lead">A <code>StudentDirectory</code> that renders one <code>StudentCard</code> for every student in an array. Each card gets the student's name, ID, major and role as props, and the list is built with <code>.map()</code> and a stable key.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Rendering data</li><li class="tag">StudentCard</li><li class="tag">Lists & keys</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
+        <div id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
+        <pre class="code" tabindex="0" aria-label="Student directory source code"><code>const students = [
+  { id: &quot;202537228&quot;, name: &quot;Asadbek Nosirjonov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Designer&quot; },
+  { id: &quot;202537225&quot;, name: &quot;Abdulazizbek Bahriddinov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Frontend developer&quot; },
+  { id: &quot;202537558&quot;, name: &quot;Mukhammadamin Khakimov&quot;, major: &quot;Computer Engineering&quot;, role: &quot;Backend developer&quot; },
+];
+
+function StudentCard({ name, id, major, role = &quot;Team member&quot; }) {
+  return (
+    &lt;article className=&quot;student-card&quot;&gt;
+      &lt;header className=&quot;student-head&quot;&gt;
+        &lt;h3&gt;{name}&lt;/h3&gt;
+        &lt;span className=&quot;student-id&quot;&gt;ID: {id}&lt;/span&gt;
+      &lt;/header&gt;
+      &lt;dl className=&quot;student-info&quot;&gt;
+        &lt;div&gt;&lt;dt&gt;Major&lt;/dt&gt;&lt;dd&gt;{major}&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;Team&lt;/dt&gt;&lt;dd&gt;Team 19 · AI Travel Planner&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;Role&lt;/dt&gt;&lt;dd&gt;{role}&lt;/dd&gt;&lt;/div&gt;
+      &lt;/dl&gt;
+    &lt;/article&gt;
+  );
+}
+
+function StudentDirectory() {
+  return (
+    &lt;section className=&quot;directory-app&quot; aria-labelledby=&quot;dir-title&quot;&gt;
+      &lt;h2 id=&quot;dir-title&quot; className=&quot;dir-title&quot;&gt;Student Directory&lt;/h2&gt;
+      &lt;ul className=&quot;student-grid&quot;&gt;
+        {students.map((student) =&gt; (
+          &lt;li key={student.id}&gt;
+            &lt;StudentCard {...student} /&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;StudentDirectory /&gt;);</code></pre>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
+        <div class="topics"><div class="topic"><h3>Data in, cards out</h3><p>The directory isn't written by hand: it is rendered from the <code>students</code> array with <code>.map()</code>.</p></div><div class="topic"><h3>One card component</h3><p><code>StudentCard</code> is written once and reused for every student, so adding a student means adding one object.</p></div><div class="topic"><h3>Stable keys</h3><p>Each card uses the student ID as its key, which stays the same even if the order changes.</p></div><div class="topic"><h3>Props spread</h3><p><code>{...student}</code> passes every field of the object as a separate prop.</p></div></div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="card-layout.html"><span>Previous</span><strong>&larr; 03 · Card layout</strong></a>
+        <a class="next" href="index.html"><span>Back to</span><strong>Week 11-1 exercises &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const students = [
+  { id: "202537228", name: "Asadbek Nosirjonov", major: "Computer Engineering", role: "Designer" },
+  { id: "202537225", name: "Abdulazizbek Bahriddinov", major: "Computer Engineering", role: "Frontend developer" },
+  { id: "202537558", name: "Mukhammadamin Khakimov", major: "Computer Engineering", role: "Backend developer" },
+];
+
+function StudentCard({ name, id, major, role = "Team member" }) {
+  return (
+    <article className="student-card">
+      <header className="student-head">
+        <h3>{name}</h3>
+        <span className="student-id">ID: {id}</span>
+      </header>
+      <dl className="student-info">
+        <div><dt>Major</dt><dd>{major}</dd></div>
+        <div><dt>Team</dt><dd>Team 19 · AI Travel Planner</dd></div>
+        <div><dt>Role</dt><dd>{role}</dd></div>
+      </dl>
+    </article>
+  );
+}
+
+function StudentDirectory() {
+  return (
+    <section className="directory-app" aria-labelledby="dir-title">
+      <h2 id="dir-title" className="dir-title">Student Directory</h2>
+      <ul className="student-grid">
+        {students.map((student) => (
+          <li key={student.id}>
+            <StudentCard {...student} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<StudentDirectory />);
+  </script>
+</body>
+</html>

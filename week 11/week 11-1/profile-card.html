@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-1 exercise 1: a React ProfileCard component with props, default props and a default avatar.">
+  <title>ProfileCard · Week 11-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./exercises.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-1</a></li><li><span aria-current="page">ProfileCard</span></li></ol></nav>
+        <span class="eyebrow">Week 11-1 · Exercise 01</span>
+        <h1>ProfileCard</h1>
+        <p class="lead">A <code>ProfileCard</code> that receives a name, role, email, photo and verified flag as props. The email becomes a <code>mailto:</code> link, and when no photo is passed the card falls back to a default avatar made from the person's initials.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React 18</li><li class="tag">Props</li><li class="tag">Default props</li><li class="tag">Conditional rendering</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="demo-title">
+        <div class="section-head"><h2 id="demo-title">Live result</h2><p>Rendered by React in your browser</p></div>
+        <div id="root"><p class="loading">Loading React…</p></div>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>The exact code running above</p></div>
+        <pre class="code" tabindex="0" aria-label="ProfileCard source code"><code>function Avatar({ name, src }) {
+  const initials = name.split(&quot; &quot;).map((w) =&gt; w[0]).join(&quot;&quot;).slice(0, 2).toUpperCase();
+  return src
+    ? &lt;img className=&quot;avatar&quot; src={src} alt={&quot;Photo of &quot; + name} width=&quot;72&quot; height=&quot;72&quot; /&gt;
+    : &lt;span className=&quot;avatar avatar-default&quot; role=&quot;img&quot; aria-label=&quot;Default avatar&quot;&gt;{initials}&lt;/span&gt;;
+}
+
+function ProfileCard({ name, role = &quot;Student&quot;, email, avatar = null, isVerified = false }) {
+  return (
+    &lt;article className=&quot;profile-card ex-card&quot;&gt;
+      &lt;Avatar name={name} src={avatar} /&gt;
+      &lt;h3&gt;
+        {name}
+        {isVerified &amp;&amp; &lt;span className=&quot;verified&quot; title=&quot;Verified&quot;&gt;✓&lt;span className=&quot;sr-only&quot;&gt; verified&lt;/span&gt;&lt;/span&gt;}
+      &lt;/h3&gt;
+      &lt;p className=&quot;role&quot;&gt;{role}&lt;/p&gt;
+      {email &amp;&amp; &lt;a className=&quot;email&quot; href={`mailto:${email}`}&gt;{email}&lt;/a&gt;}
+      {!avatar &amp;&amp; &lt;p className=&quot;hint&quot;&gt;Default avatar&lt;/p&gt;}
+    &lt;/article&gt;
+  );
+}
+
+function App() {
+  return (
+    &lt;div className=&quot;grid-3&quot;&gt;
+      {/* avatar is passed, so my photo is used */}
+      &lt;ProfileCard name=&quot;Asadbek Nosirjonov&quot; role=&quot;Computer Engineering student&quot;
+        email=&quot;202537228@gachon.ac.kr&quot; avatar=&quot;../../assets/asadbek.jpg&quot; isVerified={true} /&gt;
+      {/* no avatar: the initials fallback is used */}
+      &lt;ProfileCard name=&quot;Kim Minseo&quot; role=&quot;Frontend developer&quot; email=&quot;minseo@example.com&quot; /&gt;
+      {/* only a name: every other prop uses its default */}
+      &lt;ProfileCard name=&quot;Lee Jiho&quot; /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(&quot;root&quot;)).render(&lt;App /&gt;);</code></pre>
+      </section>
+
+      <section class="section" aria-labelledby="learn-title">
+        <div class="section-head"><h2 id="learn-title">What this shows</h2><p>Ideas from the lecture</p></div>
+        <div class="topics"><div class="topic"><h3>Props in, UI out</h3><p>The card is a pure function of its props: the same props always give the same card.</p></div><div class="topic"><h3>Default values</h3><p><code>avatar = null</code> and <code>isVerified = false</code> keep the card working when a prop is left out.</p></div><div class="topic"><h3>Fallback avatar</h3><p>A ternary shows the photo when there is one, and the initials circle when there isn't.</p></div><div class="topic"><h3>Template strings</h3><p><code>{`mailto:${email}`}</code> builds the email link inside JSX curly braces, and it only renders when an email is passed.</p></div></div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Back</span><strong>&larr; Week 11-1 exercises</strong></a>
+        <a class="next" href="notifications.html"><span>Next</span><strong>02 · Notifications &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+function Avatar({ name, src }) {
+  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return src
+    ? <img className="avatar" src={src} alt={"Photo of " + name} width="72" height="72" />
+    : <span className="avatar avatar-default" role="img" aria-label="Default avatar">{initials}</span>;
+}
+
+function ProfileCard({ name, role = "Student", email, avatar = null, isVerified = false }) {
+  return (
+    <article className="profile-card ex-card">
+      <Avatar name={name} src={avatar} />
+      <h3>
+        {name}
+        {isVerified && <span className="verified" title="Verified">✓<span className="sr-only"> verified</span></span>}
+      </h3>
+      <p className="role">{role}</p>
+      {email && <a className="email" href={`mailto:${email}`}>{email}</a>}
+      {!avatar && <p className="hint">Default avatar</p>}
+    </article>
+  );
+}
+
+function App() {
+  return (
+    <div className="grid-3">
+      {/* avatar is passed, so my photo is used */}
+      <ProfileCard name="Asadbek Nosirjonov" role="Computer Engineering student"
+        email="202537228@gachon.ac.kr" avatar="../../assets/asadbek.jpg" isVerified={true} />
+      {/* no avatar: the initials fallback is used */}
+      <ProfileCard name="Kim Minseo" role="Frontend developer" email="minseo@example.com" />
+      {/* only a name: every other prop uses its default */}
+      <ProfileCard name="Lee Jiho" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

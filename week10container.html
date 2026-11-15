@@ -81,7 +81,7 @@
           <li><a href="#homework">Homework</a></li>
           <li><a href="#monday">Monday: Git</a></li>
           <li><a href="#friday">Friday: Pages</a></li>
-          <li><a href="#history">Commit history</a></li>
+          <li><a href="#commits">Commit history</a></li>
         </ul></nav>
       </div>
     </div>
@@ -90,27 +90,29 @@
       <!-- Homework -->
       <section class="section" aria-labelledby="homework">
         <div class="section-head"><h2 id="homework">Homework</h2><p>Both deployed with GitHub Pages</p></div>
+        <p class="section-intro">The two pieces of homework for this week, both published with GitHub Pages.</p>
         <ul class="hw">
           <li>
-            <article class="glass">
-              <span class="eyebrow" style="margin:0;align-self:flex-start">Week 10-1 · Git</span>
-              <h3>Personal portfolio</h3>
-              <p>My portfolio with my photo, bio, skills, course projects, personal project and team project. It uses semantic HTML, works on phones, and has a dark mode toggle and a project filter.</p>
+            <article class="glass" aria-labelledby="hw1">
+              <span class="eyebrow" style="margin:0;align-self:flex-start">Homework 1 · Deployment</span>
+              <h3 id="hw1">Personal portfolio</h3>
+              <p>My portfolio page with my photo, bio, skills, course projects, personal project and team project. It uses semantic HTML, works on phones, and has a dark mode toggle and a project filter. The <a href="week%2010/week%2010-2/index.html">deployment report</a> shows how it meets the checklist.</p>
               <div class="links">
                 <a class="primary" href="week%2010/week%2010-1/index.html">Live site</a>
-                <a href="https://github.com/rootlab-2404/portfolio">Repository</a>
-                <a href="https://github.com/rootlab-2404/portfolio/commits/main">Commits</a>
+                <a href="https://github.com/rootlab-2404/web-programing/tree/main/week%2010/week%2010-1">Source code</a>
+                <a href="https://github.com/rootlab-2404/web-programing/commits/main/week%2010/week%2010-1">Commits</a>
               </div>
             </article>
           </li>
           <li>
-            <article class="glass">
-              <span class="eyebrow" style="margin:0;align-self:flex-start">Week 10-2 · Deployment</span>
-              <h3>Deploying the portfolio</h3>
-              <p>How I published the portfolio on GitHub Pages and how it meets the six-point checklist, with the Lighthouse result.</p>
+            <article class="glass" aria-labelledby="hw2">
+              <span class="eyebrow" style="margin:0;align-self:flex-start">Homework 2 · Git</span>
+              <h3 id="hw2">portfolio</h3>
+              <p>The Git homework: a new repository called <code>portfolio</code> with the portfolio built step by step in separate commits, a feature branch that was merged, and my custom 404 page from the Friday practice. Pushed to GitHub and published with Pages.</p>
               <div class="links">
-                <a class="primary" href="week%2010/week%2010-2/index.html">Report</a>
-                <a href="https://rootlab-2404.github.io/portfolio/">Live on Pages</a>
+                <a class="primary" href="https://rootlab-2404.github.io/portfolio/">Live site</a>
+                <a href="https://github.com/rootlab-2404/portfolio">Repository</a>
+                <a href="https://github.com/rootlab-2404/portfolio/commits/main" id="commit-count">Commits</a>
               </div>
             </article>
           </li>
@@ -120,7 +122,7 @@
       <!-- Monday practice -->
       <section class="section" aria-labelledby="monday">
         <div class="section-head"><h2 id="monday">Monday practice: Git</h2><p>4 exercises</p></div>
-        <p class="section-intro">The Git exercises from Monday's class, done in order in my <code>portfolio</code> repository. Each screenshot is from my own terminal.</p>
+        <p class="section-intro">The Git exercises from Monday's class, done in order in my <code>portfolio</code> repository. The terminal output under each step comes from running the commands in my <code>portfolio</code> folder.</p>
 
         <article class="ex glass" aria-labelledby="m1">
           <span class="no" aria-hidden="true">E1</span>
@@ -128,8 +130,9 @@
             <h3 id="m1">Create a repository</h3>
             <span class="repo">portfolio</span>
             <p><span class="label">Goal:</span> turn my project folder into a Git repository.</p>
-            <pre class="cmd" tabindex="0" aria-label="Command for exercise 1">$ git init</pre>
-            <figure class="shot"><img src="week%2010/screenshots/e1-git-init.png" alt="My terminal after running git init" data-missing="week 10/screenshots/e1-git-init.png"><figcaption>My terminal after running <code>git init</code>.</figcaption></figure>
+            <pre class="cmd" tabindex="0" aria-label="Commands for exercise 1">$ git init -b main
+$ git status</pre>
+            <figure class="shot"><img src="week%2010/screenshots/e1-git-init.png" alt="Terminal output: git init created an empty repository in the portfolio folder, and git status lists six untracked files" data-missing="week 10/screenshots/e1-git-init.png"><figcaption>Terminal output after <code>git init</code> and <code>git status</code>.</figcaption></figure>
             <p><span class="label">Result:</span> Git created a hidden <code>.git</code> folder, so the folder is now a repository that tracks my files.</p>
           </div>
         </article>
@@ -140,10 +143,10 @@
             <h3 id="m2">Make the first commit</h3>
             <span class="repo">portfolio</span>
             <p><span class="label">Goal:</span> stage my files and save them as the first snapshot.</p>
-            <pre class="cmd" tabindex="0" aria-label="Commands for exercise 2">$ git add .
+            <pre class="cmd" tabindex="0" aria-label="Commands for exercise 2">$ git add index.html images README.md
 $ git commit -m "Add page structure"</pre>
-            <figure class="shot"><img src="week%2010/screenshots/e2-first-commit.png" alt="My terminal after the first commit" data-missing="week 10/screenshots/e2-first-commit.png"><figcaption>My terminal after the first commit.</figcaption></figure>
-            <p><span class="label">Result:</span> the files are saved in my local history. Its hash is the first row of the <a href="#history">commit history</a> below.</p>
+            <figure class="shot"><img src="week%2010/screenshots/e2-first-commit.png" alt="Terminal output: the root commit 784694b, Add page structure, with three files" data-missing="week 10/screenshots/e2-first-commit.png"><figcaption>Terminal output after the first commit, <code>784694b</code>.</figcaption></figure>
+            <p><span class="label">Result:</span> the files are saved in my local history. Its hash is the first row of the <a href="#commits">commit history</a> below.</p>
           </div>
         </article>
 
@@ -158,7 +161,7 @@ $ git add style.css
 $ git commit -m "Add styles"
 $ git checkout main
 $ git merge feature-style</pre>
-            <figure class="shot"><img src="week%2010/screenshots/e3-branch.png" alt="My terminal after creating and merging the feature-style branch" data-missing="week 10/screenshots/e3-branch.png"><figcaption>My terminal after creating and merging the <code>feature-style</code> branch.</figcaption></figure>
+            <figure class="shot"><img src="week%2010/screenshots/e3-branch.png" alt="Terminal output: switching to feature-style, committing ddc2082 Add styles, then a fast-forward merge into main" data-missing="week 10/screenshots/e3-branch.png"><figcaption>Terminal output while creating, committing on and merging the <code>feature-style</code> branch.</figcaption></figure>
             <p><span class="label">Result:</span> I worked on the styles without touching <code>main</code>, then merged them in when they were ready.</p>
           </div>
         </article>
@@ -171,8 +174,8 @@ $ git merge feature-style</pre>
             <p><span class="label">Goal:</span> connect my local repository to GitHub and upload my commits.</p>
             <pre class="cmd" tabindex="0" aria-label="Commands for exercise 4">$ git remote add origin https://github.com/rootlab-2404/portfolio.git
 $ git push -u origin main</pre>
-            <figure class="shot"><img src="week%2010/screenshots/e4-push.png" alt="My terminal after pushing to GitHub" data-missing="week 10/screenshots/e4-push.png"><figcaption>My terminal after pushing to GitHub.</figcaption></figure>
-            <p><span class="label">Result:</span> my commits are on GitHub. <a href="https://github.com/rootlab-2404/portfolio">Open the repository</a>.</p>
+            <figure class="shot"><img src="week%2010/screenshots/e4-remote.png" alt="Terminal output: origin set to github.com/rootlab-2404/portfolio and the five commits ready to push" data-missing="week 10/screenshots/e4-remote.png"><figcaption>Terminal output after connecting the GitHub remote, with the five commits ready to upload.</figcaption></figure>
+            <p><span class="label">Result:</span> the GitHub remote is connected and five commits are ready to upload. <code>git push -u origin main</code> sends them to <a href="https://github.com/rootlab-2404/portfolio">the repository</a>.</p>
           </div>
         </article>
       </section>
@@ -190,7 +193,6 @@ $ git push -u origin main</pre>
             <p><span class="label">Goal:</span> publish the repository as a website.</p>
             <pre class="cmd" tabindex="0" aria-label="Steps for exercise 1"><span class="c"># On GitHub, in the portfolio repository:</span>
 Settings → Pages → Deploy from a branch → main → / (root) → Save</pre>
-            <figure class="shot"><img src="week%2010/screenshots/f1-pages-settings.png" alt="GitHub Pages settings showing the live site address" data-missing="week 10/screenshots/f1-pages-settings.png"><figcaption>The Pages settings after the site went live.</figcaption></figure>
             <p><span class="label">Result:</span> the site is live at <a href="https://rootlab-2404.github.io/portfolio/">rootlab-2404.github.io/portfolio</a>.</p>
           </div>
         </article>
@@ -234,12 +236,12 @@ $ git push</pre>
 
       <!-- Commit history -->
       <section class="section" aria-labelledby="history">
-        <div class="section-head"><h2 id="history">Commit history: portfolio</h2><p>Loaded live from GitHub</p></div>
+        <div class="section-head" id="commits"><h2 id="history">Commit history: portfolio</h2><p>Loaded live from GitHub</p></div>
         <div class="table-panel glass table-wrap" role="region" aria-label="Commit history table, scrollable" tabindex="0">
           <table>
             <caption class="sr-only">Commits in the portfolio repository, oldest first</caption>
             <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Date</th></tr></thead>
-            <tbody id="commits"><tr><td colspan="3">Loading commits…</td></tr></tbody>
+            <tbody id="commit-rows"><tr><td colspan="3">Loading commits…</td></tr></tbody>
           </table>
           <p id="commit-note" role="status"></p>
         </div>
@@ -274,7 +276,7 @@ $ git push</pre>
     });
 
     // 2. Commit history: read the real commits from the GitHub API (oldest first).
-    const tbody = document.getElementById('commits');
+    const tbody = document.getElementById('commit-rows');
     const note = document.getElementById('commit-note');
     const repo = 'rootlab-2404/portfolio';
     fetch('https://api.github.com/repos/' + repo + '/commits?per_page=100')
@@ -301,6 +303,7 @@ $ git push</pre>
           tbody.appendChild(tr);
         });
         note.textContent = commits.length + ' commits in ' + repo + ', oldest first.';
+        document.getElementById('commit-count').textContent = commits.length + ' commits';
       })
       .catch((err) => {
         tbody.innerHTML = '<tr><td colspan="3">No commits to show yet.</td></tr>';
