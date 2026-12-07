@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-1 exercise 6: A textarea that counts words, characters and sentences as you type.">
+  <title>Live word count · Week 12-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-1</a></li><li><span aria-current="page">Exercise 6</span></li></ol></nav>
+        <span class="eyebrow">Week 12-1 · Exercise 6 · Live word count</span>
+        <h1>Live word count</h1>
+        <p class="lead">Type into the box and five numbers update instantly: words, characters, characters without spaces, sentences and reading time.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Controlled textarea</li><li class="tag">Derived values</li><li class="tag">Regex</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>Only the text is in state. Every number is derived from it during render, so nothing can get out of sync.</li><li>Words are counted with <code>trimmed.split(/\s+/)</code>, so several spaces in a row still count as one gap.</li><li>Empty text is checked first, because <code>"".split()</code> would otherwise count one word.</li><li>Reading time assumes 200 words per minute.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>WordCounter.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="WordCounter.jsx source code"><code><span class="k">function</span> WordCounter() {
+  <span class="k">const</span> [text, setText] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="c">// derived values: worked out from text on every render</span>
+  <span class="k">const</span> trimmed = text.trim();
+  <span class="k">const</span> words = trimmed === <span class="s">&quot;&quot;</span> ? 0 : trimmed.split(/\s+/).length;
+  <span class="k">const</span> chars = text.length;
+  <span class="k">const</span> noSpaces = text.replace(/\s/g, <span class="s">&quot;&quot;</span>).length;
+  <span class="k">const</span> sentences = trimmed === <span class="s">&quot;&quot;</span> ? 0 : trimmed.split(/[.!?]+/).filter(Boolean).length;
+  <span class="k">const</span> minutes = Math.max(1, Math.ceil(words / 200));
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;essay&quot;</span>&gt;Write something&lt;/label&gt;
+        &lt;textarea
+          id=<span class="s">&quot;essay&quot;</span>
+          className=<span class="s">&quot;ui-textarea&quot;</span>
+          rows=<span class="s">&quot;6&quot;</span>
+          value={text}
+          onChange={(e) =&gt; setText(e.target.value)}
+          placeholder=<span class="s">&quot;Start typing and watch the numbers change…&quot;</span>
+        /&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-stats&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{words}&lt;/b&gt;&lt;span&gt;words&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{chars}&lt;/b&gt;&lt;span&gt;characters&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{noSpaces}&lt;/b&gt;&lt;span&gt;without spaces&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{sentences}&lt;/b&gt;&lt;span&gt;sentences&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{words ? minutes : 0} min&lt;/b&gt;&lt;span&gt;reading time&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setText(<span class="s">&quot;&quot;</span>)} disabled={!text}&gt;Clear&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;WordCounter /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task5.html"><span>Previous</span><strong>&larr; 05 · Shopping counter</strong></a>
+        <a class="next" href="homework.html"><span>Next</span><strong>07 · Interactive shopping cart &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function WordCounter() {
+  const [text, setText] = useState("");
+
+  // derived values: worked out from text on every render
+  const trimmed = text.trim();
+  const words = trimmed === "" ? 0 : trimmed.split(/\s+/).length;
+  const chars = text.length;
+  const noSpaces = text.replace(/\s/g, "").length;
+  const sentences = trimmed === "" ? 0 : trimmed.split(/[.!?]+/).filter(Boolean).length;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+
+  return (
+    <div className="ui">
+      <div className="ui-field">
+        <label htmlFor="essay">Write something</label>
+        <textarea
+          id="essay"
+          className="ui-textarea"
+          rows="6"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Start typing and watch the numbers change…"
+        />
+      </div>
+      <div className="ui-stats" aria-live="polite">
+        <div className="ui-stat"><b>{words}</b><span>words</span></div>
+        <div className="ui-stat"><b>{chars}</b><span>characters</span></div>
+        <div className="ui-stat"><b>{noSpaces}</b><span>without spaces</span></div>
+        <div className="ui-stat"><b>{sentences}</b><span>sentences</span></div>
+        <div className="ui-stat"><b>{words ? minutes : 0} min</b><span>reading time</span></div>
+      </div>
+      <div className="ui-row">
+        <button className="ui-btn ghost" onClick={() => setText("")} disabled={!text}>Clear</button>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <WordCounter />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

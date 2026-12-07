@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 exercise 4: Name, 8-digit ID, star rating, topics and comments. Submit stays disabled until complete.">
+  <title>Course feedback form · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Exercise 4</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Exercise 4 · Course feedback form</span>
+        <h1>Course feedback form</h1>
+        <p class="lead">A feedback form with a name, an 8-digit student ID, a star rating, topic checkboxes and optional comments. The Submit button stays disabled until every required part is done.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Star rating</li><li class="tag">Disabled submit</li><li class="tag">Digits only</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The ID field only keeps digits: <code>value.replace(/\D/g, "").slice(0, 8)</code>.</li><li><code>StarRating</code> is its own component with a hover preview. Each star is a button with <code>role="radio"</code> and <code>aria-checked</code>.</li><li>A <code>checks</code> object holds one true or false per rule. <code>complete</code> is true only when all of them pass, and it controls the <code>disabled</code> attribute.</li><li>The small checklist under the form ticks each rule off, so you can see what is still missing.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>FeedbackForm.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="FeedbackForm.jsx source code"><code><span class="k">const</span> TOPICS = [<span class="s">&quot;Components&quot;</span>, <span class="s">&quot;Props&quot;</span>, <span class="s">&quot;State&quot;</span>, <span class="s">&quot;Effects&quot;</span>, <span class="s">&quot;Forms&quot;</span>];
+<span class="k">const</span> EMPTY = { name: <span class="s">&quot;&quot;</span>, studentId: <span class="s">&quot;&quot;</span>, rating: 0, topics: [], comments: <span class="s">&quot;&quot;</span> };
+
+<span class="k">function</span> StarRating({ value, onChange }) {
+  <span class="k">const</span> [hover, setHover] = useState(0);
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;star-input&quot;</span> role=<span class="s">&quot;radiogroup&quot;</span> aria-label=<span class="s">&quot;Rating&quot;</span> onMouseLeave={() =&gt; setHover(0)}&gt;
+      {[1, 2, 3, 4, 5].map((n) =&gt; (
+        &lt;button key={n} type=<span class="s">&quot;button&quot;</span> role=<span class="s">&quot;radio&quot;</span> aria-checked={value === n}
+                aria-label={<span class="s">`${n} star${n &gt; 1 ? &quot;s&quot; : &quot;&quot;}`</span>}
+                className={(hover || value) &gt;= n ? <span class="s">&quot;lit&quot;</span> : <span class="s">&quot;&quot;</span>}
+                onMouseEnter={() =&gt; setHover(n)} onClick={() =&gt; onChange(n)}&gt;★&lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> FeedbackForm() {
+  <span class="k">const</span> [form, setForm] = useState(EMPTY);
+  <span class="k">const</span> [submitted, setSubmitted] = useState(null);
+
+  <span class="c">// one handler for text fields</span>
+  <span class="k">function</span> handleChange(e) {
+    <span class="k">const</span> { name, value } = e.target;
+    setForm((prev) =&gt; ({ ...prev, [name]: name === <span class="s">&quot;studentId&quot;</span> ? value.replace(/\D/g, <span class="s">&quot;&quot;</span>).slice(0, 8) : value }));
+  }
+
+  <span class="k">function</span> toggleTopic(topic) {
+    setForm((prev) =&gt; ({
+      ...prev,
+      topics: prev.topics.includes(topic) ? prev.topics.filter((t) =&gt; t !== topic) : [...prev.topics, topic],
+    }));
+  }
+
+  <span class="c">// the form is complete only when every rule passes</span>
+  <span class="k">const</span> checks = {
+    name: form.name.trim().length &gt; 1,
+    studentId: /^\d{8}$/.test(form.studentId),
+    rating: form.rating &gt; 0,
+    topics: form.topics.length &gt; 0,
+  };
+  <span class="k">const</span> complete = Object.values(checks).every(Boolean);
+
+  <span class="k">function</span> handleSubmit(e) {
+    e.preventDefault();
+    <span class="k">if</span> (!complete) <span class="k">return</span>;
+    setSubmitted(form);
+    setForm(EMPTY);
+  }
+
+  <span class="k">if</span> (submitted) {
+    <span class="k">return</span> (
+      &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;✓ Thanks, {submitted.name}! Your {submitted.rating}-star feedback was recorded.&lt;/p&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setSubmitted(null)}&gt;Give more feedback&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">&quot;ui ui-narrow&quot;</span> onSubmit={handleSubmit}&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;fb-name&quot;</span>&gt;Name&lt;/label&gt;
+        &lt;input id=<span class="s">&quot;fb-name&quot;</span> name=<span class="s">&quot;name&quot;</span> className=<span class="s">&quot;ui-input&quot;</span> value={form.name} onChange={handleChange} /&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;fb-id&quot;</span>&gt;Student ID (8 digits)&lt;/label&gt;
+        &lt;input id=<span class="s">&quot;fb-id&quot;</span> name=<span class="s">&quot;studentId&quot;</span> className=<span class="s">&quot;ui-input ui-mono&quot;</span> inputMode=<span class="s">&quot;numeric&quot;</span>
+               value={form.studentId} onChange={handleChange} placeholder=<span class="s">&quot;20251234&quot;</span> /&gt;
+        &lt;p className=<span class="s">&quot;ui-help&quot;</span>&gt;{form.studentId.length} / 8 digits&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;span className=<span class="s">&quot;ui-label&quot;</span> id=<span class="s">&quot;rating-label&quot;</span>&gt;Rating&lt;/span&gt;
+        &lt;StarRating value={form.rating} onChange={(n) =&gt; setForm((p) =&gt; ({ ...p, rating: n }))} /&gt;
+      &lt;/div&gt;
+      &lt;fieldset className=<span class="s">&quot;ui-fieldset&quot;</span>&gt;
+        &lt;legend&gt;Which topics were most useful?&lt;/legend&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          {TOPICS.map((t) =&gt; (
+            &lt;label key={t} className={<span class="s">&quot;ui-check&quot;</span> + (form.topics.includes(t) ? <span class="s">&quot; on&quot;</span> : <span class="s">&quot;&quot;</span>)}&gt;
+              &lt;input type=<span class="s">&quot;checkbox&quot;</span> checked={form.topics.includes(t)} onChange={() =&gt; toggleTopic(t)} /&gt; {t}
+            &lt;/label&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/fieldset&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;fb-comments&quot;</span>&gt;Comments (optional)&lt;/label&gt;
+        &lt;textarea id=<span class="s">&quot;fb-comments&quot;</span> name=<span class="s">&quot;comments&quot;</span> className=<span class="s">&quot;ui-textarea&quot;</span> rows=<span class="s">&quot;3&quot;</span> value={form.comments} onChange={handleChange} /&gt;
+      &lt;/div&gt;
+      &lt;ul className=<span class="s">&quot;checklist&quot;</span> aria-label=<span class="s">&quot;Still needed&quot;</span>&gt;
+        &lt;li className={checks.name ? <span class="s">&quot;ok&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;Name&lt;/li&gt;
+        &lt;li className={checks.studentId ? <span class="s">&quot;ok&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;8-digit ID&lt;/li&gt;
+        &lt;li className={checks.rating ? <span class="s">&quot;ok&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;Rating&lt;/li&gt;
+        &lt;li className={checks.topics ? <span class="s">&quot;ok&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;At least one topic&lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span> disabled={!complete}&gt;Submit feedback&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;FeedbackForm /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task3.html"><span>Previous</span><strong>&larr; 03 · Skills checklist</strong></a>
+        <a class="next" href="task5.html"><span>Next</span><strong>05 · Multi-step registration &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const TOPICS = ["Components", "Props", "State", "Effects", "Forms"];
+const EMPTY = { name: "", studentId: "", rating: 0, topics: [], comments: "" };
+
+function StarRating({ value, onChange }) {
+  const [hover, setHover] = useState(0);
+  return (
+    <div className="star-input" role="radiogroup" aria-label="Rating" onMouseLeave={() => setHover(0)}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button key={n} type="button" role="radio" aria-checked={value === n}
+                aria-label={`${n} star${n > 1 ? "s" : ""}`}
+                className={(hover || value) >= n ? "lit" : ""}
+                onMouseEnter={() => setHover(n)} onClick={() => onChange(n)}>★</button>
+      ))}
+    </div>
+  );
+}
+
+function FeedbackForm() {
+  const [form, setForm] = useState(EMPTY);
+  const [submitted, setSubmitted] = useState(null);
+
+  // one handler for text fields
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: name === "studentId" ? value.replace(/\D/g, "").slice(0, 8) : value }));
+  }
+
+  function toggleTopic(topic) {
+    setForm((prev) => ({
+      ...prev,
+      topics: prev.topics.includes(topic) ? prev.topics.filter((t) => t !== topic) : [...prev.topics, topic],
+    }));
+  }
+
+  // the form is complete only when every rule passes
+  const checks = {
+    name: form.name.trim().length > 1,
+    studentId: /^\d{8}$/.test(form.studentId),
+    rating: form.rating > 0,
+    topics: form.topics.length > 0,
+  };
+  const complete = Object.values(checks).every(Boolean);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!complete) return;
+    setSubmitted(form);
+    setForm(EMPTY);
+  }
+
+  if (submitted) {
+    return (
+      <div className="ui ui-narrow">
+        <p className="ui-alert success">✓ Thanks, {submitted.name}! Your {submitted.rating}-star feedback was recorded.</p>
+        <button className="ui-btn ghost" onClick={() => setSubmitted(null)}>Give more feedback</button>
+      </div>
+    );
+  }
+
+  return (
+    <form className="ui ui-narrow" onSubmit={handleSubmit}>
+      <div className="ui-field">
+        <label htmlFor="fb-name">Name</label>
+        <input id="fb-name" name="name" className="ui-input" value={form.name} onChange={handleChange} />
+      </div>
+      <div className="ui-field">
+        <label htmlFor="fb-id">Student ID (8 digits)</label>
+        <input id="fb-id" name="studentId" className="ui-input ui-mono" inputMode="numeric"
+               value={form.studentId} onChange={handleChange} placeholder="20251234" />
+        <p className="ui-help">{form.studentId.length} / 8 digits</p>
+      </div>
+      <div className="ui-field">
+        <span className="ui-label" id="rating-label">Rating</span>
+        <StarRating value={form.rating} onChange={(n) => setForm((p) => ({ ...p, rating: n }))} />
+      </div>
+      <fieldset className="ui-fieldset">
+        <legend>Which topics were most useful?</legend>
+        <div className="ui-row">
+          {TOPICS.map((t) => (
+            <label key={t} className={"ui-check" + (form.topics.includes(t) ? " on" : "")}>
+              <input type="checkbox" checked={form.topics.includes(t)} onChange={() => toggleTopic(t)} /> {t}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="ui-field">
+        <label htmlFor="fb-comments">Comments (optional)</label>
+        <textarea id="fb-comments" name="comments" className="ui-textarea" rows="3" value={form.comments} onChange={handleChange} />
+      </div>
+      <ul className="checklist" aria-label="Still needed">
+        <li className={checks.name ? "ok" : ""}>Name</li>
+        <li className={checks.studentId ? "ok" : ""}>8-digit ID</li>
+        <li className={checks.rating ? "ok" : ""}>Rating</li>
+        <li className={checks.topics ? "ok" : ""}>At least one topic</li>
+      </ul>
+      <button className="ui-btn" type="submit" disabled={!complete}>Submit feedback</button>
+    </form>
+  );
+}
+
+function App() {
+  return <FeedbackForm />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

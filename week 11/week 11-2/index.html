@@ -3,18 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Week 11 part 2 will be added after the next class.">
-  <title>Coming soon · Week 11-2 | Asadbek Nosirjonov</title>
+  <meta name="description" content="Week 11-2: React components and props in practice: first components, StudentCard, ProductCard, lists with keys, conditional rendering and a portfolio gallery homework.">
+  <title>Components in Practice · Week 11-2 | Asadbek Nosirjonov</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
   <link rel="stylesheet" href="../../assets/site.css">
-  <style>
-    .soon { padding: 40px 28px; border-radius: var(--radius); text-align: center; border: 2px dashed rgba(15, 118, 110, .35); }
-    .soon .icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #0f766e, #115e59); color: #fff; font-family: var(--display); font-size: 1.6rem; font-weight: 700; margin-bottom: 14px; }
-    .soon h2 { font-size: 1.4rem; font-weight: 700; }
-    .soon p { margin: 8px auto 0; color: var(--muted); max-width: 52ch; }
-  </style>
+  <link rel="stylesheet" href="../../assets/react-lab.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
@@ -37,21 +32,28 @@
       <div class="container">
         <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><span aria-current="page">Week 11-2</span></li></ol></nav>
         <span class="eyebrow">Week 11 · Part 2</span>
-        <h1>Coming soon</h1>
-        <p class="lead">The second part of Week 11 will be added here once it's finished.</p>
+        <h1>Components in Practice</h1>
+        <p class="lead">Putting components to work: reusing a component, passing props, rendering lists with stable keys and showing content only when it should appear. The homework is a filterable portfolio gallery.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">5 exercises and 1 homework</li><li class="tag">React 18</li><li class="tag">JSX</li><li class="tag">Props</li><li class="tag">Keys</li></ul>
       </div>
     </div>
 
     <div class="container main">
-      <section class="soon glass" aria-labelledby="soon-title">
-        <span class="icon" aria-hidden="true">…</span>
-        <h2 id="soon-title">Nothing here yet</h2>
-        <p>Check back after the next class. Meanwhile, Part 1 has the React component exercises.</p>
+      <section class="section" aria-labelledby="s1">
+        <div class="section-head"><h2 id="s1">Exercises</h2><p>5 exercises and 1 homework</p></div>
+        <ol class="items">
+          <li><a class="item" href="task1.html"><span class="no" aria-hidden="true">01</span><span><span class="t">Your first component</span><span class="d">A function that returns JSX, used three times by its parent.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task2.html"><span class="no" aria-hidden="true">02</span><span><span class="t">StudentCard</span><span class="d">A card that takes name, ID and major through props, plus a card with my details.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task3.html"><span class="no" aria-hidden="true">03</span><span><span class="t">ProductCard<span class="kind">Challenge</span></span><span class="d">Name, price, rating and stock as props, with a star rating and an Out of Stock label.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task4.html"><span class="no" aria-hidden="true">04</span><span><span class="t">Lists with keys</span><span class="d">An array of students rendered with .map() and a stable key on every item.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task5.html"><span class="no" aria-hidden="true">05</span><span><span class="t">Conditional rendering</span><span class="d">return null, && and a ternary, each controlled by a button.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item hw" href="homework.html"><span class="no" aria-hidden="true">06</span><span><span class="t">Portfolio gallery<span class="kind">Homework</span></span><span class="d">ProjectCard, ProjectList and FilterBar: my real projects, filtered by technology.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        </ol>
       </section>
 
-      <nav class="pager" aria-label="Weeks">
+      <nav class="pager" aria-label="Parts">
         <a href="../week%2011-1/index.html"><span>Previous</span><strong>&larr; Week 11-1 · Components &amp; Props</strong></a>
-        <a class="next" href="../../week11container.html"><span>Back to</span><strong>Week 11 · React &rarr;</strong></a>
+        <a class="next" href="../../week12container.html"><span>Next</span><strong>Week 12 · React State &amp; Effects &rarr;</strong></a>
       </nav>
     </div>
   </main>

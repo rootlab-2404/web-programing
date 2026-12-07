@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-2: React effects with useEffect: page title sync, fetching a user, a stopwatch, GitHub lookups with abort and debounce, a character count and a weather dashboard.">
+  <title>React Effects (useEffect) · Week 12-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><span aria-current="page">Week 12-2</span></li></ol></nav>
+        <span class="eyebrow">Week 12 · Part 2</span>
+        <h1>React Effects (useEffect)</h1>
+        <p class="lead">Connecting components to the world outside React. Every exercise uses <code>useEffect</code> with a dependency array and, where it matters, a cleanup function that cancels timers and requests.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">6 exercises and 1 homework</li><li class="tag">useEffect</li><li class="tag">Fetch API</li><li class="tag">Cleanup</li><li class="tag">AbortController</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="s1">
+        <div class="section-head"><h2 id="s1">Exercises</h2><p>6 exercises and 1 homework</p></div>
+        <ol class="items">
+          <li><a class="item" href="task1.html"><span class="no" aria-hidden="true">01</span><span><span class="t">Page title sync</span><span class="d">The browser tab title follows an input, and a cleanup restores the original.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task2.html"><span class="no" aria-hidden="true">02</span><span><span class="t">Fetch a user</span><span class="d">Loads a user from JSONPlaceholder with loading and error states, again on every pick.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task3.html"><span class="no" aria-hidden="true">03</span><span><span class="t">Stopwatch</span><span class="d">Start, Stop and Reset with setInterval inside an effect, cleared in the cleanup.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task4.html"><span class="no" aria-hidden="true">04</span><span><span class="t">GitHub user lookup<span class="kind">Challenge</span></span><span class="d">Search a GitHub user: avatar, name, bio, followers and repos, with 404 and abort.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task5.html"><span class="no" aria-hidden="true">05</span><span><span class="t">GitHub profile with debounce<span class="kind">Challenge</span></span><span class="d">Loads the profile while you type, waiting 500 ms after the last keystroke.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item" href="task6.html"><span class="no" aria-hidden="true">06</span><span><span class="t">Character count</span><span class="d">A live character count with useEffect, a 280 limit and a progress bar.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+          <li><a class="item hw" href="homework.html"><span class="no" aria-hidden="true">07</span><span><span class="t">Weather dashboard<span class="kind">Homework</span></span><span class="d">Current temperature, wind and description from Open-Meteo, by city, coordinates or location.</span></span><span class="arrow" aria-hidden="true">&rarr;</span></a></li>
+        </ol>
+      </section>
+
+      <nav class="pager" aria-label="Parts">
+        <a href="../week%2012-1/index.html"><span>Previous</span><strong>&larr; Week 12-1 · React State</strong></a>
+        <a class="next" href="../portfolio/index.html"><span>Next</span><strong>Week 12 · React Portfolio &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

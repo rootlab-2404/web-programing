@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-2 exercise 3: Start, Stop and Reset with setInterval inside an effect, cleared in the cleanup.">
+  <title>Stopwatch · Week 12-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-2</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 12-2 · Exercise 3 · Stopwatch</span>
+        <h1>Stopwatch</h1>
+        <p class="lead">A stopwatch with Start, Stop, Lap and Reset. The interval is created inside an effect and cleared in its cleanup.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">setInterval</li><li class="tag">Cleanup</li><li class="tag">Timers</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The effect depends on <code>[running]</code>. Starting creates the interval, and stopping runs the cleanup that clears it.</li><li>Without <code>clearInterval</code> in the cleanup, every start would add another interval and the time would speed up.</li><li>The time is measured with <code>Date.now()</code> instead of counting ticks, so it stays accurate even if the browser slows the timer.</li><li><code>padStart(2, "0")</code> formats the time as <code>mm:ss.cc</code>. Laps are kept newest first.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>Stopwatch.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="Stopwatch.jsx source code"><code><span class="k">function</span> format(ms) {
+  <span class="k">const</span> m = String(Math.floor(ms / 60000)).padStart(2, <span class="s">&quot;0&quot;</span>);
+  <span class="k">const</span> s = String(Math.floor((ms % 60000) / 1000)).padStart(2, <span class="s">&quot;0&quot;</span>);
+  <span class="k">const</span> cs = String(Math.floor((ms % 1000) / 10)).padStart(2, <span class="s">&quot;0&quot;</span>);
+  <span class="k">return</span> <span class="s">`${m}:${s}.${cs}`</span>;
+}
+
+<span class="k">function</span> Stopwatch() {
+  <span class="k">const</span> [elapsed, setElapsed] = useState(0);
+  <span class="k">const</span> [running, setRunning] = useState(false);
+  <span class="k">const</span> [laps, setLaps] = useState([]);
+
+  useEffect(() =&gt; {
+    <span class="k">if</span> (!running) <span class="k">return</span>;           <span class="c">// nothing to do while stopped</span>
+    <span class="k">const</span> start = Date.now() - elapsed;
+    <span class="k">const</span> id = setInterval(() =&gt; setElapsed(Date.now() - start), 10);
+    <span class="k">return</span> () =&gt; clearInterval(id); <span class="c">// cleanup stops the old interval</span>
+  }, [running]);
+
+  <span class="k">const</span> reset = () =&gt; { setRunning(false); setElapsed(0); setLaps([]); };
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-card center&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;{running ? <span class="s">&quot;Running&quot;</span> : elapsed ? <span class="s">&quot;Paused&quot;</span> : <span class="s">&quot;Ready&quot;</span>}&lt;/p&gt;
+        &lt;p className=<span class="s">&quot;ui-big watch&quot;</span> role=<span class="s">&quot;timer&quot;</span> aria-live=<span class="s">&quot;off&quot;</span>&gt;{format(elapsed)}&lt;/p&gt;
+        &lt;div className=<span class="s">&quot;ui-row center-row&quot;</span>&gt;
+          {running
+            ? &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; setRunning(false)}&gt;Stop&lt;/button&gt;
+            : &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; setRunning(true)}&gt;{elapsed ? <span class="s">&quot;Resume&quot;</span> : <span class="s">&quot;Start&quot;</span>}&lt;/button&gt;}
+          &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setLaps((l) =&gt; [elapsed, ...l])} disabled={!running}&gt;Lap&lt;/button&gt;
+          &lt;button className=<span class="s">&quot;ui-btn danger&quot;</span> onClick={reset} disabled={!elapsed}&gt;Reset&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {laps.length &gt; 0 &amp;&amp; (
+        &lt;ol className=<span class="s">&quot;ui-list laps&quot;</span> reversed&gt;
+          {laps.map((lap, i) =&gt; (
+            &lt;li key={laps.length - i}&gt;&lt;span&gt;Lap {laps.length - i}&lt;/span&gt;&lt;code className=<span class="s">&quot;ui-mono&quot;</span>&gt;{format(lap)}&lt;/code&gt;&lt;/li&gt;
+          ))}
+        &lt;/ol&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;Stopwatch /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · Fetch a user</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · GitHub user lookup &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function format(ms) {
+  const m = String(Math.floor(ms / 60000)).padStart(2, "0");
+  const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, "0");
+  const cs = String(Math.floor((ms % 1000) / 10)).padStart(2, "0");
+  return `${m}:${s}.${cs}`;
+}
+
+function Stopwatch() {
+  const [elapsed, setElapsed] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [laps, setLaps] = useState([]);
+
+  useEffect(() => {
+    if (!running) return;           // nothing to do while stopped
+    const start = Date.now() - elapsed;
+    const id = setInterval(() => setElapsed(Date.now() - start), 10);
+    return () => clearInterval(id); // cleanup stops the old interval
+  }, [running]);
+
+  const reset = () => { setRunning(false); setElapsed(0); setLaps([]); };
+
+  return (
+    <div className="ui ui-narrow">
+      <div className="ui-card center">
+        <p className="ui-kicker">{running ? "Running" : elapsed ? "Paused" : "Ready"}</p>
+        <p className="ui-big watch" role="timer" aria-live="off">{format(elapsed)}</p>
+        <div className="ui-row center-row">
+          {running
+            ? <button className="ui-btn" onClick={() => setRunning(false)}>Stop</button>
+            : <button className="ui-btn" onClick={() => setRunning(true)}>{elapsed ? "Resume" : "Start"}</button>}
+          <button className="ui-btn ghost" onClick={() => setLaps((l) => [elapsed, ...l])} disabled={!running}>Lap</button>
+          <button className="ui-btn danger" onClick={reset} disabled={!elapsed}>Reset</button>
+        </div>
+      </div>
+      {laps.length > 0 && (
+        <ol className="ui-list laps" reversed>
+          {laps.map((lap, i) => (
+            <li key={laps.length - i}><span>Lap {laps.length - i}</span><code className="ui-mono">{format(lap)}</code></li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  return <Stopwatch />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

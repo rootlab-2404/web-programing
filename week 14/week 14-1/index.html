@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-1: a React Router portfolio wired to the GitHub REST API with a custom useFetch hook.">
+  <title>GitHub API portfolio · Week 14-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week14container.html">Week 14</a></li><li><span aria-current="page">Week 14-1</span></li></ol></nav>
+        <span class="eyebrow">Week 14 · Part 1</span>
+        <h1>A portfolio wired to GitHub</h1>
+        <p class="lead">My repositories, commits and profile, loaded live from the GitHub REST API. One custom <code>useFetch</code> hook handles loading, errors and cleanup, and React Router turns URL parameters into repository pages.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Live app</li><li class="tag">GitHub REST API</li><li class="tag">useFetch</li><li class="tag">React Router</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Wire a portfolio to the public <strong>GitHub REST API</strong>:</p><ul>
+          <li>A <strong>Projects</strong> page with the ten most recently updated repositories, filterable by language.</li>
+          <li>A data-driven <strong>repo detail</strong> page that reads the repository name from the URL and loads its last three commits.</li>
+          <li>An <strong>About</strong> page from the profile endpoint: avatar, bio, followers and repo count.</li>
+          <li>One custom <code>useFetch</code> hook for loading, errors and cleanup on every screen.</li></ul></div>
+      </section>
+
+      <section class="section" aria-labelledby="app-title">
+        <div class="section-head"><h2 id="app-title">Live app</h2><p>Loads real data from @rootlab-2404</p></div>
+        <a class="part glass feature-part" href="github-portfolio/index.html" style="display:flex">
+          <span class="part-kicker">Week 14-1 · Single-page app</span>
+          <strong>A portfolio wired to GitHub</strong>
+          <span class="part-desc">Brief, Projects, repository pages with recent commits, and About — every number on the page comes from the GitHub API.</span>
+          <span class="part-tags"><span class="tag">/</span><span class="tag">/projects</span><span class="tag">/projects/:name</span><span class="tag">/about</span><span class="tag">*</span></span>
+          <span class="part-foot"><span>React 18 · React Router 6</span><span class="part-open">Open the app &rarr;</span></span>
+        </a>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass">
+          <li><code>useFetch(path)</code> is the only place that talks to GitHub. It returns <code>{ data, loading, error }</code>, so every screen shows the same loading and error states.</li>
+          <li>The effect depends on <code>[path]</code>. Its cleanup calls <code>controller.abort()</code>, so leaving a page or opening another repo cancels the old request.</li>
+          <li>GitHub allows only 60 requests an hour without a key, so answers are cached in <code>sessionStorage</code> for five minutes and a 403 or 429 shows a clear rate-limit message.</li>
+          <li><code>/projects/:name</code> reads the repository name with <code>useParams</code> and makes two requests: the repo itself and <code>commits?per_page=3</code>.</li>
+          <li>The Brief page sums <code>stargazers_count</code> with <code>.reduce()</code> and counts distinct languages with a <code>Set</code>, all from live data.</li>
+          <li><code>HashRouter</code> keeps every route working on GitHub Pages and when the file is opened locally. Unknown routes fall through to a 404 page.</li>
+        </ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>4 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>useFetch.js</b></div>
+            <pre class="code" tabindex="0" aria-label="useFetch.js source code"><code><span class="c">/* ================= useFetch.js =================
+   One hook for every request: loading, error, abort on cleanup, and a small cache. */</span>
+<span class="k">function</span> useFetch(path) {
+  <span class="k">const</span> [state, setState] = useState({ data: null, loading: true, error: null });
+
+  useEffect(() =&gt; {
+    <span class="k">if</span> (!path) <span class="k">return</span>;
+    <span class="k">const</span> key = <span class="s">&quot;gh:&quot;</span> + path;
+    <span class="k">const</span> cached = JSON.parse(sessionStorage.getItem(key) || <span class="s">&quot;null&quot;</span>);
+    <span class="k">if</span> (cached &amp;&amp; Date.now() - cached.time &lt; CACHE_MS) {
+      setState({ data: cached.data, loading: false, error: null });
+      <span class="k">return</span>;
+    }
+
+    <span class="k">const</span> controller = <span class="k">new</span> AbortController();
+    setState({ data: null, loading: true, error: null });
+
+    fetch(API + path, { signal: controller.signal, headers: { Accept: <span class="s">&quot;application/vnd.github+json&quot;</span> } })
+      .then((res) =&gt; {
+        <span class="k">if</span> (!res.ok) <span class="k">throw</span> <span class="k">new</span> Error(friendlyError(res.status));
+        <span class="k">return</span> res.json();
+      })
+      .then((data) =&gt; {
+        sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
+        setState({ data, loading: false, error: null });
+      })
+      .<span class="k">catch</span>((err) =&gt; {
+        <span class="k">if</span> (err.name === <span class="s">&quot;AbortError&quot;</span>) <span class="k">return</span>; <span class="c">// the component left or the path changed</span>
+        <span class="k">const</span> message = err.message === <span class="s">&quot;Failed to fetch&quot;</span> ? <span class="s">&quot;No connection to GitHub. Check your internet.&quot;</span> : err.message;
+        setState({ data: null, loading: false, error: message });
+      });
+
+    <span class="k">return</span> () =&gt; controller.abort();
+  }, [path]);
+
+  <span class="k">return</span> state;
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>api.js</b></div>
+            <pre class="code" tabindex="0" aria-label="api.js source code"><code><span class="c">/* ================= api.js ================= */</span>
+<span class="k">const</span> USERNAME = <span class="s">&quot;rootlab-2404&quot;</span>;
+<span class="k">const</span> API = <span class="s">&quot;https://api.github.com&quot;</span>;
+<span class="k">const</span> CACHE_MS = 5 * 60 * 1000; <span class="c">// keep answers for 5 minutes (GitHub allows 60 requests/hour)</span>
+
+<span class="k">const</span> LANG_COLORS = { JavaScript: <span class="s">&quot;#f1e05a&quot;</span>, TypeScript: <span class="s">&quot;#3178c6&quot;</span>, HTML: <span class="s">&quot;#e34c26&quot;</span>, CSS: <span class="s">&quot;#563d7c&quot;</span>, Python: <span class="s">&quot;#3572a5&quot;</span>, Java: <span class="s">&quot;#b07219&quot;</span> };
+
+<span class="k">function</span> friendlyError(status) {
+  <span class="k">if</span> (status === 404) <span class="k">return</span> <span class="s">&quot;Not found on GitHub. Check the name in the URL.&quot;</span>;
+  <span class="k">if</span> (status === 403 || status === 429) <span class="k">return</span> <span class="s">&quot;GitHub rate limit reached (60 requests an hour without a key). Try again in a few minutes.&quot;</span>;
+  <span class="k">return</span> <span class="s">`GitHub answered with status ${status}.`</span>;
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>RepoDetail.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="RepoDetail.jsx source code"><code><span class="k">function</span> RepoDetail() {
+  <span class="k">const</span> { name } = useParams();               <span class="c">// the repo name comes from the URL</span>
+  <span class="k">const</span> navigate = useNavigate();
+  usePageTitle(name);
+  <span class="k">const</span> repo = useFetch(<span class="s">`/repos/${USERNAME}/${encodeURIComponent(name)}`</span>);
+  <span class="k">const</span> commits = useFetch(<span class="s">`/repos/${USERNAME}/${encodeURIComponent(name)}/commits?per_page=3`</span>);
+
+  <span class="k">return</span> (
+    &lt;&gt;
+      &lt;button className=<span class="s">&quot;back&quot;</span> onClick={() =&gt; navigate(-1)}&gt;← Back&lt;/button&gt;
+      {repo.loading &amp;&amp; &lt;Loading label={<span class="s">`Loading ${name}…`</span>} /&gt;}
+      {repo.error &amp;&amp; &lt;ErrorBox message={repo.error} /&gt;}
+      {repo.data &amp;&amp; (
+        &lt;&gt;
+          &lt;span className=<span class="s">&quot;eyebrow&quot;</span>&gt;Repository · {repo.data.language || <span class="s">&quot;—&quot;</span>} · {repo.data.visibility}&lt;/span&gt;
+          &lt;h1 className=<span class="s">&quot;title&quot;</span>&gt;{repo.data.name}.&lt;/h1&gt;
+          &lt;p className=<span class="s">&quot;lead&quot;</span>&gt;{repo.data.description || <span class="s">&quot;No description on GitHub yet. Open the repository to explore it.&quot;</span>}&lt;/p&gt;
+          &lt;div className=<span class="s">&quot;actions&quot;</span>&gt;
+            &lt;a className=<span class="s">&quot;btn primary&quot;</span> href={repo.data.html_url} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;Open on GitHub ↗&lt;/a&gt;
+            {repo.data.homepage &amp;&amp; &lt;a className=<span class="s">&quot;btn ghost&quot;</span> href={repo.data.homepage} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;Live site ↗&lt;/a&gt;}
+            &lt;Link className=<span class="s">&quot;btn ghost&quot;</span> to=<span class="s">&quot;/projects&quot;</span>&gt;All repositories&lt;/Link&gt;
+          &lt;/div&gt;
+          &lt;div className=<span class="s">&quot;detail section&quot;</span>&gt;
+            &lt;article className=<span class="s">&quot;card&quot;</span>&gt;
+              &lt;h2 style={{ fontSize: <span class="s">&quot;1.4rem&quot;</span> }}&gt;Recent commits.&lt;/h2&gt;
+              &lt;p className=<span class="s">&quot;muted&quot;</span>&gt;The last three commits, <span class="k">from</span> &lt;code&gt;/repos/{USERNAME}/{name}/commits?per_page=3&lt;/code&gt;&lt;/p&gt;
+              {commits.loading &amp;&amp; &lt;Loading label=<span class="s">&quot;Loading commits…&quot;</span> /&gt;}
+              {commits.error &amp;&amp; &lt;ErrorBox message={commits.error} /&gt;}
+              {commits.data &amp;&amp; (commits.data.length ? (
+                &lt;ul className=<span class="s">&quot;commits&quot;</span>&gt;
+                  {commits.data.map((c) =&gt; (
+                    &lt;li key={c.sha}&gt;
+                      {c.author ? &lt;img src={c.author.avatar_url} alt=<span class="s">&quot;&quot;</span> width=<span class="s">&quot;36&quot;</span> height=<span class="s">&quot;36&quot;</span> /&gt; : &lt;span aria-hidden=<span class="s">&quot;true&quot;</span>&gt;●&lt;/span&gt;}
+                      &lt;div&gt;
+                        &lt;strong&gt;{c.commit.message.split(<span class="s">&quot;\n&quot;</span>)[0]}&lt;/strong&gt;
+                        &lt;span className=<span class="s">&quot;muted&quot;</span>&gt;{c.commit.author.name} · {fmtDate(c.commit.author.date)} · &lt;/span&gt;
+                        &lt;a className=<span class="s">&quot;sha&quot;</span> href={c.html_url} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;{c.sha.slice(0, 7)}&lt;/a&gt;
+                      &lt;/div&gt;
+                    &lt;/li&gt;
+                  ))}
+                &lt;/ul&gt;
+              ) : &lt;div className=<span class="s">&quot;state&quot;</span>&gt;No commits yet.&lt;/div&gt;)}
+            &lt;/article&gt;
+            &lt;aside className=<span class="s">&quot;card&quot;</span>&gt;
+              &lt;dl className=<span class="s">&quot;facts&quot;</span>&gt;
+                &lt;div&gt;&lt;dt&gt;Repo ID&lt;/dt&gt;&lt;dd className=<span class="s">&quot;mono&quot;</span>&gt;{repo.data.id}&lt;/dd&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;dt&gt;Default branch&lt;/dt&gt;&lt;dd className=<span class="s">&quot;mono&quot;</span>&gt;{repo.data.default_branch}&lt;/dd&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;dt&gt;Stars · forks&lt;/dt&gt;&lt;dd&gt;★ {repo.data.stargazers_count} · ⑂ {repo.data.forks_count}&lt;/dd&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;dt&gt;Size&lt;/dt&gt;&lt;dd&gt;{(repo.data.size / 1024).toFixed(1)} MB&lt;/dd&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;dt&gt;Created&lt;/dt&gt;&lt;dd&gt;{fmtDate(repo.data.created_at)}&lt;/dd&gt;&lt;/div&gt;
+                &lt;div&gt;&lt;dt&gt;Last push&lt;/dt&gt;&lt;dd&gt;{fmtDate(repo.data.pushed_at)}&lt;/dd&gt;&lt;/div&gt;
+              &lt;/dl&gt;
+            &lt;/aside&gt;
+          &lt;/div&gt;
+        &lt;/&gt;
+      )}
+    &lt;/&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>App.jsx (routes)</b></div>
+            <pre class="code" tabindex="0" aria-label="App.jsx (routes) source code"><code><span class="c">/* ================= routes ================= */</span>
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;HashRouter&gt;
+      &lt;ScrollToTop /&gt;
+      &lt;Routes&gt;
+        &lt;Route path=<span class="s">&quot;/&quot;</span> element={&lt;Layout /&gt;}&gt;
+          &lt;Route index element={&lt;Brief /&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;projects&quot;</span> element={&lt;Projects /&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;projects/:name&quot;</span> element={&lt;RepoDetail /&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;about&quot;</span> element={&lt;About /&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;*&quot;</span> element={&lt;NotFound /&gt;} /&gt;
+        &lt;/Route&gt;
+      &lt;/Routes&gt;
+    &lt;/HashRouter&gt;
+  );
+}</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Weeks">
+        <a href="../../week%2013/week%2013-2/index.html"><span>Previous</span><strong>&larr; Week 13-2 · React Router</strong></a>
+        <a class="next" href="../../week14container.html"><span>Back to</span><strong>Week 14 · API Integration &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

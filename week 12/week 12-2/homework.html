@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-2 homework: Current temperature, wind and description from Open-Meteo, by city, coordinates or location.">
+  <title>Weather dashboard · Week 12-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-2</a></li><li><span aria-current="page">Homework</span></li></ol></nav>
+        <span class="eyebrow">Week 12-2 · Homework · Weather dashboard</span>
+        <h1>Weather dashboard</h1>
+        <p class="lead">Live weather from the Open-Meteo API. Search by city name or by coordinates, or press “Use my location”. It starts with Seoul and handles every error with its own message.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Homework</li><li class="tag">useEffect</li><li class="tag">Open-Meteo</li><li class="tag">Geolocation</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Build a weather dashboard:</p><ul><li>Show the current temperature, wind speed and weather description from the Open-Meteo API.</li><li>Search by city name or by coordinates.</li><li>Fetch with <code>useEffect</code> whenever the search changes.</li><li>Show loading and error states.</li><li>Bonus: a “Use my location” button.</li></ul></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>WeatherDashboard</code> keeps one <code>query</code> state (a city or coordinates). The effect depends on <code>[query]</code>, so every new search fetches again. It starts with Seoul.</li><li>A city name is first turned into coordinates with the Open-Meteo geocoding API, then the forecast API returns the current weather. No API key is needed.</li><li>Each error has its own message: city not found, coordinates out of range (checked before fetching), too many requests, and no connection.</li><li>The cleanup aborts an unfinished request, so a slow old response cannot replace a newer search.</li><li>Bonus: “Use my location” calls <code>navigator.geolocation</code> and explains what to do if the permission is blocked.</li><li><code>SearchForm</code> and <code>CurrentWeather</code> only receive props. <code>weatherApi.js</code> turns the weather codes into words and emoji.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>4 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>weatherApi.js</b></div>
+            <pre class="code" tabindex="0" aria-label="weatherApi.js source code"><code><span class="c">// weatherApi.js: Open-Meteo needs no API key</span>
+<span class="k">const</span> WEATHER_CODES = {
+  0: [<span class="s">&quot;Clear sky&quot;</span>, <span class="s">&quot;☀️&quot;</span>], 1: [<span class="s">&quot;Mainly clear&quot;</span>, <span class="s">&quot;🌤️&quot;</span>], 2: [<span class="s">&quot;Partly cloudy&quot;</span>, <span class="s">&quot;⛅&quot;</span>], 3: [<span class="s">&quot;Overcast&quot;</span>, <span class="s">&quot;☁️&quot;</span>],
+  45: [<span class="s">&quot;Fog&quot;</span>, <span class="s">&quot;🌫️&quot;</span>], 48: [<span class="s">&quot;Freezing fog&quot;</span>, <span class="s">&quot;🌫️&quot;</span>], 51: [<span class="s">&quot;Light drizzle&quot;</span>, <span class="s">&quot;🌦️&quot;</span>], 53: [<span class="s">&quot;Drizzle&quot;</span>, <span class="s">&quot;🌦️&quot;</span>],
+  55: [<span class="s">&quot;Heavy drizzle&quot;</span>, <span class="s">&quot;🌧️&quot;</span>], 61: [<span class="s">&quot;Light rain&quot;</span>, <span class="s">&quot;🌦️&quot;</span>], 63: [<span class="s">&quot;Rain&quot;</span>, <span class="s">&quot;🌧️&quot;</span>], 65: [<span class="s">&quot;Heavy rain&quot;</span>, <span class="s">&quot;🌧️&quot;</span>],
+  66: [<span class="s">&quot;Freezing rain&quot;</span>, <span class="s">&quot;🌧️&quot;</span>], 67: [<span class="s">&quot;Freezing rain&quot;</span>, <span class="s">&quot;🌧️&quot;</span>], 71: [<span class="s">&quot;Light snow&quot;</span>, <span class="s">&quot;🌨️&quot;</span>], 73: [<span class="s">&quot;Snow&quot;</span>, <span class="s">&quot;🌨️&quot;</span>],
+  75: [<span class="s">&quot;Heavy snow&quot;</span>, <span class="s">&quot;❄️&quot;</span>], 77: [<span class="s">&quot;Snow grains&quot;</span>, <span class="s">&quot;🌨️&quot;</span>], 80: [<span class="s">&quot;Rain showers&quot;</span>, <span class="s">&quot;🌦️&quot;</span>], 81: [<span class="s">&quot;Rain showers&quot;</span>, <span class="s">&quot;🌧️&quot;</span>],
+  82: [<span class="s">&quot;Violent showers&quot;</span>, <span class="s">&quot;⛈️&quot;</span>], 85: [<span class="s">&quot;Snow showers&quot;</span>, <span class="s">&quot;🌨️&quot;</span>], 86: [<span class="s">&quot;Snow showers&quot;</span>, <span class="s">&quot;❄️&quot;</span>],
+  95: [<span class="s">&quot;Thunderstorm&quot;</span>, <span class="s">&quot;⛈️&quot;</span>], 96: [<span class="s">&quot;Thunderstorm with hail&quot;</span>, <span class="s">&quot;⛈️&quot;</span>], 99: [<span class="s">&quot;Thunderstorm with hail&quot;</span>, <span class="s">&quot;⛈️&quot;</span>],
+};
+<span class="k">const</span> describe = (code) =&gt; WEATHER_CODES[code] || [<span class="s">&quot;Unknown&quot;</span>, <span class="s">&quot;🌡️&quot;</span>];
+
+<span class="k">async</span> <span class="k">function</span> getJSON(url, signal) {
+  <span class="k">let</span> res;
+  <span class="k">try</span> {
+    res = <span class="k">await</span> fetch(url, { signal });
+  } <span class="k">catch</span> (err) {
+    <span class="k">if</span> (err.name === <span class="s">&quot;AbortError&quot;</span>) <span class="k">throw</span> err;
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;No connection. Check your internet and try again.&quot;</span>);
+  }
+  <span class="k">if</span> (res.status === 429) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;Too many requests. Wait a minute and try again.&quot;</span>);
+  <span class="k">if</span> (!res.ok) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`The weather service answered ${res.status}.`</span>);
+  <span class="k">return</span> res.json();
+}
+
+<span class="c">// query is { type: &quot;city&quot;, name } or { type: &quot;coords&quot;, lat, lon, label }</span>
+<span class="k">async</span> <span class="k">function</span> fetchWeather(query, signal) {
+  <span class="k">let</span> place = query;
+  <span class="k">if</span> (query.type === <span class="s">&quot;city&quot;</span>) {
+    <span class="k">const</span> geo = <span class="k">await</span> getJSON(
+      <span class="s">`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.name)}&amp;count=1&amp;language=en`</span>, signal);
+    <span class="k">if</span> (!geo.results || geo.results.length === 0) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`City &quot;${query.name}&quot; was not found.`</span>);
+    <span class="k">const</span> r = geo.results[0];
+    place = { lat: r.latitude, lon: r.longitude, label: [r.name, r.admin1, r.country].filter(Boolean).join(<span class="s">&quot;, &quot;</span>) };
+  }
+  <span class="k">const</span> data = <span class="k">await</span> getJSON(
+    <span class="s">`https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&amp;longitude=${place.lon}`</span> +
+    <span class="s">`&amp;current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&amp;timezone=auto`</span>, signal);
+  <span class="k">const</span> c = data.current;
+  <span class="k">const</span> [text, emoji] = describe(c.weather_code);
+  <span class="k">return</span> {
+    place: place.label, lat: place.lat, lon: place.lon, time: c.time,
+    temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m,
+    wind: c.wind_speed_10m, text, emoji: c.is_day === 0 &amp;&amp; c.weather_code &lt;= 1 ? <span class="s">&quot;🌙&quot;</span> : emoji,
+  };
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>SearchForm.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="SearchForm.jsx source code"><code><span class="c">// SearchForm.jsx: city or coordinates; only props, no fetching here</span>
+<span class="k">function</span> SearchForm({ onSearch, onLocate, busy }) {
+  <span class="k">const</span> [mode, setMode] = useState(<span class="s">&quot;city&quot;</span>);
+  <span class="k">const</span> [city, setCity] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [lat, setLat] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [lon, setLon] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [error, setError] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="k">function</span> submit(e) {
+    e.preventDefault();
+    setError(<span class="s">&quot;&quot;</span>);
+    <span class="k">if</span> (mode === <span class="s">&quot;city&quot;</span>) {
+      <span class="k">if</span> (!city.trim()) <span class="k">return</span> setError(<span class="s">&quot;Type a city name.&quot;</span>);
+      onSearch({ type: <span class="s">&quot;city&quot;</span>, name: city.trim() });
+    } <span class="k">else</span> {
+      <span class="k">const</span> la = Number(lat), lo = Number(lon);
+      <span class="c">// checked before fetching</span>
+      <span class="k">if</span> (lat === <span class="s">&quot;&quot;</span> || isNaN(la) || la &lt; -90 || la &gt; 90) <span class="k">return</span> setError(<span class="s">&quot;Latitude must be between -90 and 90.&quot;</span>);
+      <span class="k">if</span> (lon === <span class="s">&quot;&quot;</span> || isNaN(lo) || lo &lt; -180 || lo &gt; 180) <span class="k">return</span> setError(<span class="s">&quot;Longitude must be between -180 and 180.&quot;</span>);
+      onSearch({ type: <span class="s">&quot;coords&quot;</span>, lat: la, lon: lo, label: <span class="s">`${la.toFixed(2)}, ${lo.toFixed(2)}`</span> });
+    }
+  }
+
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">&quot;ui&quot;</span> onSubmit={submit} noValidate&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span> role=<span class="s">&quot;group&quot;</span> aria-label=<span class="s">&quot;Search by&quot;</span>&gt;
+        &lt;button type=<span class="s">&quot;button&quot;</span> className={<span class="s">&quot;ui-btn sm &quot;</span> + (mode === <span class="s">&quot;city&quot;</span> ? <span class="s">&quot;active&quot;</span> : <span class="s">&quot;ghost&quot;</span>)}
+                aria-pressed={mode === <span class="s">&quot;city&quot;</span>} onClick={() =&gt; setMode(<span class="s">&quot;city&quot;</span>)}&gt;City&lt;/button&gt;
+        &lt;button type=<span class="s">&quot;button&quot;</span> className={<span class="s">&quot;ui-btn sm &quot;</span> + (mode === <span class="s">&quot;coords&quot;</span> ? <span class="s">&quot;active&quot;</span> : <span class="s">&quot;ghost&quot;</span>)}
+                aria-pressed={mode === <span class="s">&quot;coords&quot;</span>} onClick={() =&gt; setMode(<span class="s">&quot;coords&quot;</span>)}&gt;Coordinates&lt;/button&gt;
+      &lt;/div&gt;
+      {mode === <span class="s">&quot;city&quot;</span> ? (
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          &lt;label htmlFor=<span class="s">&quot;city&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;City name&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;city&quot;</span> className=<span class="s">&quot;ui-input grow&quot;</span> placeholder=<span class="s">&quot;e.g. Tashkent, Busan, London&quot;</span>
+                 value={city} onChange={(e) =&gt; setCity(e.target.value)} /&gt;
+          &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span> disabled={busy}&gt;Search&lt;/button&gt;
+        &lt;/div&gt;
+      ) : (
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          &lt;label htmlFor=<span class="s">&quot;lat&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;Latitude&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;lat&quot;</span> className=<span class="s">&quot;ui-input grow&quot;</span> inputMode=<span class="s">&quot;decimal&quot;</span> placeholder=<span class="s">&quot;Latitude (37.45)&quot;</span>
+                 value={lat} onChange={(e) =&gt; setLat(e.target.value)} /&gt;
+          &lt;label htmlFor=<span class="s">&quot;lon&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;Longitude&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;lon&quot;</span> className=<span class="s">&quot;ui-input grow&quot;</span> inputMode=<span class="s">&quot;decimal&quot;</span> placeholder=<span class="s">&quot;Longitude (127.13)&quot;</span>
+                 value={lon} onChange={(e) =&gt; setLon(e.target.value)} /&gt;
+          &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span> disabled={busy}&gt;Search&lt;/button&gt;
+        &lt;/div&gt;
+      )}
+      {error &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> role=<span class="s">&quot;alert&quot;</span>&gt;{error}&lt;/p&gt;}
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        &lt;button type=<span class="s">&quot;button&quot;</span> className=<span class="s">&quot;ui-btn ghost sm&quot;</span> onClick={onLocate} disabled={busy}&gt;📍 Use my location&lt;/button&gt;
+        {[<span class="s">&quot;Seoul&quot;</span>, <span class="s">&quot;Tashkent&quot;</span>, <span class="s">&quot;Tokyo&quot;</span>, <span class="s">&quot;New York&quot;</span>].map((c) =&gt; (
+          &lt;button key={c} type=<span class="s">&quot;button&quot;</span> className=<span class="s">&quot;ui-btn ghost sm&quot;</span> onClick={() =&gt; onSearch({ type: <span class="s">&quot;city&quot;</span>, name: c })}&gt;{c}&lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>CurrentWeather.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="CurrentWeather.jsx source code"><code><span class="c">// CurrentWeather.jsx: displays one result</span>
+<span class="k">function</span> CurrentWeather({ data }) {
+  <span class="k">return</span> (
+    &lt;article className=<span class="s">&quot;weather-card&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;weather-main&quot;</span>&gt;
+        &lt;span className=<span class="s">&quot;weather-emoji&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;{data.emoji}&lt;/span&gt;
+        &lt;div&gt;
+          &lt;p className=<span class="s">&quot;weather-place&quot;</span>&gt;{data.place}&lt;/p&gt;
+          &lt;p className=<span class="s">&quot;weather-temp&quot;</span>&gt;{Math.round(data.temp)}°C&lt;/p&gt;
+          &lt;p className=<span class="s">&quot;weather-text&quot;</span>&gt;{data.text} · feels like {Math.round(data.feels)}°C&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-stats&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{data.wind} km/h&lt;/b&gt;&lt;span&gt;wind speed&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{data.humidity}%&lt;/b&gt;&lt;span&gt;humidity&lt;/span&gt;&lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{data.lat.toFixed(2)}, {data.lon.toFixed(2)}&lt;/b&gt;&lt;span&gt;coordinates&lt;/span&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;p className=<span class="s">&quot;ui-help&quot;</span>&gt;Local time <span class="k">of</span> reading: {data.time.replace(<span class="s">&quot;T&quot;</span>, <span class="s">&quot; &quot;</span>)}&lt;/p&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>WeatherDashboard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="WeatherDashboard.jsx source code"><code><span class="c">// WeatherDashboard.jsx: one query in state, one effect that fetches it</span>
+<span class="k">function</span> WeatherDashboard() {
+  <span class="k">const</span> [query, setQuery] = useState({ type: <span class="s">&quot;city&quot;</span>, name: <span class="s">&quot;Seoul&quot;</span> });
+  <span class="k">const</span> [data, setData] = useState(null);
+  <span class="k">const</span> [status, setStatus] = useState(<span class="s">&quot;loading&quot;</span>);
+  <span class="k">const</span> [error, setError] = useState(<span class="s">&quot;&quot;</span>);
+
+  useEffect(() =&gt; {
+    <span class="k">const</span> controller = <span class="k">new</span> AbortController();
+    setStatus(<span class="s">&quot;loading&quot;</span>);
+    setError(<span class="s">&quot;&quot;</span>);
+
+    fetchWeather(query, controller.signal)
+      .then((result) =&gt; { setData(result); setStatus(<span class="s">&quot;done&quot;</span>); })
+      .<span class="k">catch</span>((err) =&gt; {
+        <span class="k">if</span> (err.name === <span class="s">&quot;AbortError&quot;</span>) <span class="k">return</span>;
+        setError(err.message);
+        setStatus(<span class="s">&quot;error&quot;</span>);
+      });
+
+    <span class="c">// a slow old response can never replace a newer search</span>
+    <span class="k">return</span> () =&gt; controller.abort();
+  }, [query]);
+
+  <span class="k">function</span> locate() {
+    <span class="k">if</span> (!(<span class="s">&quot;geolocation&quot;</span> in navigator)) {
+      setError(<span class="s">&quot;Your browser does not support location.&quot;</span>); setStatus(<span class="s">&quot;error&quot;</span>); <span class="k">return</span>;
+    }
+    setStatus(<span class="s">&quot;loading&quot;</span>);
+    navigator.geolocation.getCurrentPosition(
+      (pos) =&gt; setQuery({ type: <span class="s">&quot;coords&quot;</span>, lat: pos.coords.latitude, lon: pos.coords.longitude, label: <span class="s">&quot;My location&quot;</span> }),
+      (err) =&gt; {
+        setError(err.code === 1 ? <span class="s">&quot;Location permission was blocked. Allow it in the browser, or search by city.&quot;</span> : <span class="s">&quot;Could not get your location.&quot;</span>);
+        setStatus(<span class="s">&quot;error&quot;</span>);
+      },
+      { timeout: 10000 }
+    );
+  }
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;SearchForm onSearch={setQuery} onLocate={locate} busy={status === <span class="s">&quot;loading&quot;</span>} /&gt;
+      &lt;div aria-live=<span class="s">&quot;polite&quot;</span>&gt;
+        {status === <span class="s">&quot;loading&quot;</span> &amp;&amp; (
+          &lt;div className=<span class="s">&quot;weather-card&quot;</span>&gt;&lt;div className=<span class="s">&quot;ui-skeleton&quot;</span> style={{ height: 120 }}&gt;&lt;/div&gt;
+            &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;&lt;span className=<span class="s">&quot;ui-spinner&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;&lt;/span&gt; Loading the weather…&lt;/p&gt;&lt;/div&gt;
+        )}
+        {status === <span class="s">&quot;error&quot;</span> &amp;&amp; &lt;p className=<span class="s">&quot;ui-alert error&quot;</span>&gt;⚠ {error}&lt;/p&gt;}
+        {status === <span class="s">&quot;done&quot;</span> &amp;&amp; data &amp;&amp; &lt;CurrentWeather data={data} /&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;WeatherDashboard /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task6.html"><span>Previous</span><strong>&larr; 06 · Character count</strong></a>
+        <a class="next" href="index.html"><span>Back to</span><strong>Week 12-2 · React Effects (useEffect) &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// weatherApi.js: Open-Meteo needs no API key
+const WEATHER_CODES = {
+  0: ["Clear sky", "☀️"], 1: ["Mainly clear", "🌤️"], 2: ["Partly cloudy", "⛅"], 3: ["Overcast", "☁️"],
+  45: ["Fog", "🌫️"], 48: ["Freezing fog", "🌫️"], 51: ["Light drizzle", "🌦️"], 53: ["Drizzle", "🌦️"],
+  55: ["Heavy drizzle", "🌧️"], 61: ["Light rain", "🌦️"], 63: ["Rain", "🌧️"], 65: ["Heavy rain", "🌧️"],
+  66: ["Freezing rain", "🌧️"], 67: ["Freezing rain", "🌧️"], 71: ["Light snow", "🌨️"], 73: ["Snow", "🌨️"],
+  75: ["Heavy snow", "❄️"], 77: ["Snow grains", "🌨️"], 80: ["Rain showers", "🌦️"], 81: ["Rain showers", "🌧️"],
+  82: ["Violent showers", "⛈️"], 85: ["Snow showers", "🌨️"], 86: ["Snow showers", "❄️"],
+  95: ["Thunderstorm", "⛈️"], 96: ["Thunderstorm with hail", "⛈️"], 99: ["Thunderstorm with hail", "⛈️"],
+};
+const describe = (code) => WEATHER_CODES[code] || ["Unknown", "🌡️"];
+
+async function getJSON(url, signal) {
+  let res;
+  try {
+    res = await fetch(url, { signal });
+  } catch (err) {
+    if (err.name === "AbortError") throw err;
+    throw new Error("No connection. Check your internet and try again.");
+  }
+  if (res.status === 429) throw new Error("Too many requests. Wait a minute and try again.");
+  if (!res.ok) throw new Error(`The weather service answered ${res.status}.`);
+  return res.json();
+}
+
+// query is { type: "city", name } or { type: "coords", lat, lon, label }
+async function fetchWeather(query, signal) {
+  let place = query;
+  if (query.type === "city") {
+    const geo = await getJSON(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.name)}&count=1&language=en`, signal);
+    if (!geo.results || geo.results.length === 0) throw new Error(`City "${query.name}" was not found.`);
+    const r = geo.results[0];
+    place = { lat: r.latitude, lon: r.longitude, label: [r.name, r.admin1, r.country].filter(Boolean).join(", ") };
+  }
+  const data = await getJSON(
+    `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}` +
+    `&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day&timezone=auto`, signal);
+  const c = data.current;
+  const [text, emoji] = describe(c.weather_code);
+  return {
+    place: place.label, lat: place.lat, lon: place.lon, time: c.time,
+    temp: c.temperature_2m, feels: c.apparent_temperature, humidity: c.relative_humidity_2m,
+    wind: c.wind_speed_10m, text, emoji: c.is_day === 0 && c.weather_code <= 1 ? "🌙" : emoji,
+  };
+}
+
+// SearchForm.jsx: city or coordinates; only props, no fetching here
+function SearchForm({ onSearch, onLocate, busy }) {
+  const [mode, setMode] = useState("city");
+  const [city, setCity] = useState("");
+  const [lat, setLat] = useState("");
+  const [lon, setLon] = useState("");
+  const [error, setError] = useState("");
+
+  function submit(e) {
+    e.preventDefault();
+    setError("");
+    if (mode === "city") {
+      if (!city.trim()) return setError("Type a city name.");
+      onSearch({ type: "city", name: city.trim() });
+    } else {
+      const la = Number(lat), lo = Number(lon);
+      // checked before fetching
+      if (lat === "" || isNaN(la) || la < -90 || la > 90) return setError("Latitude must be between -90 and 90.");
+      if (lon === "" || isNaN(lo) || lo < -180 || lo > 180) return setError("Longitude must be between -180 and 180.");
+      onSearch({ type: "coords", lat: la, lon: lo, label: `${la.toFixed(2)}, ${lo.toFixed(2)}` });
+    }
+  }
+
+  return (
+    <form className="ui" onSubmit={submit} noValidate>
+      <div className="ui-row" role="group" aria-label="Search by">
+        <button type="button" className={"ui-btn sm " + (mode === "city" ? "active" : "ghost")}
+                aria-pressed={mode === "city"} onClick={() => setMode("city")}>City</button>
+        <button type="button" className={"ui-btn sm " + (mode === "coords" ? "active" : "ghost")}
+                aria-pressed={mode === "coords"} onClick={() => setMode("coords")}>Coordinates</button>
+      </div>
+      {mode === "city" ? (
+        <div className="ui-row">
+          <label htmlFor="city" className="sr-only">City name</label>
+          <input id="city" className="ui-input grow" placeholder="e.g. Tashkent, Busan, London"
+                 value={city} onChange={(e) => setCity(e.target.value)} />
+          <button className="ui-btn" type="submit" disabled={busy}>Search</button>
+        </div>
+      ) : (
+        <div className="ui-row">
+          <label htmlFor="lat" className="sr-only">Latitude</label>
+          <input id="lat" className="ui-input grow" inputMode="decimal" placeholder="Latitude (37.45)"
+                 value={lat} onChange={(e) => setLat(e.target.value)} />
+          <label htmlFor="lon" className="sr-only">Longitude</label>
+          <input id="lon" className="ui-input grow" inputMode="decimal" placeholder="Longitude (127.13)"
+                 value={lon} onChange={(e) => setLon(e.target.value)} />
+          <button className="ui-btn" type="submit" disabled={busy}>Search</button>
+        </div>
+      )}
+      {error && <p className="ui-error" role="alert">{error}</p>}
+      <div className="ui-row">
+        <button type="button" className="ui-btn ghost sm" onClick={onLocate} disabled={busy}>📍 Use my location</button>
+        {["Seoul", "Tashkent", "Tokyo", "New York"].map((c) => (
+          <button key={c} type="button" className="ui-btn ghost sm" onClick={() => onSearch({ type: "city", name: c })}>{c}</button>
+        ))}
+      </div>
+    </form>
+  );
+}
+
+// CurrentWeather.jsx: displays one result
+function CurrentWeather({ data }) {
+  return (
+    <article className="weather-card">
+      <div className="weather-main">
+        <span className="weather-emoji" aria-hidden="true">{data.emoji}</span>
+        <div>
+          <p className="weather-place">{data.place}</p>
+          <p className="weather-temp">{Math.round(data.temp)}°C</p>
+          <p className="weather-text">{data.text} · feels like {Math.round(data.feels)}°C</p>
+        </div>
+      </div>
+      <div className="ui-stats">
+        <div className="ui-stat"><b>{data.wind} km/h</b><span>wind speed</span></div>
+        <div className="ui-stat"><b>{data.humidity}%</b><span>humidity</span></div>
+        <div className="ui-stat"><b>{data.lat.toFixed(2)}, {data.lon.toFixed(2)}</b><span>coordinates</span></div>
+      </div>
+      <p className="ui-help">Local time of reading: {data.time.replace("T", " ")}</p>
+    </article>
+  );
+}
+
+// WeatherDashboard.jsx: one query in state, one effect that fetches it
+function WeatherDashboard() {
+  const [query, setQuery] = useState({ type: "city", name: "Seoul" });
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState("loading");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus("loading");
+    setError("");
+
+    fetchWeather(query, controller.signal)
+      .then((result) => { setData(result); setStatus("done"); })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setError(err.message);
+        setStatus("error");
+      });
+
+    // a slow old response can never replace a newer search
+    return () => controller.abort();
+  }, [query]);
+
+  function locate() {
+    if (!("geolocation" in navigator)) {
+      setError("Your browser does not support location."); setStatus("error"); return;
+    }
+    setStatus("loading");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setQuery({ type: "coords", lat: pos.coords.latitude, lon: pos.coords.longitude, label: "My location" }),
+      (err) => {
+        setError(err.code === 1 ? "Location permission was blocked. Allow it in the browser, or search by city." : "Could not get your location.");
+        setStatus("error");
+      },
+      { timeout: 10000 }
+    );
+  }
+
+  return (
+    <div className="ui">
+      <SearchForm onSearch={setQuery} onLocate={locate} busy={status === "loading"} />
+      <div aria-live="polite">
+        {status === "loading" && (
+          <div className="weather-card"><div className="ui-skeleton" style={{ height: 120 }}></div>
+            <p className="ui-muted"><span className="ui-spinner" aria-hidden="true"></span> Loading the weather…</p></div>
+        )}
+        {status === "error" && <p className="ui-alert error">⚠ {error}</p>}
+        {status === "done" && data && <CurrentWeather data={data} />}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <WeatherDashboard />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

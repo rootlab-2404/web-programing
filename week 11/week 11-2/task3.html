@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 exercise 3: Name, price, rating and stock as props, with a star rating and an Out of Stock label.">
+  <title>ProductCard · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Exercise 3 · ProductCard</span>
+        <h1>ProductCard code challenge</h1>
+        <p class="lead">A <code>ProductCard</code> that takes name, price, rating and stock. Both bonuses are done: the rating reads “4.5 / 5 stars” and a product with no stock gets an Out of Stock label.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Props</li><li class="tag">Child components</li><li class="tag">Conditional rendering</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>Stars</code> is a small child component. It turns a number like <code>4.5</code> into full, half and empty stars with <code>.repeat()</code>.</li><li>The price is formatted with <code>toFixed(2)</code>, so <code>24.5</code> shows as <code>$24.50</code>.</li><li>A ternary picks between the green “in stock” badge and the red “Out of Stock” badge.</li><li>Sold-out cards also get a <code>sold-out</code> class that fades the picture.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ProductCard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ProductCard.jsx source code"><code><span class="c">// Turns 4.5 into five star symbols: 4 full, 1 half, 0 empty.</span>
+<span class="k">function</span> Stars({ rating }) {
+  <span class="k">const</span> full = Math.floor(rating);
+  <span class="k">const</span> half = rating - full &gt;= 0.5;
+  <span class="k">const</span> empty = 5 - full - (half ? 1 : 0);
+  <span class="k">return</span> (
+    &lt;span className=<span class="s">&quot;stars&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;
+      {<span class="s">&quot;★&quot;</span>.repeat(full)}
+      {half &amp;&amp; &lt;span className=<span class="s">&quot;half&quot;</span>&gt;★&lt;/span&gt;}
+      &lt;span className=<span class="s">&quot;off&quot;</span>&gt;{<span class="s">&quot;★&quot;</span>.repeat(empty)}&lt;/span&gt;
+    &lt;/span&gt;
+  );
+}
+
+<span class="k">function</span> ProductCard({ name, price, rating, stock, emoji }) {
+  <span class="k">const</span> inStock = stock &gt; 0;
+
+  <span class="k">return</span> (
+    &lt;article className={<span class="s">&quot;ui-card hover product&quot;</span> + (inStock ? <span class="s">&quot;&quot;</span> : <span class="s">&quot; sold-out&quot;</span>)}&gt;
+      &lt;div className=<span class="s">&quot;product-art&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;{emoji}&lt;/div&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
+      &lt;p className=<span class="s">&quot;price&quot;</span>&gt;${price.toFixed(2)}&lt;/p&gt;
+
+      {<span class="c">/* Bonus 1: rating as stars and as &quot;4.5 / 5&quot; text */</span>}
+      &lt;p className=<span class="s">&quot;rating&quot;</span>&gt;
+        &lt;Stars rating={rating} /&gt; &lt;span&gt;{rating} / 5 stars&lt;/span&gt;
+      &lt;/p&gt;
+
+      {<span class="c">/* Bonus 2: Out of Stock label when stock is 0 */</span>}
+      {inStock
+        ? &lt;span className=<span class="s">&quot;ui-badge ok&quot;</span>&gt;{stock} in stock&lt;/span&gt;
+        : &lt;span className=<span class="s">&quot;ui-badge bad&quot;</span>&gt;Out <span class="k">of</span> Stock&lt;/span&gt;}
+    &lt;/article&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-grid&quot;</span>&gt;
+      &lt;ProductCard name=<span class="s">&quot;Mechanical keyboard&quot;</span> price={89.99} rating={4.5} stock={12} emoji=<span class="s">&quot;⌨️&quot;</span> /&gt;
+      &lt;ProductCard name=<span class="s">&quot;Wireless mouse&quot;</span> price={24.5} rating={4} stock={3} emoji=<span class="s">&quot;🖱️&quot;</span> /&gt;
+      &lt;ProductCard name=<span class="s">&quot;27-inch monitor&quot;</span> price={249} rating={4.8} stock={0} emoji=<span class="s">&quot;🖥️&quot;</span> /&gt;
+      &lt;ProductCard name=<span class="s">&quot;USB-C hub&quot;</span> price={39.9} rating={3.5} stock={20} emoji=<span class="s">&quot;🔌&quot;</span> /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · StudentCard</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · Lists with keys &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// Turns 4.5 into five star symbols: 4 full, 1 half, 0 empty.
+function Stars({ rating }) {
+  const full = Math.floor(rating);
+  const half = rating - full >= 0.5;
+  const empty = 5 - full - (half ? 1 : 0);
+  return (
+    <span className="stars" aria-hidden="true">
+      {"★".repeat(full)}
+      {half && <span className="half">★</span>}
+      <span className="off">{"★".repeat(empty)}</span>
+    </span>
+  );
+}
+
+function ProductCard({ name, price, rating, stock, emoji }) {
+  const inStock = stock > 0;
+
+  return (
+    <article className={"ui-card hover product" + (inStock ? "" : " sold-out")}>
+      <div className="product-art" aria-hidden="true">{emoji}</div>
+      <h3>{name}</h3>
+      <p className="price">${price.toFixed(2)}</p>
+
+      {/* Bonus 1: rating as stars and as "4.5 / 5" text */}
+      <p className="rating">
+        <Stars rating={rating} /> <span>{rating} / 5 stars</span>
+      </p>
+
+      {/* Bonus 2: Out of Stock label when stock is 0 */}
+      {inStock
+        ? <span className="ui-badge ok">{stock} in stock</span>
+        : <span className="ui-badge bad">Out of Stock</span>}
+    </article>
+  );
+}
+
+function App() {
+  return (
+    <div className="ui-grid">
+      <ProductCard name="Mechanical keyboard" price={89.99} rating={4.5} stock={12} emoji="⌨️" />
+      <ProductCard name="Wireless mouse" price={24.5} rating={4} stock={3} emoji="🖱️" />
+      <ProductCard name="27-inch monitor" price={249} rating={4.8} stock={0} emoji="🖥️" />
+      <ProductCard name="USB-C hub" price={39.9} rating={3.5} stock={20} emoji="🔌" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

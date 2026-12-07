@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 practice challenge: a course catalog built with React Router. Five courses, detail pages with useParams, an active navbar and a 404 page.">
+  <title>Course Catalog · Week 13-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../spa.css">
+</head>
+<body>
+  <div id="root"><div class="boot" role="status"><i></i>Loading catalog…</div></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+/* ---------- data: courses.js ---------- */
+const COURSES = [
+  {
+    id: "cs-201", code: "CS-201", title: "Web Programming", professor: "Dr. Toshpulatov", credits: 3, type: "Core",
+    term: "Spring 2026", time: "Mon & Fri · 10:30–11:45", room: "IT Building 412", color: "#0f766e",
+    summary: "Build real websites with HTML, CSS, JavaScript and React, then deploy them to GitHub Pages.",
+    outcomes: ["Write semantic, accessible HTML", "Lay out pages with Flexbox and Grid", "Load live data with fetch()", "Build React apps with state, effects and routing"],
+    weeks: ["HTML foundations", "CSS styling", "JavaScript basics", "APIs and async", "Forms and accessibility", "React components", "React state and effects", "React Router"],
+    prereq: "None",
+  },
+  {
+    id: "cs-214", code: "CS-214", title: "Database Systems", professor: "Dr. Kim", credits: 3, type: "Core",
+    term: "Spring 2026", time: "Tue & Thu · 13:00–14:15", room: "IT Building 305", color: "#2563eb",
+    summary: "Design relational databases, write SQL that answers real questions and understand how queries run.",
+    outcomes: ["Model data with ER diagrams", "Write joins, groups and subqueries", "Normalise a schema to 3NF", "Use indexes and transactions"],
+    weeks: ["Relational model", "SQL basics", "Joins", "Aggregation", "Normalisation", "Indexes", "Transactions", "Project"],
+    prereq: "CS-102 Data Structures",
+  },
+  {
+    id: "cs-230", code: "CS-230", title: "Mobile App Development", professor: "Dr. Lee", credits: 2, type: "Elective",
+    term: "Spring 2026", time: "Wed · 15:00–17:00", room: "Lab B-201", color: "#c2410c",
+    summary: "Create cross-platform mobile apps with React Native: navigation, device APIs and publishing.",
+    outcomes: ["Build screens with React Native", "Navigate between screens", "Use the camera and location", "Ship a test build"],
+    weeks: ["Setup and Expo", "Core components", "Styling", "Navigation", "State", "Device APIs", "Storage", "Publishing"],
+    prereq: "CS-201 Web Programming",
+  },
+  {
+    id: "cs-218", code: "CS-218", title: "Computer Networks", professor: "Dr. Park", credits: 3, type: "Core",
+    term: "Spring 2026", time: "Mon & Wed · 09:00–10:15", room: "IT Building 210", color: "#7c3aed",
+    summary: "How the internet works, from cables and packets to TCP, DNS, HTTP and network security.",
+    outcomes: ["Explain the TCP/IP stack", "Trace an HTTP request end to end", "Subnet an IPv4 network", "Spot common network attacks"],
+    weeks: ["Layers", "Physical and link", "IP and routing", "TCP and UDP", "DNS", "HTTP", "Wireless", "Security"],
+    prereq: "CS-110 Computer Systems",
+  },
+  {
+    id: "cs-241", code: "CS-241", title: "AI Fundamentals", professor: "Dr. Choi", credits: 3, type: "Elective",
+    term: "Spring 2026", time: "Thu · 10:00–12:45", room: "AI Center 101", color: "#be185d",
+    summary: "Search, probability and machine learning basics, with hands-on Python notebooks every week.",
+    outcomes: ["Solve problems with search", "Reason with probability", "Train and evaluate simple models", "Discuss AI ethics"],
+    weeks: ["What is AI", "Search", "Games", "Probability", "Bayes nets", "Learning", "Neural networks", "Ethics"],
+    prereq: "MATH-120 Linear Algebra",
+  },
+];
+
+/* ---------- small hooks ---------- */
+function usePageTitle(title) {
+  useEffect(() => { document.title = `${title} · Course Catalog`; }, [title]);
+}
+
+// scroll to the top whenever the route changes
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
+/* ---------- layout ---------- */
+function Layout() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+
+  return (
+    <>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main").focus(); }}>Skip to main content</a>
+      <div className="course-strip"><div className="wrap">
+        <span>Week 13-2 · Practice challenge</span>
+        <a href="../index.html">← Back to Week 13-2</a>
+      </div></div>
+      <header className="app-header">
+        <div className="wrap">
+          <Link to="/" className="brand"><span className="brand-mark">CC</span>Course Catalog</Link>
+          <button className="menu-btn" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>Menu</button>
+          {/* NavLink adds class="active" to the link of the current route */}
+          <nav id="main-nav" className={"nav" + (open ? " open" : "")} aria-label="Main">
+            <NavLink to="/" end>Home</NavLink>
+            <NavLink to="/courses">Courses</NavLink>
+            <NavLink to="/about">About</NavLink>
+          </nav>
+        </div>
+      </header>
+      <main id="main" tabIndex="-1">
+        <div className="wrap" key={pathname}>
+          <div className="page"><Outlet /></div>
+        </div>
+      </main>
+      <footer className="app-footer"><div className="wrap">
+        <span>Built with React Router 6 · Asadbek Nosirjonov</span>
+        <span className="mono">route: #{pathname}</span>
+      </div></footer>
+    </>
+  );
+}
+
+/* ---------- pages ---------- */
+function CourseCard({ course }) {
+  return (
+    <Link to={`/courses/${course.id}`} className="card course" style={{ "--c": course.color }}>
+      <div className="course-top">
+        <span className="course-code">{course.code}</span>
+        <span className={"tag" + (course.type === "Elective" ? " gold" : "")}>{course.type}</span>
+      </div>
+      <h3>{course.title}</h3>
+      <p className="muted">{course.professor}</p>
+      <div className="foot"><span>{course.credits} credits · {course.term}</span><span className="go">View →</span></div>
+    </Link>
+  );
+}
+
+function Home() {
+  usePageTitle("Home");
+  return (
+    <>
+      <span className="eyebrow">Practice challenge · Week 13-2</span>
+      <h1 className="title">Find your next course.</h1>
+      <p className="lead">A small React app built with React Router. Browse five courses, open one for the full description, and notice that the URL changes while the page never reloads.</p>
+      <div className="actions">
+        <Link className="btn primary" to="/courses">Browse courses →</Link>
+        <Link className="btn ghost" to="/about">About this app</Link>
+      </div>
+
+      <section className="section">
+        <div className="section-head"><h2>Route map</h2><p>Every screen in this app</p></div>
+        <ul className="route-map">
+          <li><code>/</code><span>Home</span></li>
+          <li><code>/courses</code><span>All courses</span></li>
+          <li><code>/courses/:id</code><span>Course detail</span></li>
+          <li><code>/about</code><span>About</span></li>
+          <li><code>*</code><span>404 page</span></li>
+        </ul>
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>Five courses</h2><p>Each card links to /courses/:id</p></div>
+        <div className="grid">{COURSES.map((c) => <CourseCard key={c.id} course={c} />)}</div>
+      </section>
+    </>
+  );
+}
+
+function Courses() {
+  usePageTitle("Courses");
+  const [type, setType] = useState("All");
+  const [query, setQuery] = useState("");
+  const q = query.trim().toLowerCase();
+  const list = COURSES.filter((c) =>
+    (type === "All" || c.type === type) &&
+    (!q || `${c.title} ${c.code} ${c.professor}`.toLowerCase().includes(q)));
+
+  return (
+    <>
+      <span className="eyebrow">Catalog · Spring 2026</span>
+      <h1 className="title">All courses</h1>
+      <p className="lead">{COURSES.length} courses this term. Filter by type or search by title, code or professor.</p>
+      <section className="section">
+        <div className="toolbar">
+          <div className="seg" role="group" aria-label="Course type">
+            {["All", "Core", "Elective"].map((t) => (
+              <button key={t} className={t === type ? "on" : ""} aria-pressed={t === type} onClick={() => setType(t)}>{t}</button>
+            ))}
+          </div>
+          <label className="sr-only" htmlFor="q">Search courses</label>
+          <input id="q" className="search" type="search" placeholder="Search courses…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </div>
+        <p className="muted" aria-live="polite">Showing {list.length} of {COURSES.length}</p>
+        {list.length
+          ? <div className="grid">{list.map((c) => <CourseCard key={c.id} course={c} />)}</div>
+          : <p className="alert info">No course matches “{query}”.</p>}
+      </section>
+    </>
+  );
+}
+
+function CourseDetail() {
+  const { id } = useParams();              // read :id from the URL
+  const navigate = useNavigate();
+  const index = COURSES.findIndex((c) => c.id === id);
+  const course = COURSES[index];
+  usePageTitle(course ? course.title : "Course not found");
+
+  if (!course) {
+    return (
+      <div className="card notfound">
+        <p className="big">?</p>
+        <h1>Course not found</h1>
+        <p className="muted">There is no course with the id <code>{id}</code>.</p>
+        <div className="actions"><Link className="btn primary" to="/courses">See all courses</Link></div>
+      </div>
+    );
+  }
+
+  const prev = COURSES[(index - 1 + COURSES.length) % COURSES.length];
+  const next = COURSES[(index + 1) % COURSES.length];
+
+  return (
+    <>
+      <button className="back-link" onClick={() => navigate(-1)}>← Back</button>
+      <div className="detail">
+        <article className="card detail-main" style={{ borderTop: `5px solid ${course.color}` }}>
+          <span className="course-code">{course.code}</span>
+          <h1>{course.title}</h1>
+          <p className="lead" style={{ marginTop: 0 }}>{course.summary}</p>
+          <h2 style={{ fontSize: "1.15rem", margin: "26px 0 12px" }}>What you will learn</h2>
+          <ul className="checks">{course.outcomes.map((o) => <li key={o}>{o}</li>)}</ul>
+          <h2 style={{ fontSize: "1.15rem", margin: "26px 0 12px" }}>Weekly plan</h2>
+          <ol className="weeks">{course.weeks.map((w) => <li key={w}>{w}</li>)}</ol>
+        </article>
+        <aside className="card">
+          <dl className="facts">
+            <div><dt>Professor</dt><dd>{course.professor}</dd></div>
+            <div><dt>Credits</dt><dd>{course.credits}</dd></div>
+            <div><dt>Type</dt><dd>{course.type}</dd></div>
+            <div><dt>Schedule</dt><dd>{course.time}</dd></div>
+            <div><dt>Room</dt><dd>{course.room}</dd></div>
+            <div><dt>Prerequisite</dt><dd>{course.prereq}</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <div className="actions" style={{ justifyContent: "space-between" }}>
+        <Link className="btn ghost" to={`/courses/${prev.id}`}>← {prev.title}</Link>
+        <Link className="btn ghost" to={`/courses/${next.id}`}>{next.title} →</Link>
+      </div>
+    </>
+  );
+}
+
+function About() {
+  usePageTitle("About");
+  return (
+    <>
+      <span className="eyebrow">About</span>
+      <h1 className="title">How this app works</h1>
+      <p className="lead">A practice challenge for Week 13-2. Everything runs in one HTML page: React Router decides which component to show for each URL.</p>
+      <div className="two-col section">
+        <div className="card panel">
+          <h2>Router features used</h2>
+          <ul className="checks">
+            <li><code>HashRouter</code>, so links work on GitHub Pages without server setup</li>
+            <li>A layout route with a shared header, footer and <code>&lt;Outlet /&gt;</code></li>
+            <li><code>NavLink</code> for the active menu item</li>
+            <li><code>useParams</code> to read <code>/courses/:id</code></li>
+            <li><code>useNavigate(-1)</code> for the Back button</li>
+            <li>A catch-all <code>path="*"</code> route for unknown URLs</li>
+          </ul>
+        </div>
+        <div className="card panel">
+          <h2>Try it</h2>
+          <p className="muted">Open a broken link to see the 404 page, or a course id that does not exist to see the detail page handle it.</p>
+          <div className="actions">
+            <Link className="btn ghost sm" to="/this/does/not/exist">Broken link</Link>
+            <Link className="btn ghost sm" to="/courses/cs-999">Missing course</Link>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function NotFound() {
+  const { pathname } = useLocation();
+  usePageTitle("Page not found");
+  return (
+    <div className="card notfound">
+      <p className="big">404</p>
+      <h1>Page not found</h1>
+      <p className="muted">Nothing lives at <code>{pathname}</code>.</p>
+      <div className="actions">
+        <Link className="btn primary" to="/">Go home</Link>
+        <Link className="btn ghost" to="/courses">Browse courses</Link>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- routes ---------- */
+function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="courses" element={<Courses />} />
+          <Route path="courses/:id" element={<CourseDetail />} />
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

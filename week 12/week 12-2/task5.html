@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-2 exercise 5: Loads the profile while you type, waiting 500 ms after the last keystroke.">
+  <title>GitHub profile with debounce · Week 12-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-2</a></li><li><span aria-current="page">Exercise 5</span></li></ol></nav>
+        <span class="eyebrow">Week 12-2 · Exercise 5 · GitHub profile with debounce</span>
+        <h1>GitHub profile with debounce</h1>
+        <p class="lead">No Search button this time. The profile loads while you type, but only 500 ms after your last keystroke, so typing a long name sends one request instead of ten.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Debounce</li><li class="tag">Custom hook</li><li class="tag">setTimeout</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>useDebounce</code> is a custom hook. It starts a 500 ms timer whenever the value changes, and its cleanup cancels the previous timer.</li><li>So the debounced value only updates once you stop typing, and the fetch effect depends on that value.</li><li>The “Requests sent” counter proves it: typing a whole name quickly adds just one request.</li><li>It reuses <code>fetchGitHubUser</code> and <code>GitHubUserCard</code> from Task 4, and still aborts stale requests.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>3 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>githubApi.js</b></div>
+            <pre class="code" tabindex="0" aria-label="githubApi.js source code"><code><span class="c">// githubApi.js: one place that turns every failure into a clear message</span>
+<span class="k">async</span> <span class="k">function</span> fetchGitHubUser(username, signal) {
+  <span class="k">let</span> res;
+  <span class="k">try</span> {
+    res = <span class="k">await</span> fetch(<span class="s">`https://api.github.com/users/${encodeURIComponent(username)}`</span>, { signal });
+  } <span class="k">catch</span> (err) {
+    <span class="k">if</span> (err.name === <span class="s">&quot;AbortError&quot;</span>) <span class="k">throw</span> err;
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;No connection. Check your internet and try again.&quot;</span>);
+  }
+  <span class="k">if</span> (res.status === 404) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`No GitHub user called &quot;${username}&quot;.`</span>);
+  <span class="k">if</span> (res.status === 403 || res.status === 429) {
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">&quot;GitHub rate limit reached (60 searches an hour without a key). Try again later.&quot;</span>);
+  }
+  <span class="k">if</span> (!res.ok) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`GitHub answered with status ${res.status}.`</span>);
+  <span class="k">return</span> res.json();
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>GitHubUserCard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="GitHubUserCard.jsx source code"><code><span class="c">// GitHubUserCard.jsx: only displays data (reused in Task 5)</span>
+<span class="k">function</span> GitHubUserCard({ user }) {
+  <span class="k">return</span> (
+    &lt;article className=<span class="s">&quot;ui-card gh-card&quot;</span>&gt;
+      &lt;img className=<span class="s">&quot;ui-avatar lg&quot;</span> src={user.avatar_url} alt={<span class="s">`${user.login}&#x27;s avatar`</span>} width=<span class="s">&quot;96&quot;</span> height=<span class="s">&quot;96&quot;</span> /&gt;
+      &lt;div className=<span class="s">&quot;gh-body&quot;</span>&gt;
+        &lt;h3&gt;{user.name || user.login}&lt;/h3&gt;
+        &lt;a href={user.html_url} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;@{user.login} ↗&lt;/a&gt;
+        &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;{user.bio || <span class="s">&quot;This user has no bio.&quot;</span>}&lt;/p&gt;
+        &lt;div className=<span class="s">&quot;ui-stats&quot;</span>&gt;
+          &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{user.followers.toLocaleString()}&lt;/b&gt;&lt;span&gt;followers&lt;/span&gt;&lt;/div&gt;
+          &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{user.following.toLocaleString()}&lt;/b&gt;&lt;span&gt;following&lt;/span&gt;&lt;/div&gt;
+          &lt;div className=<span class="s">&quot;ui-stat&quot;</span>&gt;&lt;b&gt;{user.public_repos.toLocaleString()}&lt;/b&gt;&lt;span&gt;public repos&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>LiveGitHubProfile.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="LiveGitHubProfile.jsx source code"><code><span class="c">// useDebounce: gives back the value only after it stops changing for `delay` ms</span>
+<span class="k">function</span> useDebounce(value, delay) {
+  <span class="k">const</span> [debounced, setDebounced] = useState(value);
+  useEffect(() =&gt; {
+    <span class="k">const</span> id = setTimeout(() =&gt; setDebounced(value), delay);
+    <span class="k">return</span> () =&gt; clearTimeout(id); <span class="c">// a new keystroke cancels the old timer</span>
+  }, [value, delay]);
+  <span class="k">return</span> debounced;
+}
+
+<span class="k">function</span> LiveGitHubProfile() {
+  <span class="k">const</span> [query, setQuery] = useState(<span class="s">&quot;gaearon&quot;</span>);
+  <span class="k">const</span> debounced = useDebounce(query.trim(), 500);
+  <span class="k">const</span> [user, setUser] = useState(null);
+  <span class="k">const</span> [status, setStatus] = useState(<span class="s">&quot;idle&quot;</span>);
+  <span class="k">const</span> [error, setError] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [requests, setRequests] = useState(0);
+
+  useEffect(() =&gt; {
+    <span class="k">if</span> (!debounced) { setStatus(<span class="s">&quot;idle&quot;</span>); <span class="k">return</span>; }
+    <span class="k">const</span> controller = <span class="k">new</span> AbortController();
+    setStatus(<span class="s">&quot;loading&quot;</span>);
+    setRequests((n) =&gt; n + 1);
+
+    fetchGitHubUser(debounced, controller.signal)
+      .then((data) =&gt; { setUser(data); setStatus(<span class="s">&quot;done&quot;</span>); })
+      .<span class="k">catch</span>((err) =&gt; {
+        <span class="k">if</span> (err.name === <span class="s">&quot;AbortError&quot;</span>) <span class="k">return</span>;
+        setError(err.message);
+        setStatus(<span class="s">&quot;error&quot;</span>);
+      });
+
+    <span class="k">return</span> () =&gt; controller.abort();
+  }, [debounced]);
+
+  <span class="k">const</span> typing = query.trim() !== debounced;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;live-user&quot;</span>&gt;GitHub username&lt;/label&gt;
+        &lt;input id=<span class="s">&quot;live-user&quot;</span> className=<span class="s">&quot;ui-input&quot;</span> value={query}
+               onChange={(e) =&gt; setQuery(e.target.value)} autoComplete=<span class="s">&quot;off&quot;</span> /&gt;
+        &lt;p className=<span class="s">&quot;ui-help&quot;</span>&gt;
+          {typing ? <span class="s">&quot;Waiting for you to stop typing…&quot;</span> : <span class="s">&quot;Searches 500 ms after your last keystroke.&quot;</span>}
+          {<span class="s">&quot; &quot;</span>}Requests sent: &lt;strong&gt;{requests}&lt;/strong&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div aria-live=<span class="s">&quot;polite&quot;</span>&gt;
+        {!debounced &amp;&amp; &lt;p className=<span class="s">&quot;ui-empty&quot;</span>&gt;Type a username to see the profile.&lt;/p&gt;}
+        {debounced &amp;&amp; status === <span class="s">&quot;loading&quot;</span> &amp;&amp; &lt;p className=<span class="s">&quot;ui-alert info&quot;</span>&gt;&lt;span className=<span class="s">&quot;ui-spinner&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;&lt;/span&gt; Loading {debounced}…&lt;/p&gt;}
+        {debounced &amp;&amp; status === <span class="s">&quot;error&quot;</span> &amp;&amp; &lt;p className=<span class="s">&quot;ui-alert error&quot;</span>&gt;⚠ {error}&lt;/p&gt;}
+        {debounced &amp;&amp; status === <span class="s">&quot;done&quot;</span> &amp;&amp; user &amp;&amp; &lt;GitHubUserCard user={user} /&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;LiveGitHubProfile /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task4.html"><span>Previous</span><strong>&larr; 04 · GitHub user lookup</strong></a>
+        <a class="next" href="task6.html"><span>Next</span><strong>06 · Character count &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// githubApi.js: one place that turns every failure into a clear message
+async function fetchGitHubUser(username, signal) {
+  let res;
+  try {
+    res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { signal });
+  } catch (err) {
+    if (err.name === "AbortError") throw err;
+    throw new Error("No connection. Check your internet and try again.");
+  }
+  if (res.status === 404) throw new Error(`No GitHub user called "${username}".`);
+  if (res.status === 403 || res.status === 429) {
+    throw new Error("GitHub rate limit reached (60 searches an hour without a key). Try again later.");
+  }
+  if (!res.ok) throw new Error(`GitHub answered with status ${res.status}.`);
+  return res.json();
+}
+
+// GitHubUserCard.jsx: only displays data (reused in Task 5)
+function GitHubUserCard({ user }) {
+  return (
+    <article className="ui-card gh-card">
+      <img className="ui-avatar lg" src={user.avatar_url} alt={`${user.login}'s avatar`} width="96" height="96" />
+      <div className="gh-body">
+        <h3>{user.name || user.login}</h3>
+        <a href={user.html_url} target="_blank" rel="noopener noreferrer">@{user.login} ↗</a>
+        <p className="ui-muted">{user.bio || "This user has no bio."}</p>
+        <div className="ui-stats">
+          <div className="ui-stat"><b>{user.followers.toLocaleString()}</b><span>followers</span></div>
+          <div className="ui-stat"><b>{user.following.toLocaleString()}</b><span>following</span></div>
+          <div className="ui-stat"><b>{user.public_repos.toLocaleString()}</b><span>public repos</span></div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+// useDebounce: gives back the value only after it stops changing for `delay` ms
+function useDebounce(value, delay) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const id = setTimeout(() => setDebounced(value), delay);
+    return () => clearTimeout(id); // a new keystroke cancels the old timer
+  }, [value, delay]);
+  return debounced;
+}
+
+function LiveGitHubProfile() {
+  const [query, setQuery] = useState("gaearon");
+  const debounced = useDebounce(query.trim(), 500);
+  const [user, setUser] = useState(null);
+  const [status, setStatus] = useState("idle");
+  const [error, setError] = useState("");
+  const [requests, setRequests] = useState(0);
+
+  useEffect(() => {
+    if (!debounced) { setStatus("idle"); return; }
+    const controller = new AbortController();
+    setStatus("loading");
+    setRequests((n) => n + 1);
+
+    fetchGitHubUser(debounced, controller.signal)
+      .then((data) => { setUser(data); setStatus("done"); })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setError(err.message);
+        setStatus("error");
+      });
+
+    return () => controller.abort();
+  }, [debounced]);
+
+  const typing = query.trim() !== debounced;
+
+  return (
+    <div className="ui">
+      <div className="ui-field">
+        <label htmlFor="live-user">GitHub username</label>
+        <input id="live-user" className="ui-input" value={query}
+               onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
+        <p className="ui-help">
+          {typing ? "Waiting for you to stop typing…" : "Searches 500 ms after your last keystroke."}
+          {" "}Requests sent: <strong>{requests}</strong>
+        </p>
+      </div>
+      <div aria-live="polite">
+        {!debounced && <p className="ui-empty">Type a username to see the profile.</p>}
+        {debounced && status === "loading" && <p className="ui-alert info"><span className="ui-spinner" aria-hidden="true"></span> Loading {debounced}…</p>}
+        {debounced && status === "error" && <p className="ui-alert error">⚠ {error}</p>}
+        {debounced && status === "done" && user && <GitHubUserCard user={user} />}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <LiveGitHubProfile />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

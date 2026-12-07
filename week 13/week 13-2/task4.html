@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 exercise 4: A layout route with nested children rendered through &amp;lt;Outlet /&amp;gt;.">
+  <title>Outlet · Week 13-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-2</a></li><li><span aria-current="page">Exercise 4</span></li></ol></nav>
+        <span class="eyebrow">Week 13-2 · Exercise 4 · Outlet</span>
+        <h1>Nested routes and the Outlet slot</h1>
+        <p class="lead">A dashboard layout with three nested routes. The sidebar is drawn once and each child appears where <code>&lt;Outlet /&gt;</code> sits. Untick the box to see what happens without it.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Nested routes</li><li class="tag">Outlet</li><li class="tag">Index route</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p><strong>Question:</strong> what is the purpose of <code>&lt;Outlet /&gt;</code>?</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>Child <code>&lt;Route&gt;</code>s are written inside the parent route. Their paths are relative: <code>courses</code> becomes <code>/dashboard/courses</code>.</li><li><code>&lt;Outlet /&gt;</code> is the placeholder in the layout where the matched child renders. Without it the child has nowhere to go and nothing appears.</li><li><code>&lt;Route index&gt;</code> is the default child shown at exactly <code>/dashboard</code>.</li><li><code>NavLink end</code> on Overview stops it from staying active on the child pages.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>DashboardLayout.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="DashboardLayout.jsx source code"><code><span class="c">// The layout is drawn once; the matched child route appears where &lt;Outlet /&gt; is</span>
+<span class="k">function</span> DashboardLayout({ withOutlet }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;dash&quot;</span>&gt;
+      &lt;aside className=<span class="s">&quot;dash-side&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Dashboard&lt;/p&gt;
+        &lt;NavLink end to=<span class="s">&quot;/dashboard&quot;</span>&gt;Overview&lt;/NavLink&gt;
+        &lt;NavLink to=<span class="s">&quot;/dashboard/courses&quot;</span>&gt;Courses&lt;/NavLink&gt;
+        &lt;NavLink to=<span class="s">&quot;/dashboard/settings&quot;</span>&gt;Settings&lt;/NavLink&gt;
+      &lt;/aside&gt;
+      &lt;section className=<span class="s">&quot;dash-main&quot;</span>&gt;
+        {withOutlet ? &lt;Outlet /&gt; : &lt;p className=<span class="s">&quot;ui-alert warn&quot;</span>&gt;No &amp;lt;Outlet /&amp;gt;: the child route matched, but has nowhere to render.&lt;/p&gt;}
+      &lt;/section&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">const</span> Overview = () =&gt; &lt;div&gt;&lt;h4&gt;Overview&lt;/h4&gt;&lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Index route: shown at /dashboard.&lt;/p&gt;&lt;/div&gt;;
+<span class="k">const</span> Courses = () =&gt; &lt;div&gt;&lt;h4&gt;Courses&lt;/h4&gt;&lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Web Programming · Data Structures · Calculus&lt;/p&gt;&lt;/div&gt;;
+<span class="k">const</span> Settings = () =&gt; &lt;div&gt;&lt;h4&gt;Settings&lt;/h4&gt;&lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Theme, language and notifications.&lt;/p&gt;&lt;/div&gt;;
+
+<span class="k">function</span> App() {
+  <span class="k">const</span> [withOutlet, setWithOutlet] = useState(true);
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;label className={<span class="s">&quot;ui-check&quot;</span> + (withOutlet ? <span class="s">&quot; on&quot;</span> : <span class="s">&quot;&quot;</span>)} style={{ justifySelf: <span class="s">&quot;start&quot;</span> }}&gt;
+        &lt;input type=<span class="s">&quot;checkbox&quot;</span> checked={withOutlet} onChange={(e) =&gt; setWithOutlet(e.target.checked)} /&gt;
+        Render &amp;lt;Outlet /&amp;gt; in the layout
+      &lt;/label&gt;
+      &lt;MemoryRouter initialEntries={[<span class="s">&quot;/dashboard&quot;</span>]}&gt;
+        &lt;div className=<span class="s">&quot;mini-app&quot;</span>&gt;
+          &lt;AddressBar /&gt;
+          &lt;div className=<span class="s">&quot;mini-body&quot;</span>&gt;
+            &lt;Routes&gt;
+              &lt;Route path=<span class="s">&quot;/dashboard&quot;</span> element={&lt;DashboardLayout withOutlet={withOutlet} /&gt;}&gt;
+                &lt;Route index element={&lt;Overview /&gt;} /&gt;
+                &lt;Route path=<span class="s">&quot;courses&quot;</span> element={&lt;Courses /&gt;} /&gt;
+                &lt;Route path=<span class="s">&quot;settings&quot;</span> element={&lt;Settings /&gt;} /&gt;
+              &lt;/Route&gt;
+            &lt;/Routes&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/MemoryRouter&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task3.html"><span>Previous</span><strong>&larr; 03 · navigate with replace</strong></a>
+        <a class="next" href="course-catalog/index.html"><span>Next</span><strong>05 · Course catalog &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+const {
+  MemoryRouter, Routes, Route, Link, NavLink, Outlet,
+  useParams, useNavigate, useLocation, useNavigationType,
+} = ReactRouterDOM;
+
+// A fake address bar so the demo can show the current route
+function AddressBar() {
+  const { pathname } = useLocation();
+  return (
+    <div className="addr" aria-label="Current route">
+      <span className="addr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <code>app.local{pathname}</code>
+    </div>
+  );
+}
+
+// The layout is drawn once; the matched child route appears where <Outlet /> is
+function DashboardLayout({ withOutlet }) {
+  return (
+    <div className="dash">
+      <aside className="dash-side">
+        <p className="ui-kicker">Dashboard</p>
+        <NavLink end to="/dashboard">Overview</NavLink>
+        <NavLink to="/dashboard/courses">Courses</NavLink>
+        <NavLink to="/dashboard/settings">Settings</NavLink>
+      </aside>
+      <section className="dash-main">
+        {withOutlet ? <Outlet /> : <p className="ui-alert warn">No &lt;Outlet /&gt;: the child route matched, but has nowhere to render.</p>}
+      </section>
+    </div>
+  );
+}
+
+const Overview = () => <div><h4>Overview</h4><p className="ui-muted">Index route: shown at /dashboard.</p></div>;
+const Courses = () => <div><h4>Courses</h4><p className="ui-muted">Web Programming · Data Structures · Calculus</p></div>;
+const Settings = () => <div><h4>Settings</h4><p className="ui-muted">Theme, language and notifications.</p></div>;
+
+function App() {
+  const [withOutlet, setWithOutlet] = useState(true);
+  return (
+    <div className="ui">
+      <label className={"ui-check" + (withOutlet ? " on" : "")} style={{ justifySelf: "start" }}>
+        <input type="checkbox" checked={withOutlet} onChange={(e) => setWithOutlet(e.target.checked)} />
+        Render &lt;Outlet /&gt; in the layout
+      </label>
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <div className="mini-app">
+          <AddressBar />
+          <div className="mini-body">
+            <Routes>
+              <Route path="/dashboard" element={<DashboardLayout withOutlet={withOutlet} />}>
+                <Route index element={<Overview />} />
+                <Route path="courses" element={<Courses />} />
+                <Route path="settings" element={<Settings />} />
+              </Route>
+            </Routes>
+          </div>
+        </div>
+      </MemoryRouter>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

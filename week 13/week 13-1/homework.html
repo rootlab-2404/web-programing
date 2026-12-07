@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 homework: A full profile form with photo preview, validation, bio counter, preview card and skill tags.">
+  <title>Student profile editor · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Homework</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Homework · Student profile editor</span>
+        <h1>Student profile editor</h1>
+        <p class="lead">A complete student profile form: name, 10-digit student ID, major, year, bio and a photo with a live preview. On a valid submit it shows a Profile Preview card. The stretch goal, skill tags, is done too.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Homework</li><li class="tag">Controlled form</li><li class="tag">File input</li><li class="tag">useEffect</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Build a student profile editor:</p><ul><li>Fields: name, student ID (10 digits), major (dropdown), year (1–4, radio buttons), bio and photo (file input with a preview).</li><li>Validation: the ID must be exactly 10 digits and the bio must be under 200 characters. The bio has a live character counter.</li><li>Submitting shows a “Profile Preview” card.</li><li>Stretch goal: skills as tags (Enter adds a tag, × removes it).</li></ul></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The text fields, the dropdown and the radios share one state object and one <code>handleChange</code>. The ID field only keeps digits.</li><li>The photo is a <code>File</code> with its own state. <code>useEffect</code> turns it into a preview URL with <code>URL.createObjectURL</code>, and the cleanup frees it with <code>URL.revokeObjectURL</code>.</li><li><code>validate()</code> checks every rule on submit and shows a message under each invalid field. The bio counter updates as you type.</li><li>On a valid submit a copy of the form is saved and <code>ProfilePreview</code> shows it as a card. With no photo it shows the initials.</li><li>Stretch: <code>SkillTags</code> adds a tag on Enter, calling <code>preventDefault()</code> so the form is not submitted, and removes it with ×. The parent owns the list. Duplicate tags are ignored.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>3 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>SkillTags.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="SkillTags.jsx source code"><code><span class="c">// SkillTags.jsx: the parent owns the list, this only edits it</span>
+<span class="k">function</span> SkillTags({ tags, onChange }) {
+  <span class="k">const</span> [draft, setDraft] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="k">function</span> handleKeyDown(e) {
+    <span class="k">if</span> (e.key === <span class="s">&quot;Enter&quot;</span>) {
+      e.preventDefault(); <span class="c">// Enter must not submit the whole form</span>
+      <span class="k">const</span> tag = draft.trim();
+      <span class="k">if</span> (tag &amp;&amp; !tags.some((t) =&gt; t.toLowerCase() === tag.toLowerCase())) onChange([...tags, tag]);
+      setDraft(<span class="s">&quot;&quot;</span>);
+    } <span class="k">else</span> <span class="k">if</span> (e.key === <span class="s">&quot;Backspace&quot;</span> &amp;&amp; !draft &amp;&amp; tags.length) {
+      onChange(tags.slice(0, -1));
+    }
+  }
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;tag-box&quot;</span>&gt;
+      {tags.map((t) =&gt; (
+        &lt;span key={t} className=<span class="s">&quot;ui-chip&quot;</span>&gt;
+          {t}
+          &lt;button type=<span class="s">&quot;button&quot;</span> onClick={() =&gt; onChange(tags.filter((x) =&gt; x !== t))} aria-label={<span class="s">`Remove ${t}`</span>}&gt;×&lt;/button&gt;
+        &lt;/span&gt;
+      ))}
+      &lt;input id=<span class="s">&quot;skills&quot;</span> className=<span class="s">&quot;tag-input&quot;</span> value={draft} onChange={(e) =&gt; setDraft(e.target.value)}
+             onKeyDown={handleKeyDown} placeholder={tags.length ? <span class="s">&quot;Add another…&quot;</span> : <span class="s">&quot;Type a skill and press Enter&quot;</span>} /&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ProfilePreview.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ProfilePreview.jsx source code"><code><span class="c">// ProfilePreview.jsx: shows a saved copy of the form as a card</span>
+<span class="k">function</span> ProfilePreview({ profile, photoUrl, onEdit }) {
+  <span class="k">const</span> initials = profile.name.split(<span class="s">&quot; &quot;</span>).filter(Boolean).map((w) =&gt; w[0]).join(<span class="s">&quot;&quot;</span>).slice(0, 2).toUpperCase();
+  <span class="k">return</span> (
+    &lt;article className=<span class="s">&quot;profile-preview&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;pp-head&quot;</span>&gt;
+        {photoUrl
+          ? &lt;img className=<span class="s">&quot;ui-avatar lg&quot;</span> src={photoUrl} alt={<span class="s">`Photo of ${profile.name}`</span>} /&gt;
+          : &lt;div className=<span class="s">&quot;ui-avatar lg&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;{initials}&lt;/div&gt;}
+        &lt;div&gt;
+          &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Profile Preview&lt;/p&gt;
+          &lt;h3&gt;{profile.name}&lt;/h3&gt;
+          &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;{profile.major} · Year {profile.year}&lt;/p&gt;
+          &lt;code className=<span class="s">&quot;ui-mono&quot;</span>&gt;ID {profile.studentId}&lt;/code&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {profile.bio &amp;&amp; &lt;p className=<span class="s">&quot;pp-bio&quot;</span>&gt;{profile.bio}&lt;/p&gt;}
+      {profile.skills.length &gt; 0 &amp;&amp; (
+        &lt;ul className=<span class="s">&quot;ui-tags&quot;</span> aria-label=<span class="s">&quot;Skills&quot;</span>&gt;{profile.skills.map((s) =&gt; &lt;li key={s}&gt;{s}&lt;/li&gt;)}&lt;/ul&gt;
+      )}
+      &lt;button className=<span class="s">&quot;ui-btn ghost sm&quot;</span> onClick={onEdit}&gt;Edit profile&lt;/button&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ProfileEditor.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ProfileEditor.jsx source code"><code><span class="c">// ProfileEditor.jsx</span>
+<span class="k">const</span> MAJORS = [<span class="s">&quot;Computer Engineering&quot;</span>, <span class="s">&quot;Software Engineering&quot;</span>, <span class="s">&quot;Artificial Intelligence&quot;</span>, <span class="s">&quot;Data Science&quot;</span>, <span class="s">&quot;Electronic Engineering&quot;</span>];
+<span class="k">const</span> BIO_MAX = 200;
+
+<span class="k">function</span> validate(f) {
+  <span class="k">const</span> e = {};
+  <span class="k">if</span> (f.name.trim().length &lt; 2) e.name = <span class="s">&quot;Enter your full name.&quot;</span>;
+  <span class="k">if</span> (!/^\d{10}$/.test(f.studentId)) e.studentId = <span class="s">`The student ID must be exactly 10 digits (now ${f.studentId.length}).`</span>;
+  <span class="k">if</span> (!f.major) e.major = <span class="s">&quot;Choose your major.&quot;</span>;
+  <span class="k">if</span> (!f.year) e.year = <span class="s">&quot;Choose your year.&quot;</span>;
+  <span class="k">if</span> (f.bio.length &gt;= BIO_MAX) e.bio = <span class="s">`The bio must be under ${BIO_MAX} characters.`</span>;
+  <span class="k">return</span> e;
+}
+
+<span class="k">function</span> ProfileEditor() {
+  <span class="k">const</span> [form, setForm] = useState({ name: <span class="s">&quot;Asadbek Nosirjonov&quot;</span>, studentId: <span class="s">&quot;&quot;</span>, major: <span class="s">&quot;Computer Engineering&quot;</span>, year: <span class="s">&quot;1&quot;</span>, bio: <span class="s">&quot;&quot;</span> });
+  <span class="k">const</span> [skills, setSkills] = useState([<span class="s">&quot;HTML&quot;</span>, <span class="s">&quot;CSS&quot;</span>, <span class="s">&quot;React&quot;</span>]);
+  <span class="k">const</span> [photo, setPhoto] = useState(null);       <span class="c">// a File object</span>
+  <span class="k">const</span> [photoUrl, setPhotoUrl] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [errors, setErrors] = useState({});
+  <span class="k">const</span> [saved, setSaved] = useState(null);
+
+  <span class="c">// one handler for every text field, the dropdown and the radios</span>
+  <span class="k">function</span> handleChange(e) {
+    <span class="k">const</span> { name, value } = e.target;
+    setForm((prev) =&gt; ({ ...prev, [name]: name === <span class="s">&quot;studentId&quot;</span> ? value.replace(/\D/g, <span class="s">&quot;&quot;</span>).slice(0, 10) : value }));
+  }
+
+  <span class="c">// turn the File into a preview URL, and free it again in the cleanup</span>
+  useEffect(() =&gt; {
+    <span class="k">if</span> (!photo) { setPhotoUrl(<span class="s">&quot;&quot;</span>); <span class="k">return</span>; }
+    <span class="k">const</span> url = URL.createObjectURL(photo);
+    setPhotoUrl(url);
+    <span class="k">return</span> () =&gt; URL.revokeObjectURL(url);
+  }, [photo]);
+
+  <span class="k">function</span> handleSubmit(e) {
+    e.preventDefault();
+    <span class="k">const</span> found = validate(form);
+    setErrors(found);
+    <span class="k">if</span> (Object.keys(found).length === 0) setSaved({ ...form, skills: [...skills] });
+  }
+
+  <span class="k">if</span> (saved) <span class="k">return</span> &lt;ProfilePreview profile={saved} photoUrl={photoUrl} onEdit={() =&gt; setSaved(null)} /&gt;;
+
+  <span class="k">const</span> err = (name) =&gt; errors[name] &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> id={name + <span class="s">&quot;-error&quot;</span>}&gt;{errors[name]}&lt;/p&gt;;
+  <span class="k">const</span> cls = (base, name) =&gt; base + (errors[name] ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> bioLeft = BIO_MAX - form.bio.length;
+
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">&quot;ui profile-form&quot;</span> onSubmit={handleSubmit} noValidate&gt;
+      &lt;div className=<span class="s">&quot;photo-row&quot;</span>&gt;
+        {photoUrl
+          ? &lt;img className=<span class="s">&quot;ui-avatar lg&quot;</span> src={photoUrl} alt=<span class="s">&quot;Selected photo preview&quot;</span> /&gt;
+          : &lt;div className=<span class="s">&quot;ui-avatar lg&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;📷&lt;/div&gt;}
+        &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+          &lt;label htmlFor=<span class="s">&quot;photo&quot;</span>&gt;Profile photo&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;photo&quot;</span> type=<span class="s">&quot;file&quot;</span> accept=<span class="s">&quot;image/*&quot;</span> onChange={(e) =&gt; setPhoto(e.target.files[0] || null)} /&gt;
+          {photo &amp;&amp; &lt;button type=<span class="s">&quot;button&quot;</span> className=<span class="s">&quot;ui-btn sm ghost&quot;</span> onClick={() =&gt; setPhoto(null)}&gt;Remove photo&lt;/button&gt;}
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+          &lt;label htmlFor=<span class="s">&quot;name&quot;</span>&gt;Full name&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;name&quot;</span> name=<span class="s">&quot;name&quot;</span> className={cls(<span class="s">&quot;ui-input&quot;</span>, <span class="s">&quot;name&quot;</span>)} value={form.name} onChange={handleChange} aria-invalid={!!errors.name} /&gt;
+          {err(<span class="s">&quot;name&quot;</span>)}
+        &lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+          &lt;label htmlFor=<span class="s">&quot;studentId&quot;</span>&gt;Student ID (10 digits)&lt;/label&gt;
+          &lt;input id=<span class="s">&quot;studentId&quot;</span> name=<span class="s">&quot;studentId&quot;</span> inputMode=<span class="s">&quot;numeric&quot;</span> className={cls(<span class="s">&quot;ui-input ui-mono&quot;</span>, <span class="s">&quot;studentId&quot;</span>)}
+                 value={form.studentId} onChange={handleChange} placeholder=<span class="s">&quot;2025372280&quot;</span> aria-invalid={!!errors.studentId} /&gt;
+          {err(<span class="s">&quot;studentId&quot;</span>)}
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;major&quot;</span>&gt;Major&lt;/label&gt;
+        &lt;select id=<span class="s">&quot;major&quot;</span> name=<span class="s">&quot;major&quot;</span> className={cls(<span class="s">&quot;ui-select&quot;</span>, <span class="s">&quot;major&quot;</span>)} value={form.major} onChange={handleChange}&gt;
+          &lt;option value=<span class="s">&quot;&quot;</span>&gt;Choose…&lt;/option&gt;
+          {MAJORS.map((m) =&gt; &lt;option key={m}&gt;{m}&lt;/option&gt;)}
+        &lt;/select&gt;
+        {err(<span class="s">&quot;major&quot;</span>)}
+      &lt;/div&gt;
+
+      &lt;fieldset className=<span class="s">&quot;ui-fieldset&quot;</span>&gt;
+        &lt;legend&gt;Year&lt;/legend&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          {[<span class="s">&quot;1&quot;</span>, <span class="s">&quot;2&quot;</span>, <span class="s">&quot;3&quot;</span>, <span class="s">&quot;4&quot;</span>].map((y) =&gt; (
+            &lt;label key={y} className={<span class="s">&quot;ui-check&quot;</span> + (form.year === y ? <span class="s">&quot; on&quot;</span> : <span class="s">&quot;&quot;</span>)}&gt;
+              &lt;input type=<span class="s">&quot;radio&quot;</span> name=<span class="s">&quot;year&quot;</span> value={y} checked={form.year === y} onChange={handleChange} /&gt; Year {y}
+            &lt;/label&gt;
+          ))}
+        &lt;/div&gt;
+        {err(<span class="s">&quot;year&quot;</span>)}
+      &lt;/fieldset&gt;
+
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;bio&quot;</span>&gt;Bio&lt;/label&gt;
+        &lt;textarea id=<span class="s">&quot;bio&quot;</span> name=<span class="s">&quot;bio&quot;</span> rows=<span class="s">&quot;4&quot;</span> className={cls(<span class="s">&quot;ui-textarea&quot;</span>, <span class="s">&quot;bio&quot;</span>)} value={form.bio}
+                  onChange={handleChange} aria-describedby=<span class="s">&quot;bio-count&quot;</span> /&gt;
+        &lt;p id=<span class="s">&quot;bio-count&quot;</span> className={<span class="s">&quot;ui-help&quot;</span> + (bioLeft &lt;= 0 ? <span class="s">&quot; over&quot;</span> : <span class="s">&quot;&quot;</span>)} aria-live=<span class="s">&quot;polite&quot;</span>&gt;
+          {form.bio.length} / {BIO_MAX} characters {bioLeft &lt;= 0 ? <span class="s">&quot;· too long&quot;</span> : <span class="s">&quot;&quot;</span>}
+        &lt;/p&gt;
+        {err(<span class="s">&quot;bio&quot;</span>)}
+      &lt;/div&gt;
+
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;skills&quot;</span>&gt;Skills&lt;/label&gt;
+        &lt;SkillTags tags={skills} onChange={setSkills} /&gt;
+        &lt;p className=<span class="s">&quot;ui-help&quot;</span>&gt;Enter adds a tag, × or Backspace removes one.&lt;/p&gt;
+      &lt;/div&gt;
+
+      {Object.keys(errors).length &gt; 0 &amp;&amp; &lt;p className=<span class="s">&quot;ui-alert error&quot;</span> role=<span class="s">&quot;alert&quot;</span>&gt;Please fix the highlighted fields.&lt;/p&gt;}
+      &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Save profile&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ProfileEditor /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task5.html"><span>Previous</span><strong>&larr; 05 · Multi-step registration</strong></a>
+        <a class="next" href="index.html"><span>Back to</span><strong>Week 13-1 · React Forms &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// SkillTags.jsx: the parent owns the list, this only edits it
+function SkillTags({ tags, onChange }) {
+  const [draft, setDraft] = useState("");
+
+  function handleKeyDown(e) {
+    if (e.key === "Enter") {
+      e.preventDefault(); // Enter must not submit the whole form
+      const tag = draft.trim();
+      if (tag && !tags.some((t) => t.toLowerCase() === tag.toLowerCase())) onChange([...tags, tag]);
+      setDraft("");
+    } else if (e.key === "Backspace" && !draft && tags.length) {
+      onChange(tags.slice(0, -1));
+    }
+  }
+
+  return (
+    <div className="tag-box">
+      {tags.map((t) => (
+        <span key={t} className="ui-chip">
+          {t}
+          <button type="button" onClick={() => onChange(tags.filter((x) => x !== t))} aria-label={`Remove ${t}`}>×</button>
+        </span>
+      ))}
+      <input id="skills" className="tag-input" value={draft} onChange={(e) => setDraft(e.target.value)}
+             onKeyDown={handleKeyDown} placeholder={tags.length ? "Add another…" : "Type a skill and press Enter"} />
+    </div>
+  );
+}
+
+// ProfilePreview.jsx: shows a saved copy of the form as a card
+function ProfilePreview({ profile, photoUrl, onEdit }) {
+  const initials = profile.name.split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return (
+    <article className="profile-preview">
+      <div className="pp-head">
+        {photoUrl
+          ? <img className="ui-avatar lg" src={photoUrl} alt={`Photo of ${profile.name}`} />
+          : <div className="ui-avatar lg" aria-hidden="true">{initials}</div>}
+        <div>
+          <p className="ui-kicker">Profile Preview</p>
+          <h3>{profile.name}</h3>
+          <p className="ui-muted">{profile.major} · Year {profile.year}</p>
+          <code className="ui-mono">ID {profile.studentId}</code>
+        </div>
+      </div>
+      {profile.bio && <p className="pp-bio">{profile.bio}</p>}
+      {profile.skills.length > 0 && (
+        <ul className="ui-tags" aria-label="Skills">{profile.skills.map((s) => <li key={s}>{s}</li>)}</ul>
+      )}
+      <button className="ui-btn ghost sm" onClick={onEdit}>Edit profile</button>
+    </article>
+  );
+}
+
+// ProfileEditor.jsx
+const MAJORS = ["Computer Engineering", "Software Engineering", "Artificial Intelligence", "Data Science", "Electronic Engineering"];
+const BIO_MAX = 200;
+
+function validate(f) {
+  const e = {};
+  if (f.name.trim().length < 2) e.name = "Enter your full name.";
+  if (!/^\d{10}$/.test(f.studentId)) e.studentId = `The student ID must be exactly 10 digits (now ${f.studentId.length}).`;
+  if (!f.major) e.major = "Choose your major.";
+  if (!f.year) e.year = "Choose your year.";
+  if (f.bio.length >= BIO_MAX) e.bio = `The bio must be under ${BIO_MAX} characters.`;
+  return e;
+}
+
+function ProfileEditor() {
+  const [form, setForm] = useState({ name: "Asadbek Nosirjonov", studentId: "", major: "Computer Engineering", year: "1", bio: "" });
+  const [skills, setSkills] = useState(["HTML", "CSS", "React"]);
+  const [photo, setPhoto] = useState(null);       // a File object
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [errors, setErrors] = useState({});
+  const [saved, setSaved] = useState(null);
+
+  // one handler for every text field, the dropdown and the radios
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: name === "studentId" ? value.replace(/\D/g, "").slice(0, 10) : value }));
+  }
+
+  // turn the File into a preview URL, and free it again in the cleanup
+  useEffect(() => {
+    if (!photo) { setPhotoUrl(""); return; }
+    const url = URL.createObjectURL(photo);
+    setPhotoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length === 0) setSaved({ ...form, skills: [...skills] });
+  }
+
+  if (saved) return <ProfilePreview profile={saved} photoUrl={photoUrl} onEdit={() => setSaved(null)} />;
+
+  const err = (name) => errors[name] && <p className="ui-error" id={name + "-error"}>{errors[name]}</p>;
+  const cls = (base, name) => base + (errors[name] ? " invalid" : "");
+  const bioLeft = BIO_MAX - form.bio.length;
+
+  return (
+    <form className="ui profile-form" onSubmit={handleSubmit} noValidate>
+      <div className="photo-row">
+        {photoUrl
+          ? <img className="ui-avatar lg" src={photoUrl} alt="Selected photo preview" />
+          : <div className="ui-avatar lg" aria-hidden="true">📷</div>}
+        <div className="ui-field">
+          <label htmlFor="photo">Profile photo</label>
+          <input id="photo" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files[0] || null)} />
+          {photo && <button type="button" className="ui-btn sm ghost" onClick={() => setPhoto(null)}>Remove photo</button>}
+        </div>
+      </div>
+
+      <div className="ui-grid wide">
+        <div className="ui-field">
+          <label htmlFor="name">Full name</label>
+          <input id="name" name="name" className={cls("ui-input", "name")} value={form.name} onChange={handleChange} aria-invalid={!!errors.name} />
+          {err("name")}
+        </div>
+        <div className="ui-field">
+          <label htmlFor="studentId">Student ID (10 digits)</label>
+          <input id="studentId" name="studentId" inputMode="numeric" className={cls("ui-input ui-mono", "studentId")}
+                 value={form.studentId} onChange={handleChange} placeholder="2025372280" aria-invalid={!!errors.studentId} />
+          {err("studentId")}
+        </div>
+      </div>
+
+      <div className="ui-field">
+        <label htmlFor="major">Major</label>
+        <select id="major" name="major" className={cls("ui-select", "major")} value={form.major} onChange={handleChange}>
+          <option value="">Choose…</option>
+          {MAJORS.map((m) => <option key={m}>{m}</option>)}
+        </select>
+        {err("major")}
+      </div>
+
+      <fieldset className="ui-fieldset">
+        <legend>Year</legend>
+        <div className="ui-row">
+          {["1", "2", "3", "4"].map((y) => (
+            <label key={y} className={"ui-check" + (form.year === y ? " on" : "")}>
+              <input type="radio" name="year" value={y} checked={form.year === y} onChange={handleChange} /> Year {y}
+            </label>
+          ))}
+        </div>
+        {err("year")}
+      </fieldset>
+
+      <div className="ui-field">
+        <label htmlFor="bio">Bio</label>
+        <textarea id="bio" name="bio" rows="4" className={cls("ui-textarea", "bio")} value={form.bio}
+                  onChange={handleChange} aria-describedby="bio-count" />
+        <p id="bio-count" className={"ui-help" + (bioLeft <= 0 ? " over" : "")} aria-live="polite">
+          {form.bio.length} / {BIO_MAX} characters {bioLeft <= 0 ? "· too long" : ""}
+        </p>
+        {err("bio")}
+      </div>
+
+      <div className="ui-field">
+        <label htmlFor="skills">Skills</label>
+        <SkillTags tags={skills} onChange={setSkills} />
+        <p className="ui-help">Enter adds a tag, × or Backspace removes one.</p>
+      </div>
+
+      {Object.keys(errors).length > 0 && <p className="ui-alert error" role="alert">Please fix the highlighted fields.</p>}
+      <button className="ui-btn" type="submit">Save profile</button>
+    </form>
+  );
+}
+
+function App() {
+  return <ProfileEditor />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

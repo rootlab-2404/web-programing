@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-1 exercise 2: A task list stored as an array in state: add from an input, remove with a button.">
+  <title>Add &amp; remove tasks · Week 12-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-1</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 12-1 · Exercise 2 · Add &amp; remove tasks</span>
+        <h1>Add &amp; remove tasks</h1>
+        <p class="lead">A small to-do list. The tasks are an array in state, the input is a controlled field, and items can be added and removed.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Array state</li><li class="tag">Controlled input</li><li class="tag">.filter()</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The input is controlled: its value comes from state and every keystroke calls <code>setText</code>.</li><li>Adding makes a new array with the spread: <code>[...prev, newTask]</code>. Using <code>push()</code> would change the old array and React would not re-render.</li><li>Removing keeps every task except the clicked one with <code>.filter()</code>.</li><li>Each task has an <code>id</code> from <code>Date.now()</code> that is used as the key. Empty or blank input is ignored.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>TaskList.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="TaskList.jsx source code"><code><span class="k">function</span> TaskList() {
+  <span class="k">const</span> [tasks, setTasks] = useState([
+    { id: 1, text: <span class="s">&quot;Finish Week 12 exercises&quot;</span> },
+    { id: 2, text: <span class="s">&quot;Read about useEffect&quot;</span> },
+  ]);
+  <span class="k">const</span> [text, setText] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="k">function</span> addTask(event) {
+    event.preventDefault();
+    <span class="k">const</span> clean = text.trim();
+    <span class="k">if</span> (!clean) <span class="k">return</span>;
+    <span class="c">// never push(): make a new array so React sees the change</span>
+    setTasks((prev) =&gt; [...prev, { id: Date.now(), text: clean }]);
+    setText(<span class="s">&quot;&quot;</span>);
+  }
+
+  <span class="k">function</span> removeTask(id) {
+    setTasks((prev) =&gt; prev.filter((t) =&gt; t.id !== id));
+  }
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;form className=<span class="s">&quot;ui-row&quot;</span> onSubmit={addTask}&gt;
+        &lt;label htmlFor=<span class="s">&quot;new-task&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;New task&lt;/label&gt;
+        &lt;input
+          id=<span class="s">&quot;new-task&quot;</span>
+          className=<span class="s">&quot;ui-input grow&quot;</span>
+          value={text}
+          onChange={(e) =&gt; setText(e.target.value)}
+          placeholder=<span class="s">&quot;What needs doing?&quot;</span>
+        /&gt;
+        &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Add&lt;/button&gt;
+      &lt;/form&gt;
+
+      {tasks.length === 0 ? (
+        &lt;p className=<span class="s">&quot;ui-empty&quot;</span>&gt;No tasks left. Nice work!&lt;/p&gt;
+      ) : (
+        &lt;ul className=<span class="s">&quot;ui-list&quot;</span>&gt;
+          {tasks.map((task) =&gt; (
+            &lt;li key={task.id}&gt;
+              &lt;span&gt;{task.text}&lt;/span&gt;
+              &lt;button className=<span class="s">&quot;ui-btn sm danger&quot;</span> onClick={() =&gt; removeTask(task.id)}
+                aria-label={<span class="s">`Remove ${task.text}`</span>}&gt;Remove&lt;/button&gt;
+            &lt;/li&gt;
+          ))}
+        &lt;/ul&gt;
+      )}
+      &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;{tasks.length} task{tasks.length === 1 ? <span class="s">&quot;&quot;</span> : <span class="s">&quot;s&quot;</span>}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;TaskList /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task1.html"><span>Previous</span><strong>&larr; 01 · Toggle visibility</strong></a>
+        <a class="next" href="task3.html"><span>Next</span><strong>03 · Scoreboard &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function TaskList() {
+  const [tasks, setTasks] = useState([
+    { id: 1, text: "Finish Week 12 exercises" },
+    { id: 2, text: "Read about useEffect" },
+  ]);
+  const [text, setText] = useState("");
+
+  function addTask(event) {
+    event.preventDefault();
+    const clean = text.trim();
+    if (!clean) return;
+    // never push(): make a new array so React sees the change
+    setTasks((prev) => [...prev, { id: Date.now(), text: clean }]);
+    setText("");
+  }
+
+  function removeTask(id) {
+    setTasks((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  return (
+    <div className="ui ui-narrow">
+      <form className="ui-row" onSubmit={addTask}>
+        <label htmlFor="new-task" className="sr-only">New task</label>
+        <input
+          id="new-task"
+          className="ui-input grow"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="What needs doing?"
+        />
+        <button className="ui-btn" type="submit">Add</button>
+      </form>
+
+      {tasks.length === 0 ? (
+        <p className="ui-empty">No tasks left. Nice work!</p>
+      ) : (
+        <ul className="ui-list">
+          {tasks.map((task) => (
+            <li key={task.id}>
+              <span>{task.text}</span>
+              <button className="ui-btn sm danger" onClick={() => removeTask(task.id)}
+                aria-label={`Remove ${task.text}`}>Remove</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="ui-muted">{tasks.length} task{tasks.length === 1 ? "" : "s"}</p>
+    </div>
+  );
+}
+
+function App() {
+  return <TaskList />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

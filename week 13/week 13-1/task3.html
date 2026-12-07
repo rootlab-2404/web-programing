@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 exercise 3: Six checkboxes, a live counter and a warning above three selections.">
+  <title>Skills checklist · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Exercise 3 · Skills checklist</span>
+        <h1>Skills checklist</h1>
+        <p class="lead">Six skills as checkboxes. A counter updates as you tick them, and a warning appears if you pick more than three.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Checkboxes</li><li class="tag">Array state</li><li class="tag">Conditional warning</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The ticked skills are an array in state. A checkbox is checked when <code>selected.includes(skill)</code>.</li><li><code>toggle()</code> removes the skill with <code>.filter()</code> or adds it with the spread.</li><li>The warning shows only when <code>selected.length &gt; 3</code> and uses <code>role="alert"</code> so it is announced.</li><li>The checkboxes sit in a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>, which names the group for screen readers.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>SkillsChecklist.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="SkillsChecklist.jsx source code"><code><span class="k">const</span> SKILLS = [<span class="s">&quot;HTML&quot;</span>, <span class="s">&quot;CSS&quot;</span>, <span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;React&quot;</span>, <span class="s">&quot;Git&quot;</span>, <span class="s">&quot;Accessibility&quot;</span>];
+<span class="k">const</span> RECOMMENDED = 3;
+
+<span class="k">function</span> SkillsChecklist() {
+  <span class="k">const</span> [selected, setSelected] = useState([]);
+
+  <span class="k">function</span> toggle(skill) {
+    setSelected((prev) =&gt;
+      prev.includes(skill) ? prev.filter((s) =&gt; s !== skill) : [...prev, skill]);
+  }
+
+  <span class="k">const</span> tooMany = selected.length &gt; RECOMMENDED;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;fieldset className=<span class="s">&quot;ui-fieldset&quot;</span>&gt;
+        &lt;legend&gt;Which skills do you want to focus on? (pick up to {RECOMMENDED})&lt;/legend&gt;
+        &lt;div className=<span class="s">&quot;ui-grid check-grid&quot;</span>&gt;
+          {SKILLS.map((skill) =&gt; {
+            <span class="k">const</span> on = selected.includes(skill);
+            <span class="k">return</span> (
+              &lt;label key={skill} className={<span class="s">&quot;ui-check&quot;</span> + (on ? <span class="s">&quot; on&quot;</span> : <span class="s">&quot;&quot;</span>)}&gt;
+                &lt;input type=<span class="s">&quot;checkbox&quot;</span> checked={on} onChange={() =&gt; toggle(skill)} /&gt;
+                {skill}
+              &lt;/label&gt;
+            );
+          })}
+        &lt;/div&gt;
+      &lt;/fieldset&gt;
+      &lt;p className=<span class="s">&quot;ui-mono&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{selected.length} <span class="k">of</span> {SKILLS.length} selected&lt;/p&gt;
+      {tooMany &amp;&amp; (
+        &lt;p className=<span class="s">&quot;ui-alert warn&quot;</span> role=<span class="s">&quot;alert&quot;</span>&gt;
+          You picked {selected.length}. Focusing on {RECOMMENDED} or fewer works better.
+        &lt;/p&gt;
+      )}
+      {selected.length &gt; 0 &amp;&amp; (
+        &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Your focus: &lt;strong&gt;{selected.join(<span class="s">&quot;, &quot;</span>)}&lt;/strong&gt;&lt;/p&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;SkillsChecklist /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · Contact form</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · Course feedback form &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const SKILLS = ["HTML", "CSS", "JavaScript", "React", "Git", "Accessibility"];
+const RECOMMENDED = 3;
+
+function SkillsChecklist() {
+  const [selected, setSelected] = useState([]);
+
+  function toggle(skill) {
+    setSelected((prev) =>
+      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]);
+  }
+
+  const tooMany = selected.length > RECOMMENDED;
+
+  return (
+    <div className="ui ui-narrow">
+      <fieldset className="ui-fieldset">
+        <legend>Which skills do you want to focus on? (pick up to {RECOMMENDED})</legend>
+        <div className="ui-grid check-grid">
+          {SKILLS.map((skill) => {
+            const on = selected.includes(skill);
+            return (
+              <label key={skill} className={"ui-check" + (on ? " on" : "")}>
+                <input type="checkbox" checked={on} onChange={() => toggle(skill)} />
+                {skill}
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+      <p className="ui-mono" aria-live="polite">{selected.length} of {SKILLS.length} selected</p>
+      {tooMany && (
+        <p className="ui-alert warn" role="alert">
+          You picked {selected.length}. Focusing on {RECOMMENDED} or fewer works better.
+        </p>
+      )}
+      {selected.length > 0 && (
+        <p className="ui-muted">Your focus: <strong>{selected.join(", ")}</strong></p>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  return <SkillsChecklist />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

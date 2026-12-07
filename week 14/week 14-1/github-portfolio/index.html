@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-1: Asadbek Nosirjonov's portfolio wired to the GitHub REST API. Repositories, commits and profile data loaded live with a custom useFetch hook and React Router.">
+  <title>Brief · Week 14-1 · GitHub API</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="root"><div class="boot" role="status"><span class="spin"></span>Connecting to GitHub…</div></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+/* ================= api.js ================= */
+const USERNAME = "rootlab-2404";
+const API = "https://api.github.com";
+const CACHE_MS = 5 * 60 * 1000; // keep answers for 5 minutes (GitHub allows 60 requests/hour)
+
+const LANG_COLORS = { JavaScript: "#f1e05a", TypeScript: "#3178c6", HTML: "#e34c26", CSS: "#563d7c", Python: "#3572a5", Java: "#b07219" };
+
+function friendlyError(status) {
+  if (status === 404) return "Not found on GitHub. Check the name in the URL.";
+  if (status === 409) return "This repository is empty, so it has no commits yet.";
+  if (status === 403 || status === 429) return "GitHub rate limit reached (60 requests an hour without a key). Try again in a few minutes.";
+  return `GitHub answered with status ${status}.`;
+}
+
+/* ================= useFetch.js =================
+   One hook for every request: loading, error, abort on cleanup, and a small cache. */
+function useFetch(path) {
+  const [state, setState] = useState({ data: null, loading: true, error: null });
+
+  useEffect(() => {
+    if (!path) return;
+    const key = "gh:" + path;
+    const cached = JSON.parse(sessionStorage.getItem(key) || "null");
+    if (cached && Date.now() - cached.time < CACHE_MS) {
+      setState({ data: cached.data, loading: false, error: null });
+      return;
+    }
+
+    const controller = new AbortController();
+    setState({ data: null, loading: true, error: null });
+
+    fetch(API + path, { signal: controller.signal, headers: { Accept: "application/vnd.github+json" } })
+      .then((res) => {
+        if (!res.ok) throw new Error(friendlyError(res.status));
+        return res.json();
+      })
+      .then((data) => {
+        sessionStorage.setItem(key, JSON.stringify({ time: Date.now(), data }));
+        setState({ data, loading: false, error: null });
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return; // the component left or the path changed
+        const message = err.message === "Failed to fetch" ? "No connection to GitHub. Check your internet." : err.message;
+        setState({ data: null, loading: false, error: message });
+      });
+
+    return () => controller.abort();
+  }, [path]);
+
+  return state;
+}
+
+/* ================= shared UI ================= */
+function usePageTitle(t) { useEffect(() => { document.title = `${t} · Week 14-1 · GitHub API`; }, [t]); }
+function ScrollToTop() { const { pathname } = useLocation(); useEffect(() => window.scrollTo(0, 0), [pathname]); return null; }
+
+function Loading({ label = "Loading from GitHub…" }) {
+  return <div className="state" role="status"><span className="spin"></span>{label}</div>;
+}
+function ErrorBox({ message }) {
+  return <div className="state error" role="alert"><strong>⚠ Could not load data</strong><span>{message}</span></div>;
+}
+const fmtDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+function Layout() {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <div className="strip"><div className="wrap">
+        <span className="live">Week 14-1 · live GitHub data</span>
+        <a href="../index.html">← Back to Week 14-1</a>
+      </div></div>
+      <header className="header"><div className="wrap">
+        <Link to="/" className="brand"><span className="brand-mark">AN</span><span>Asadbek Nosirjonov<small>@{USERNAME}</small></span></Link>
+        <nav className="nav" aria-label="Main">
+          <NavLink to="/" end>Brief</NavLink>
+          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/about">About</NavLink>
+          <a href={`https://github.com/${USERNAME}`} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+      </div></header>
+      <main id="main"><div className="wrap" key={pathname}><div className="page"><Outlet /></div></div></main>
+      <footer className="footer"><div className="wrap">
+        <span>Data from the public GitHub REST API · no mock data</span>
+        <span className="mono">#{pathname}</span>
+      </div></footer>
+    </>
+  );
+}
+
+/* ================= pages ================= */
+function Brief() {
+  usePageTitle("Brief");
+  const user = useFetch(`/users/${USERNAME}`);
+  const repos = useFetch(`/users/${USERNAME}/repos?per_page=100&sort=updated`);
+  const list = repos.data || [];
+  const stars = list.reduce((sum, r) => sum + r.stargazers_count, 0);
+  const languages = new Set(list.map((r) => r.language).filter(Boolean));
+
+  return (
+    <>
+      <div className="hero">
+        <div>
+          <span className="eyebrow">// week 14-1 · API integration</span>
+          <h1 className="title">A portfolio wired to <em>GitHub.</em></h1>
+          <p className="lead">This app reads my repositories, commits and profile straight from the public GitHub REST API. One custom <code>useFetch</code> hook handles loading, errors and cleanup, and React Router turns URL parameters into real repository pages.</p>
+          <div className="actions">
+            <Link className="btn primary" to="/projects">Browse repositories →</Link>
+            <Link className="btn ghost" to="/about">About me</Link>
+          </div>
+          <ul className="chips"><li>React 18</li><li>React Router 6</li><li>GitHub REST API</li><li>Custom hook</li></ul>
+        </div>
+        <aside className="card profile" aria-label="Live GitHub profile">
+          <div className="profile-top"><span>GITHUB SIGNAL</span><span className="live">live</span></div>
+          {user.loading && <Loading />}
+          {user.error && <ErrorBox message={user.error} />}
+          {user.data && (
+            <>
+              <div className="profile-me">
+                <img src={user.data.avatar_url} alt={`${user.data.login} GitHub avatar`} width="64" height="64" />
+                <div><strong>{user.data.name || "Asadbek Nosirjonov"}</strong>
+                  <a href={user.data.html_url} target="_blank" rel="noopener noreferrer">@{user.data.login} ↗</a></div>
+              </div>
+              <p className="muted" style={{ margin: 0 }}>{user.data.bio || "Computer Engineering student at Gachon University. Web development and cyber security."}</p>
+              <div className="mini-stats">
+                <div><b>{user.data.public_repos}</b><span>repos</span></div>
+                <div><b>{user.data.followers}</b><span>followers</span></div>
+                <div><b>{repos.data ? stars : "…"}</b><span>stars</span></div>
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+
+      <section className="section">
+        <div className="section-head"><h2>At a glance.</h2><p>FETCHED LIVE · NO MOCK DATA</p></div>
+        {repos.error ? <ErrorBox message={repos.error} /> : (
+          <div className="stats">
+            <div className="card stat"><b>{user.data ? user.data.public_repos : "…"}</b><span>Public repos</span><small>/users/:username</small></div>
+            <div className="card stat"><b>{user.data ? user.data.followers : "…"}</b><span>Followers</span><small>profile endpoint</small></div>
+            <div className="card stat"><b>{repos.data ? stars : "…"}</b><span>Total stars</span><small>summed across repos</small></div>
+            <div className="card stat"><b>{repos.data ? languages.size : "…"}</b><span>Languages</span><small>distinct repo.language</small></div>
+          </div>
+        )}
+      </section>
+
+      <section className="section">
+        <div className="section-head"><h2>The route map.</h2><p>EVERY SCREEN USES THE SAME HOOK</p></div>
+        <div className="routes">
+          <Link className="card route" to="/projects"><span className="no">01 · /projects</span><h3>Projects</h3><span>The ten most recently updated repositories, filterable by language.</span><span className="go">Open →</span></Link>
+          <Link className="card route" to={list[0] ? `/projects/${list[0].name}` : "/projects"}><span className="no">02 · /projects/:name</span><h3>Repo detail</h3><span>Reads the repo name from the URL and loads its last three commits.</span><span className="go">Open →</span></Link>
+          <Link className="card route" to="/about"><span className="no">03 · /about</span><h3>About</h3><span>The profile endpoint: avatar, bio, followers and repo count.</span><span className="go">Open →</span></Link>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function RepoCard({ repo }) {
+  return (
+    <li>
+      <Link className="card repo" to={`/projects/${repo.name}`}>
+        <h3>{repo.name}</h3>
+        <p>{repo.description || "No description on GitHub yet."}</p>
+        <div className="meta">
+          {repo.language && <span><span className="lang-dot" style={{ background: LANG_COLORS[repo.language] || "#94a3b8" }}></span>{repo.language}</span>}
+          <span>★ {repo.stargazers_count}</span>
+          <span>⑂ {repo.forks_count}</span>
+          <span>updated {fmtDate(repo.pushed_at || repo.updated_at)}</span>
+        </div>
+      </Link>
+    </li>
+  );
+}
+
+function Projects() {
+  usePageTitle("Projects");
+  const { data, loading, error } = useFetch(`/users/${USERNAME}/repos?per_page=10&sort=updated`);
+  const [lang, setLang] = useState("All");
+  const repos = data || [];
+  const langs = ["All", ...new Set(repos.map((r) => r.language || "Other"))];
+  const visible = lang === "All" ? repos : repos.filter((r) => (r.language || "Other") === lang);
+
+  return (
+    <>
+      <span className="eyebrow">// GET /users/{USERNAME}/repos?sort=updated&per_page=10</span>
+      <h1 className="title">Repositories.</h1>
+      <p className="lead">The ten most recently updated public repositories, loaded live. Pick one to open its detail page.</p>
+      <section className="section" style={{ marginTop: 36 }}>
+        {loading && <div className="repos">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton"></div>)}</div>}
+        {error && <ErrorBox message={error} />}
+        {data && (
+          <>
+            <div className="toolbar" role="group" aria-label="Filter by language">
+              {langs.map((l) => <button key={l} className={l === lang ? "on" : ""} aria-pressed={l === lang} onClick={() => setLang(l)}>{l}</button>)}
+            </div>
+            {visible.length ? <ul className="repos">{visible.map((r) => <RepoCard key={r.id} repo={r} />)}</ul>
+              : <div className="state">No public repositories yet.</div>}
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+function RepoDetail() {
+  const { name } = useParams();               // the repo name comes from the URL
+  const navigate = useNavigate();
+  usePageTitle(name);
+  const repo = useFetch(`/repos/${USERNAME}/${encodeURIComponent(name)}`);
+  const commits = useFetch(`/repos/${USERNAME}/${encodeURIComponent(name)}/commits?per_page=3`);
+
+  return (
+    <>
+      <button className="back" onClick={() => navigate(-1)}>← Back</button>
+      {repo.loading && <Loading label={`Loading ${name}…`} />}
+      {repo.error && <ErrorBox message={repo.error} />}
+      {repo.data && (
+        <>
+          <span className="eyebrow">Repository · {repo.data.language || "—"} · {repo.data.visibility}</span>
+          <h1 className="title">{repo.data.name}.</h1>
+          <p className="lead">{repo.data.description || "No description on GitHub yet. Open the repository to explore it."}</p>
+          <div className="actions">
+            <a className="btn primary" href={repo.data.html_url} target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a>
+            {repo.data.homepage && <a className="btn ghost" href={repo.data.homepage} target="_blank" rel="noopener noreferrer">Live site ↗</a>}
+            <Link className="btn ghost" to="/projects">All repositories</Link>
+          </div>
+          <div className="detail section">
+            <article className="card">
+              <h2 style={{ fontSize: "1.4rem" }}>Recent commits.</h2>
+              <p className="muted">The last three commits, from <code>/repos/{USERNAME}/{name}/commits?per_page=3</code></p>
+              {commits.loading && <Loading label="Loading commits…" />}
+              {commits.error && <ErrorBox message={commits.error} />}
+              {commits.data && (commits.data.length ? (
+                <ul className="commits">
+                  {commits.data.map((c) => (
+                    <li key={c.sha}>
+                      {c.author ? <img src={c.author.avatar_url} alt="" width="36" height="36" /> : <span aria-hidden="true">●</span>}
+                      <div>
+                        <strong>{c.commit.message.split("\n")[0]}</strong>
+                        <span className="muted">{c.commit.author.name} · {fmtDate(c.commit.author.date)} · </span>
+                        <a className="sha" href={c.html_url} target="_blank" rel="noopener noreferrer">{c.sha.slice(0, 7)}</a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : <div className="state">No commits yet.</div>)}
+            </article>
+            <aside className="card">
+              <dl className="facts">
+                <div><dt>Repo ID</dt><dd className="mono">{repo.data.id}</dd></div>
+                <div><dt>Default branch</dt><dd className="mono">{repo.data.default_branch}</dd></div>
+                <div><dt>Stars · forks</dt><dd>★ {repo.data.stargazers_count} · ⑂ {repo.data.forks_count}</dd></div>
+                <div><dt>Size</dt><dd>{(repo.data.size / 1024).toFixed(1)} MB</dd></div>
+                <div><dt>Created</dt><dd>{fmtDate(repo.data.created_at)}</dd></div>
+                <div><dt>Last push</dt><dd>{fmtDate(repo.data.pushed_at)}</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+function About() {
+  usePageTitle("About");
+  const { data, loading, error } = useFetch(`/users/${USERNAME}`);
+  return (
+    <>
+      <span className="eyebrow">// GET /users/{USERNAME}</span>
+      <h1 className="title">About me.</h1>
+      <div className="section" style={{ marginTop: 36 }}>
+        {loading && <Loading />}
+        {error && <ErrorBox message={error} />}
+        {data && (
+          <div className="about">
+            <div className="card about-card">
+              <img src={data.avatar_url} alt={`${data.login} GitHub avatar`} width="160" height="160" />
+              <h2 style={{ fontSize: "1.4rem" }}>{data.name || "Asadbek Nosirjonov"}</h2>
+              <a href={data.html_url} target="_blank" rel="noopener noreferrer">@{data.login} ↗</a>
+              <div className="mini-stats" style={{ width: "100%" }}>
+                <div><b>{data.public_repos}</b><span>repos</span></div>
+                <div><b>{data.followers}</b><span>followers</span></div>
+                <div><b>{data.following}</b><span>following</span></div>
+              </div>
+            </div>
+            <div className="card" style={{ padding: 26 }}>
+              <h2 style={{ fontSize: "1.4rem", marginBottom: 12 }}>Profile</h2>
+              <p>{data.bio || "I'm Asadbek Nosirjonov, a Computer Engineering student at Gachon University. I build accessible web interfaces with HTML, CSS, JavaScript and React, and I'm interested in cyber security."}</p>
+              <dl className="facts" style={{ marginTop: 20 }}>
+                <div><dt>University</dt><dd>Gachon University · Computer Engineering</dd></div>
+                <div><dt>On GitHub since</dt><dd>{fmtDate(data.created_at)}</dd></div>
+                <div><dt>Account type</dt><dd>{data.type}</dd></div>
+                <div><dt>Course site</dt><dd><a href="../../../index.html">Web Programming portfolio</a></dd></div>
+              </dl>
+            </div>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function NotFound() {
+  const { pathname } = useLocation();
+  usePageTitle("Not found");
+  return (
+    <div className="card notfound">
+      <p className="big">404</p>
+      <h1>Route not found</h1>
+      <p className="muted">Nothing lives at <code>{pathname}</code>.</p>
+      <div className="actions" style={{ justifyContent: "center" }}><Link className="btn primary" to="/">Back to the brief</Link></div>
+    </div>
+  );
+}
+
+/* ================= routes ================= */
+function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Brief />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:name" element={<RepoDetail />} />
+          <Route path="about" element={<About />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

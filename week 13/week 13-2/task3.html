@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 exercise 3: After a successful submit, go to /success so Back does not return to the form.">
+  <title>navigate with replace · Week 13-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-2</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 13-2 · Exercise 3 · navigate with replace</span>
+        <h1>Redirect with navigate(…, { replace: true })</h1>
+        <p class="lead">Fill in the form, submit, then press Back. With <code>replace: true</code> Back skips the form. Untick the box to compare with a normal push.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">useNavigate</li><li class="tag">replace</li><li class="tag">useNavigationType</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p><strong>Question:</strong> after a successful submit, how do you send the user to <code>/success</code> without letting Back return to the form?</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>const navigate = useNavigate();</code> gives a function for navigating from code, for example after a form submit.</li><li><code>navigate("/success", { replace: true })</code> replaces the form's history entry instead of adding a new one, so Back goes to the page before the form.</li><li>A plain <code>navigate("/success")</code> pushes a new entry, and Back would show the form again.</li><li>The log uses <code>useNavigationType()</code> to print PUSH, REPLACE or POP for every move, so you can see the difference.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>RedirectDemo.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="RedirectDemo.jsx source code"><code><span class="k">function</span> SignupForm({ useReplace }) {
+  <span class="k">const</span> navigate = useNavigate();
+  <span class="k">const</span> [email, setEmail] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="k">function</span> handleSubmit(e) {
+    e.preventDefault();
+    <span class="k">if</span> (!email.includes(<span class="s">&quot;@&quot;</span>)) <span class="k">return</span>;
+    <span class="c">// replace: the form&#x27;s history entry is swapped for /success</span>
+    navigate(<span class="s">&quot;/success&quot;</span>, { replace: useReplace });
+  }
+
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">&quot;ui-row&quot;</span> onSubmit={handleSubmit}&gt;
+      &lt;label htmlFor=<span class="s">&quot;su-email&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;Email&lt;/label&gt;
+      &lt;input id=<span class="s">&quot;su-email&quot;</span> className=<span class="s">&quot;ui-input grow&quot;</span> type=<span class="s">&quot;email&quot;</span> placeholder=<span class="s">&quot;you@example.com&quot;</span>
+             value={email} onChange={(e) =&gt; setEmail(e.target.value)} required /&gt;
+      &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Sign up&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+<span class="k">function</span> HistoryLog() {
+  <span class="k">const</span> location = useLocation();
+  <span class="k">const</span> type = useNavigationType(); <span class="c">// &quot;PUSH&quot;, &quot;REPLACE&quot; or &quot;POP&quot;</span>
+  <span class="k">const</span> [log, setLog] = useState([]);
+  useEffect(() =&gt; {
+    setLog((prev) =&gt; [...prev.slice(-5), <span class="s">`${type.padEnd(7)} ${location.pathname}`</span>]);
+  }, [location.key]);
+  <span class="k">return</span> &lt;pre className=<span class="s">&quot;log&quot;</span> aria-label=<span class="s">&quot;Navigation log&quot;</span>&gt;{log.join(<span class="s">&quot;\n&quot;</span>)}&lt;/pre&gt;;
+}
+
+<span class="k">function</span> Demo({ useReplace }) {
+  <span class="k">const</span> navigate = useNavigate();
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;mini-app&quot;</span>&gt;
+      &lt;AddressBar /&gt;
+      &lt;div className=<span class="s">&quot;mini-body&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          &lt;Link className=<span class="s">&quot;ui-btn ghost sm&quot;</span> to=<span class="s">&quot;/&quot;</span>&gt;Home&lt;/Link&gt;
+          &lt;Link className=<span class="s">&quot;ui-btn ghost sm&quot;</span> to=<span class="s">&quot;/signup&quot;</span>&gt;Sign-up form&lt;/Link&gt;
+          &lt;button className=<span class="s">&quot;ui-btn ghost sm&quot;</span> onClick={() =&gt; navigate(-1)}&gt;← Browser Back&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;Routes&gt;
+          &lt;Route path=<span class="s">&quot;/&quot;</span> element={&lt;p className=<span class="s">&quot;ui-alert info&quot;</span>&gt;🏠 Home. Open the sign-up form.&lt;/p&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;/signup&quot;</span> element={&lt;SignupForm useReplace={useReplace} /&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;/success&quot;</span> element={&lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;✓ Signed up! Now press Back.&lt;/p&gt;} /&gt;
+        &lt;/Routes&gt;
+        &lt;HistoryLog /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">const</span> [useReplace, setUseReplace] = useState(true);
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;label className={<span class="s">&quot;ui-check&quot;</span> + (useReplace ? <span class="s">&quot; on&quot;</span> : <span class="s">&quot;&quot;</span>)} style={{ justifySelf: <span class="s">&quot;start&quot;</span> }}&gt;
+        &lt;input type=<span class="s">&quot;checkbox&quot;</span> checked={useReplace} onChange={(e) =&gt; setUseReplace(e.target.checked)} /&gt;
+        navigate(<span class="s">&quot;/success&quot;</span>, {<span class="s">&quot;{&quot;</span>} replace: {String(useReplace)} {<span class="s">&quot;}&quot;</span>})
+      &lt;/label&gt;
+      {<span class="c">/* key resets the router when the option changes */</span>}
+      &lt;MemoryRouter key={String(useReplace)}&gt;&lt;Demo useReplace={useReplace} /&gt;&lt;/MemoryRouter&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · useParams</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · Outlet &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+const {
+  MemoryRouter, Routes, Route, Link, NavLink, Outlet,
+  useParams, useNavigate, useLocation, useNavigationType,
+} = ReactRouterDOM;
+
+// A fake address bar so the demo can show the current route
+function AddressBar() {
+  const { pathname } = useLocation();
+  return (
+    <div className="addr" aria-label="Current route">
+      <span className="addr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <code>app.local{pathname}</code>
+    </div>
+  );
+}
+
+function SignupForm({ useReplace }) {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!email.includes("@")) return;
+    // replace: the form's history entry is swapped for /success
+    navigate("/success", { replace: useReplace });
+  }
+
+  return (
+    <form className="ui-row" onSubmit={handleSubmit}>
+      <label htmlFor="su-email" className="sr-only">Email</label>
+      <input id="su-email" className="ui-input grow" type="email" placeholder="you@example.com"
+             value={email} onChange={(e) => setEmail(e.target.value)} required />
+      <button className="ui-btn" type="submit">Sign up</button>
+    </form>
+  );
+}
+
+function HistoryLog() {
+  const location = useLocation();
+  const type = useNavigationType(); // "PUSH", "REPLACE" or "POP"
+  const [log, setLog] = useState([]);
+  useEffect(() => {
+    setLog((prev) => [...prev.slice(-5), `${type.padEnd(7)} ${location.pathname}`]);
+  }, [location.key]);
+  return <pre className="log" aria-label="Navigation log">{log.join("\n")}</pre>;
+}
+
+function Demo({ useReplace }) {
+  const navigate = useNavigate();
+  return (
+    <div className="mini-app">
+      <AddressBar />
+      <div className="mini-body">
+        <div className="ui-row">
+          <Link className="ui-btn ghost sm" to="/">Home</Link>
+          <Link className="ui-btn ghost sm" to="/signup">Sign-up form</Link>
+          <button className="ui-btn ghost sm" onClick={() => navigate(-1)}>← Browser Back</button>
+        </div>
+        <Routes>
+          <Route path="/" element={<p className="ui-alert info">🏠 Home. Open the sign-up form.</p>} />
+          <Route path="/signup" element={<SignupForm useReplace={useReplace} />} />
+          <Route path="/success" element={<p className="ui-alert success">✓ Signed up! Now press Back.</p>} />
+        </Routes>
+        <HistoryLog />
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [useReplace, setUseReplace] = useState(true);
+  return (
+    <div className="ui">
+      <label className={"ui-check" + (useReplace ? " on" : "")} style={{ justifySelf: "start" }}>
+        <input type="checkbox" checked={useReplace} onChange={(e) => setUseReplace(e.target.checked)} />
+        navigate("/success", {"{"} replace: {String(useReplace)} {"}"})
+      </label>
+      {/* key resets the router when the option changes */}
+      <MemoryRouter key={String(useReplace)}><Demo useReplace={useReplace} /></MemoryRouter>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

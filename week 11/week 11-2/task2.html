@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 exercise 2: A card that takes name, ID and major through props, plus a card with my details.">
+  <title>StudentCard · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Exercise 2 · StudentCard</span>
+        <h1>StudentCard with props</h1>
+        <p class="lead">One <code>StudentCard</code> component, three different students. The name, ID and major all arrive as props, and the first card is mine.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Props</li><li class="tag">Destructuring</li><li class="tag">Default values</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The props are destructured in the parameter list: <code>{ name, id, major, isMe = false }</code>.</li><li><code>isMe</code> has a default value of <code>false</code>. Writing just <code>isMe</code> on my card passes <code>true</code>.</li><li>The initials are computed from the name, so the avatar never needs a picture.</li><li>The ID and major are in a <code>&lt;dl&gt;</code>, which is the right element for label and value pairs.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>StudentCard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="StudentCard.jsx source code"><code><span class="c">// StudentCard gets everything it shows through props.</span>
+<span class="k">function</span> StudentCard({ name, id, major, isMe = false }) {
+  <span class="k">const</span> initials = name.split(<span class="s">&quot; &quot;</span>).map((w) =&gt; w[0]).join(<span class="s">&quot;&quot;</span>).slice(0, 2);
+
+  <span class="k">return</span> (
+    &lt;article className={<span class="s">&quot;ui-card hover student&quot;</span> + (isMe ? <span class="s">&quot; me&quot;</span> : <span class="s">&quot;&quot;</span>)}&gt;
+      &lt;div className=<span class="s">&quot;ui-avatar&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;{initials}&lt;/div&gt;
+      &lt;div&gt;
+        &lt;h3&gt;{name} {isMe &amp;&amp; &lt;span className=<span class="s">&quot;ui-badge ok&quot;</span>&gt;That is me&lt;/span&gt;}&lt;/h3&gt;
+        &lt;dl className=<span class="s">&quot;facts&quot;</span>&gt;
+          &lt;div&gt;&lt;dt&gt;Student ID&lt;/dt&gt;&lt;dd className=<span class="s">&quot;ui-mono&quot;</span>&gt;{id}&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Major&lt;/dt&gt;&lt;dd&gt;{major}&lt;/dd&gt;&lt;/div&gt;
+        &lt;/dl&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span>&gt;
+      {<span class="c">/* my own details */</span>}
+      &lt;StudentCard name=<span class="s">&quot;Asadbek Nosirjonov&quot;</span> id=<span class="s">&quot;202537228&quot;</span> major=<span class="s">&quot;Computer Engineering&quot;</span> isMe /&gt;
+      {<span class="c">/* the same component with different props */</span>}
+      &lt;StudentCard name=<span class="s">&quot;Jiwoo Park&quot;</span> id=<span class="s">&quot;202512345&quot;</span> major=<span class="s">&quot;Software Engineering&quot;</span> /&gt;
+      &lt;StudentCard name=<span class="s">&quot;Aziza Karimova&quot;</span> id=<span class="s">&quot;202598765&quot;</span> major=<span class="s">&quot;Artificial Intelligence&quot;</span> /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task1.html"><span>Previous</span><strong>&larr; 01 · Your first component</strong></a>
+        <a class="next" href="task3.html"><span>Next</span><strong>03 · ProductCard &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// StudentCard gets everything it shows through props.
+function StudentCard({ name, id, major, isMe = false }) {
+  const initials = name.split(" ").map((w) => w[0]).join("").slice(0, 2);
+
+  return (
+    <article className={"ui-card hover student" + (isMe ? " me" : "")}>
+      <div className="ui-avatar" aria-hidden="true">{initials}</div>
+      <div>
+        <h3>{name} {isMe && <span className="ui-badge ok">That is me</span>}</h3>
+        <dl className="facts">
+          <div><dt>Student ID</dt><dd className="ui-mono">{id}</dd></div>
+          <div><dt>Major</dt><dd>{major}</dd></div>
+        </dl>
+      </div>
+    </article>
+  );
+}
+
+function App() {
+  return (
+    <div className="ui-grid wide">
+      {/* my own details */}
+      <StudentCard name="Asadbek Nosirjonov" id="202537228" major="Computer Engineering" isMe />
+      {/* the same component with different props */}
+      <StudentCard name="Jiwoo Park" id="202512345" major="Software Engineering" />
+      <StudentCard name="Aziza Karimova" id="202598765" major="Artificial Intelligence" />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

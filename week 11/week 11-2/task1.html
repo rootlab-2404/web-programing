@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 exercise 1: A function that returns JSX, used three times by its parent.">
+  <title>Your first component · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Exercise 1 · Your first component</span>
+        <h1>Your first component</h1>
+        <p class="lead">A <code>CourseBadge</code> component written as a plain function that returns JSX. The <code>App</code> parent renders it three times.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Function component</li><li class="tag">JSX</li><li class="tag">Reuse</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>A component is a function whose name starts with a capital letter, so React treats <code>&lt;CourseBadge /&gt;</code> as a component and not an HTML tag.</li><li>The function returns one root element. All the JSX inside it is wrapped in a single <code>&lt;div&gt;</code>.</li><li><code>App</code> uses <code>&lt;CourseBadge /&gt;</code> three times. Each one is a separate copy, so changing the component changes all three.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>CourseBadge.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="CourseBadge.jsx source code"><code><span class="c">// A component is just a function that returns JSX.</span>
+<span class="c">// Its name starts with a capital letter so React knows it is a component.</span>
+<span class="k">function</span> CourseBadge() {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-card hover badge&quot;</span>&gt;
+      &lt;span className=<span class="s">&quot;badge-icon&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;⚛&lt;/span&gt;
+      &lt;div&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Web Programming · Gachon University&lt;/p&gt;
+        &lt;h3&gt;I can build React components&lt;/h3&gt;
+        &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Week 11 · Part 2&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="c">// The parent uses the same component three times.</span>
+<span class="c">// Each &lt;CourseBadge /&gt; is its own copy on the page.</span>
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;CourseBadge /&gt;
+      &lt;CourseBadge /&gt;
+      &lt;CourseBadge /&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Previous</span><strong>&larr; Back to Week 11-2</strong></a>
+        <a class="next" href="task2.html"><span>Next</span><strong>02 · StudentCard &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// A component is just a function that returns JSX.
+// Its name starts with a capital letter so React knows it is a component.
+function CourseBadge() {
+  return (
+    <div className="ui-card hover badge">
+      <span className="badge-icon" aria-hidden="true">⚛</span>
+      <div>
+        <p className="ui-kicker">Web Programming · Gachon University</p>
+        <h3>I can build React components</h3>
+        <p className="ui-muted">Week 11 · Part 2</p>
+      </div>
+    </div>
+  );
+}
+
+// The parent uses the same component three times.
+// Each <CourseBadge /> is its own copy on the page.
+function App() {
+  return (
+    <div className="ui">
+      <CourseBadge />
+      <CourseBadge />
+      <CourseBadge />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

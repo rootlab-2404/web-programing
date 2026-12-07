@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 homework: ProjectCard, ProjectList and FilterBar: my real projects, filtered by technology.">
+  <title>Portfolio gallery · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Homework</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Homework · Portfolio gallery</span>
+        <h1>Portfolio gallery</h1>
+        <p class="lead">A gallery of my real projects from this course. <code>ProjectCard</code> shows one project, <code>ProjectList</code> renders them from an array, and <code>FilterBar</code> filters them by technology.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Homework</li><li class="tag">useState</li><li class="tag">Lifting state up</li><li class="tag">.filter()</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Build a portfolio gallery out of three components:</p><ul><li><code>ProjectCard</code>: title, description, tech stack, GitHub link and demo link.</li><li><code>ProjectList</code>: renders at least six cards from an array.</li><li><code>FilterBar</code>: filters the cards by technology with <code>useState</code>.</li></ul></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>projects.js</code> holds seven real projects. <code>ProjectList</code> turns them into cards with <code>.map()</code> and passes each object with <code>{...project}</code>.</li><li><code>ProjectCard</code> only displays its props. The tech stack is a small list made with <code>.map()</code>, and both links open in a new tab with <code>rel="noopener noreferrer"</code>.</li><li>The filter buttons come from the data: <code>new Set(projects.flatMap(p =&gt; p.tech))</code> keeps each technology once, so a new project with a new technology adds its own button.</li><li><code>ProjectList</code> owns the <code>filter</code> state and passes <code>onChange={setFilter}</code> down. <code>FilterBar</code> just calls it. This is lifting state up.</li><li>The visible cards are worked out with <code>.filter()</code> on every render instead of being stored in state, so they can never get out of sync.</li><li>Each button has <code>aria-pressed</code> and the result count is in an <code>aria-live</code> region, so screen readers hear the change.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>4 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>projects.js</b></div>
+            <pre class="code" tabindex="0" aria-label="projects.js source code"><code><span class="c">// projects.js: my real public projects from this course</span>
+<span class="k">const</span> projects = [
+  {
+    id: <span class="s">&quot;cybershield&quot;</span>,
+    title: <span class="s">&quot;CyberShield&quot;</span>,
+    description: <span class="s">&quot;A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.&quot;</span>,
+    tech: [<span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;APIs&quot;</span>, <span class="s">&quot;CSS&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/cybershield&quot;</span>,
+    demo: <span class="s">&quot;../../cybershield/index.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;shelf-finder&quot;</span>,
+    title: <span class="s">&quot;Shelf Finder&quot;</span>,
+    description: <span class="s">&quot;Book search on the Open Library API with cover images and a reading list.&quot;</span>,
+    tech: [<span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;APIs&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%207&quot;</span>,
+    demo: <span class="s">&quot;../../week%207/book_search.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;api-apps&quot;</span>,
+    title: <span class="s">&quot;Live data apps&quot;</span>,
+    description: <span class="s">&quot;Six small apps that load jokes, Seoul weather, users, Pokemon, countries and posts.&quot;</span>,
+    tech: [<span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;APIs&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%206&quot;</span>,
+    demo: <span class="s">&quot;../../week6container.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;access-lab&quot;</span>,
+    title: <span class="s">&quot;Access Lab&quot;</span>,
+    description: <span class="s">&quot;Accessibility demos on keyboard use, alt text and contrast, plus a Lighthouse audit.&quot;</span>,
+    tech: [<span class="s">&quot;HTML&quot;</span>, <span class="s">&quot;CSS&quot;</span>, <span class="s">&quot;Accessibility&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%209&quot;</span>,
+    demo: <span class="s">&quot;../../week9container.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;registration&quot;</span>,
+    title: <span class="s">&quot;Registration form&quot;</span>,
+    description: <span class="s">&quot;An accessible sign-up form with labels, input types and client-side validation.&quot;</span>,
+    tech: [<span class="s">&quot;HTML&quot;</span>, <span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;Accessibility&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%208&quot;</span>,
+    demo: <span class="s">&quot;../../week8container.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;student-directory&quot;</span>,
+    title: <span class="s">&quot;Student directory&quot;</span>,
+    description: <span class="s">&quot;A React directory rendered from data with a reusable StudentCard component.&quot;</span>,
+    tech: [<span class="s">&quot;React&quot;</span>, <span class="s">&quot;JavaScript&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%2011/week%2011-1&quot;</span>,
+    demo: <span class="s">&quot;../week%2011-1/student-directory.html&quot;</span>,
+  },
+  {
+    id: <span class="s">&quot;portfolio&quot;</span>,
+    title: <span class="s">&quot;Git portfolio&quot;</span>,
+    description: <span class="s">&quot;A personal portfolio tracked with Git in its own repo and deployed on GitHub Pages.&quot;</span>,
+    tech: [<span class="s">&quot;HTML&quot;</span>, <span class="s">&quot;CSS&quot;</span>, <span class="s">&quot;Git&quot;</span>],
+    github: <span class="s">&quot;https://github.com/rootlab-2404/web-programing/tree/main/week%2010&quot;</span>,
+    demo: <span class="s">&quot;../../week10container.html&quot;</span>,
+  },
+];</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ProjectCard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ProjectCard.jsx source code"><code><span class="c">// ProjectCard.jsx: only shows the props it gets</span>
+<span class="k">function</span> ProjectCard({ title, description, tech, github, demo }) {
+  <span class="k">return</span> (
+    &lt;article className=<span class="s">&quot;ui-card hover project&quot;</span>&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;{description}&lt;/p&gt;
+      &lt;ul className=<span class="s">&quot;ui-tags&quot;</span> aria-label=<span class="s">&quot;Tech stack&quot;</span>&gt;
+        {tech.map((t) =&gt; &lt;li key={t}&gt;{t}&lt;/li&gt;)}
+      &lt;/ul&gt;
+      &lt;div className=<span class="s">&quot;ui-row project-links&quot;</span>&gt;
+        &lt;a className=<span class="s">&quot;ui-btn sm&quot;</span> href={demo} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;Live demo ↗&lt;/a&gt;
+        &lt;a className=<span class="s">&quot;ui-btn sm ghost&quot;</span> href={github} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;GitHub ↗&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/article&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>FilterBar.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="FilterBar.jsx source code"><code><span class="c">// FilterBar.jsx: does not own state, it just calls onChange</span>
+<span class="k">function</span> FilterBar({ options, active, onChange }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-row&quot;</span> role=<span class="s">&quot;group&quot;</span> aria-label=<span class="s">&quot;Filter by technology&quot;</span>&gt;
+      {options.map((opt) =&gt; (
+        &lt;button
+          key={opt}
+          className={<span class="s">&quot;ui-btn sm &quot;</span> + (opt === active ? <span class="s">&quot;active&quot;</span> : <span class="s">&quot;ghost&quot;</span>)}
+          aria-pressed={opt === active}
+          onClick={() =&gt; onChange(opt)}
+        &gt;
+          {opt}
+        &lt;/button&gt;
+      ))}
+    &lt;/div&gt;
+  );
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ProjectList.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ProjectList.jsx source code"><code><span class="c">// ProjectList.jsx: owns the filter state (lifting state up)</span>
+<span class="k">function</span> ProjectList() {
+  <span class="k">const</span> [filter, setFilter] = useState(<span class="s">&quot;All&quot;</span>);
+
+  <span class="c">// every technology once, taken from the data itself</span>
+  <span class="k">const</span> options = [<span class="s">&quot;All&quot;</span>, ...<span class="k">new</span> Set(projects.flatMap((p) =&gt; p.tech))];
+
+  <span class="c">// computed on every render, not stored in state</span>
+  <span class="k">const</span> visible = filter === <span class="s">&quot;All&quot;</span> ? projects : projects.filter((p) =&gt; p.tech.includes(filter));
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;FilterBar options={options} active={filter} onChange={setFilter} /&gt;
+      &lt;p className=<span class="s">&quot;ui-muted&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;
+        Showing {visible.length} <span class="k">of</span> {projects.length} projects
+      &lt;/p&gt;
+      &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span>&gt;
+        {visible.map((project) =&gt; (
+          &lt;ProjectCard key={project.id} {...project} /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ProjectList /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task5.html"><span>Previous</span><strong>&larr; 05 · Conditional rendering</strong></a>
+        <a class="next" href="index.html"><span>Back to</span><strong>Week 11-2 · Components in Practice &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// projects.js: my real public projects from this course
+const projects = [
+  {
+    id: "cybershield",
+    title: "CyberShield",
+    description: "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.",
+    tech: ["JavaScript", "APIs", "CSS"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/cybershield",
+    demo: "../../cybershield/index.html",
+  },
+  {
+    id: "shelf-finder",
+    title: "Shelf Finder",
+    description: "Book search on the Open Library API with cover images and a reading list.",
+    tech: ["JavaScript", "APIs"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%207",
+    demo: "../../week%207/book_search.html",
+  },
+  {
+    id: "api-apps",
+    title: "Live data apps",
+    description: "Six small apps that load jokes, Seoul weather, users, Pokemon, countries and posts.",
+    tech: ["JavaScript", "APIs"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%206",
+    demo: "../../week6container.html",
+  },
+  {
+    id: "access-lab",
+    title: "Access Lab",
+    description: "Accessibility demos on keyboard use, alt text and contrast, plus a Lighthouse audit.",
+    tech: ["HTML", "CSS", "Accessibility"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%209",
+    demo: "../../week9container.html",
+  },
+  {
+    id: "registration",
+    title: "Registration form",
+    description: "An accessible sign-up form with labels, input types and client-side validation.",
+    tech: ["HTML", "JavaScript", "Accessibility"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%208",
+    demo: "../../week8container.html",
+  },
+  {
+    id: "student-directory",
+    title: "Student directory",
+    description: "A React directory rendered from data with a reusable StudentCard component.",
+    tech: ["React", "JavaScript"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%2011/week%2011-1",
+    demo: "../week%2011-1/student-directory.html",
+  },
+  {
+    id: "portfolio",
+    title: "Git portfolio",
+    description: "A personal portfolio tracked with Git in its own repo and deployed on GitHub Pages.",
+    tech: ["HTML", "CSS", "Git"],
+    github: "https://github.com/rootlab-2404/web-programing/tree/main/week%2010",
+    demo: "../../week10container.html",
+  },
+];
+
+// ProjectCard.jsx: only shows the props it gets
+function ProjectCard({ title, description, tech, github, demo }) {
+  return (
+    <article className="ui-card hover project">
+      <h3>{title}</h3>
+      <p className="ui-muted">{description}</p>
+      <ul className="ui-tags" aria-label="Tech stack">
+        {tech.map((t) => <li key={t}>{t}</li>)}
+      </ul>
+      <div className="ui-row project-links">
+        <a className="ui-btn sm" href={demo} target="_blank" rel="noopener noreferrer">Live demo ↗</a>
+        <a className="ui-btn sm ghost" href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </article>
+  );
+}
+
+// FilterBar.jsx: does not own state, it just calls onChange
+function FilterBar({ options, active, onChange }) {
+  return (
+    <div className="ui-row" role="group" aria-label="Filter by technology">
+      {options.map((opt) => (
+        <button
+          key={opt}
+          className={"ui-btn sm " + (opt === active ? "active" : "ghost")}
+          aria-pressed={opt === active}
+          onClick={() => onChange(opt)}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ProjectList.jsx: owns the filter state (lifting state up)
+function ProjectList() {
+  const [filter, setFilter] = useState("All");
+
+  // every technology once, taken from the data itself
+  const options = ["All", ...new Set(projects.flatMap((p) => p.tech))];
+
+  // computed on every render, not stored in state
+  const visible = filter === "All" ? projects : projects.filter((p) => p.tech.includes(filter));
+
+  return (
+    <div className="ui">
+      <FilterBar options={options} active={filter} onChange={setFilter} />
+      <p className="ui-muted" aria-live="polite">
+        Showing {visible.length} of {projects.length} projects
+      </p>
+      <div className="ui-grid wide">
+        {visible.map((project) => (
+          <ProjectCard key={project.id} {...project} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <ProjectList />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

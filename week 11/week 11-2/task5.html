@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 exercise 5: return null, &amp;&amp; and a ternary, each controlled by a button.">
+  <title>Conditional rendering · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Exercise 5</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Exercise 5 · Conditional rendering</span>
+        <h1>Conditional rendering, three ways</h1>
+        <p class="lead">Three ways to show something only sometimes: <code>return null</code>, the <code>&amp;&amp;</code> operator and a ternary. The buttons flip each condition so you can see it change.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">return null</li><li class="tag">&amp;&amp;</li><li class="tag">Ternary</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>Banner</code> returns <code>null</code> when <code>show</code> is false. Nothing is rendered, not even an empty element.</li><li><code>Inbox</code> uses <code>&amp;&amp;</code>: the badge only appears when <code>messages.length &gt; 0</code>. The left side is a comparison, so a count of <code>0</code> never shows a stray “0”.</li><li><code>Greeting</code> uses a ternary to choose between the welcome text and the sign-in prompt.</li><li>The buttons use <code>useState</code> so the conditions can be changed live.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>Conditional.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="Conditional.jsx source code"><code><span class="c">// Way 1: return null. The component renders nothing at all.</span>
+<span class="k">function</span> Banner({ show, children }) {
+  <span class="k">if</span> (!show) <span class="k">return</span> null;
+  <span class="k">return</span> &lt;p className=<span class="s">&quot;ui-alert info&quot;</span>&gt;{children}&lt;/p&gt;;
+}
+
+<span class="c">// Way 2: &amp;&amp;. The right side shows only when the left side is true.</span>
+<span class="k">function</span> Inbox({ messages }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-card&quot;</span>&gt;
+      &lt;h4&gt;Inbox&lt;/h4&gt;
+      {messages.length &gt; 0 &amp;&amp; (
+        &lt;span className=<span class="s">&quot;ui-badge warn&quot;</span>&gt;{messages.length} unread&lt;/span&gt;
+      )}
+      {messages.length === 0 &amp;&amp; &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;You are all caught up.&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+<span class="c">// Way 3: a ternary picks one of two things.</span>
+<span class="k">function</span> Greeting({ isLoggedIn, name }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-card&quot;</span>&gt;
+      &lt;h4&gt;Account&lt;/h4&gt;
+      {isLoggedIn ? &lt;p&gt;Welcome back, &lt;strong&gt;{name}&lt;/strong&gt;!&lt;/p&gt; : &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Please sign in.&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">const</span> [loggedIn, setLoggedIn] = useState(true);
+  <span class="k">const</span> [banner, setBanner] = useState(true);
+  <span class="k">const</span> [count, setCount] = useState(3);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setBanner(!banner)}&gt;
+          {banner ? <span class="s">&quot;Hide&quot;</span> : <span class="s">&quot;Show&quot;</span>} banner
+        &lt;/button&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setLoggedIn(!loggedIn)}&gt;
+          {loggedIn ? <span class="s">&quot;Sign out&quot;</span> : <span class="s">&quot;Sign in&quot;</span>}
+        &lt;/button&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setCount(count &gt; 0 ? 0 : 3)}&gt;
+          {count &gt; 0 ? <span class="s">&quot;Read all&quot;</span> : <span class="s">&quot;Get 3 messages&quot;</span>}
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;Banner show={banner}&gt;The banner uses &lt;code&gt;<span class="k">return</span> null&lt;/code&gt; when it is hidden.&lt;/Banner&gt;
+      &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span>&gt;
+        &lt;Inbox messages={Array.<span class="k">from</span>({ length: count })} /&gt;
+        &lt;Greeting isLoggedIn={loggedIn} name=<span class="s">&quot;Asadbek&quot;</span> /&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task4.html"><span>Previous</span><strong>&larr; 04 · Lists with keys</strong></a>
+        <a class="next" href="homework.html"><span>Next</span><strong>06 · Portfolio gallery &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// Way 1: return null. The component renders nothing at all.
+function Banner({ show, children }) {
+  if (!show) return null;
+  return <p className="ui-alert info">{children}</p>;
+}
+
+// Way 2: &&. The right side shows only when the left side is true.
+function Inbox({ messages }) {
+  return (
+    <div className="ui-card">
+      <h4>Inbox</h4>
+      {messages.length > 0 && (
+        <span className="ui-badge warn">{messages.length} unread</span>
+      )}
+      {messages.length === 0 && <p className="ui-muted">You are all caught up.</p>}
+    </div>
+  );
+}
+
+// Way 3: a ternary picks one of two things.
+function Greeting({ isLoggedIn, name }) {
+  return (
+    <div className="ui-card">
+      <h4>Account</h4>
+      {isLoggedIn ? <p>Welcome back, <strong>{name}</strong>!</p> : <p className="ui-muted">Please sign in.</p>}
+    </div>
+  );
+}
+
+function App() {
+  const [loggedIn, setLoggedIn] = useState(true);
+  const [banner, setBanner] = useState(true);
+  const [count, setCount] = useState(3);
+
+  return (
+    <div className="ui">
+      <div className="ui-row">
+        <button className="ui-btn ghost" onClick={() => setBanner(!banner)}>
+          {banner ? "Hide" : "Show"} banner
+        </button>
+        <button className="ui-btn ghost" onClick={() => setLoggedIn(!loggedIn)}>
+          {loggedIn ? "Sign out" : "Sign in"}
+        </button>
+        <button className="ui-btn ghost" onClick={() => setCount(count > 0 ? 0 : 3)}>
+          {count > 0 ? "Read all" : "Get 3 messages"}
+        </button>
+      </div>
+      <Banner show={banner}>The banner uses <code>return null</code> when it is hidden.</Banner>
+      <div className="ui-grid wide">
+        <Inbox messages={Array.from({ length: count })} />
+        <Greeting isLoggedIn={loggedIn} name="Asadbek" />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

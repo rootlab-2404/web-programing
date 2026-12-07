@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-1 exercise 3: A parent ScoreBoard owns both players&#x27; scores and shows the total.">
+  <title>Scoreboard · Week 12-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-1</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 12-1 · Exercise 3 · Scoreboard</span>
+        <h1>Scoreboard: lifting state up</h1>
+        <p class="lead">Two players and one total. The scores live in the parent <code>ScoreBoard</code>, so it can add them up and highlight the leader.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Lifting state up</li><li class="tag">Object state</li><li class="tag">Callbacks</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>If each <code>Player</code> kept its own score, the parent could not know the total. So the state is lifted up to <code>ScoreBoard</code>.</li><li><code>Player</code> has no state. It gets <code>score</code> and an <code>onScore</code> function as props.</li><li><code>change("a")</code> returns a function. It updates one key of the object with <code>{ ...prev, [key]: ... }</code>.</li><li>The total and the leader are calculated from state, and the −1 button is disabled at zero.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ScoreBoard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ScoreBoard.jsx source code"><code><span class="c">// Player has no state. It shows a score and calls the parent&#x27;s function.</span>
+<span class="k">function</span> Player({ name, score, onScore, leading }) {
+  <span class="k">return</span> (
+    &lt;div className={<span class="s">&quot;ui-card player&quot;</span> + (leading ? <span class="s">&quot; leading&quot;</span> : <span class="s">&quot;&quot;</span>)}&gt;
+      &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;{leading ? <span class="s">&quot;Leading&quot;</span> : <span class="s">&quot;Player&quot;</span>}&lt;/p&gt;
+      &lt;h3&gt;{name}&lt;/h3&gt;
+      &lt;p className=<span class="s">&quot;ui-big&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{score}&lt;/p&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; onScore(1)}&gt;+1&lt;/button&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; onScore(-1)} disabled={score === 0}&gt;−1&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="c">// ScoreBoard owns both scores, so it can show the total and the leader.</span>
+<span class="k">function</span> ScoreBoard() {
+  <span class="k">const</span> [scores, setScores] = useState({ a: 0, b: 0 });
+
+  <span class="k">const</span> change = (key) =&gt; (amount) =&gt;
+    setScores((prev) =&gt; ({ ...prev, [key]: Math.max(0, prev[key] + amount) }));
+
+  <span class="k">const</span> total = scores.a + scores.b;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span>&gt;
+        &lt;Player name=<span class="s">&quot;Team Teal&quot;</span> score={scores.a} onScore={change(<span class="s">&quot;a&quot;</span>)} leading={scores.a &gt; scores.b} /&gt;
+        &lt;Player name=<span class="s">&quot;Team Gold&quot;</span> score={scores.b} onScore={change(<span class="s">&quot;b&quot;</span>)} leading={scores.b &gt; scores.a} /&gt;
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-title&quot;</span>&gt;Total points: {total}&lt;/p&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setScores({ a: 0, b: 0 })}&gt;Reset game&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ScoreBoard /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · Add &amp; remove tasks</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · Counter with undo &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+// Player has no state. It shows a score and calls the parent's function.
+function Player({ name, score, onScore, leading }) {
+  return (
+    <div className={"ui-card player" + (leading ? " leading" : "")}>
+      <p className="ui-kicker">{leading ? "Leading" : "Player"}</p>
+      <h3>{name}</h3>
+      <p className="ui-big" aria-live="polite">{score}</p>
+      <div className="ui-row">
+        <button className="ui-btn" onClick={() => onScore(1)}>+1</button>
+        <button className="ui-btn ghost" onClick={() => onScore(-1)} disabled={score === 0}>−1</button>
+      </div>
+    </div>
+  );
+}
+
+// ScoreBoard owns both scores, so it can show the total and the leader.
+function ScoreBoard() {
+  const [scores, setScores] = useState({ a: 0, b: 0 });
+
+  const change = (key) => (amount) =>
+    setScores((prev) => ({ ...prev, [key]: Math.max(0, prev[key] + amount) }));
+
+  const total = scores.a + scores.b;
+
+  return (
+    <div className="ui">
+      <div className="ui-grid wide">
+        <Player name="Team Teal" score={scores.a} onScore={change("a")} leading={scores.a > scores.b} />
+        <Player name="Team Gold" score={scores.b} onScore={change("b")} leading={scores.b > scores.a} />
+      </div>
+      <div className="ui-row between">
+        <p className="ui-title">Total points: {total}</p>
+        <button className="ui-btn ghost" onClick={() => setScores({ a: 0, b: 0 })}>Reset game</button>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <ScoreBoard />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

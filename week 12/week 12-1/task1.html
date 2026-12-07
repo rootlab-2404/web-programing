@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-1 exercise 1: A button that shows and hides a paragraph with boolean state.">
+  <title>Toggle visibility · Week 12-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-1</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 12-1 · Exercise 1 · Toggle visibility</span>
+        <h1>Toggle visibility</h1>
+        <p class="lead">One boolean in state decides whether a paragraph is on the page. The button flips it.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">useState</li><li class="tag">Boolean state</li><li class="tag">aria-expanded</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>useState(false)</code> gives a value and a setter. The paragraph starts hidden.</li><li><code>setIsVisible(v =&gt; !v)</code> uses the updater form, so it always flips the latest value.</li><li><code>isVisible &amp;&amp; (...)</code> adds or removes the paragraph. It is not just hidden with CSS.</li><li><code>aria-expanded</code> and <code>aria-controls</code> tell screen readers what the button does.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>Toggle.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="Toggle.jsx source code"><code><span class="k">function</span> App() {
+  <span class="c">// one boolean in state: is the paragraph visible?</span>
+  <span class="k">const</span> [isVisible, setIsVisible] = useState(false);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;button
+        className=<span class="s">&quot;ui-btn&quot;</span>
+        aria-expanded={isVisible}
+        aria-controls=<span class="s">&quot;about-text&quot;</span>
+        onClick={() =&gt; setIsVisible((v) =&gt; !v)}
+      &gt;
+        {isVisible ? <span class="s">&quot;Hide details ▲&quot;</span> : <span class="s">&quot;Show details ▼&quot;</span>}
+      &lt;/button&gt;
+
+      {isVisible &amp;&amp; (
+        &lt;div id=<span class="s">&quot;about-text&quot;</span> className=<span class="s">&quot;ui-card reveal&quot;</span>&gt;
+          &lt;h4&gt;About this course&lt;/h4&gt;
+          &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;
+            Web Programming at Gachon University covers HTML, CSS, JavaScript, APIs and React.
+            This paragraph lives in the DOM only while &lt;code&gt;isVisible&lt;/code&gt; is true.
+          &lt;/p&gt;
+        &lt;/div&gt;
+      )}
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Previous</span><strong>&larr; Back to Week 12-1</strong></a>
+        <a class="next" href="task2.html"><span>Next</span><strong>02 · Add &amp; remove tasks &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function App() {
+  // one boolean in state: is the paragraph visible?
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <div className="ui ui-narrow">
+      <button
+        className="ui-btn"
+        aria-expanded={isVisible}
+        aria-controls="about-text"
+        onClick={() => setIsVisible((v) => !v)}
+      >
+        {isVisible ? "Hide details ▲" : "Show details ▼"}
+      </button>
+
+      {isVisible && (
+        <div id="about-text" className="ui-card reveal">
+          <h4>About this course</h4>
+          <p className="ui-muted">
+            Web Programming at Gachon University covers HTML, CSS, JavaScript, APIs and React.
+            This paragraph lives in the DOM only while <code>isVisible</code> is true.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

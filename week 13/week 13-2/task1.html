@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 exercise 1: What &amp;lt;Link to=&quot;/profile&quot;&amp;gt; does differently from &amp;lt;a href=&quot;/profile&quot;&amp;gt;.">
+  <title>Link vs &lt;a&gt; · Week 13-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-2</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 13-2 · Exercise 1 · Link vs &lt;a&gt;</span>
+        <h1>Link vs a plain anchor</h1>
+        <p class="lead">Click the counter a few times, then move between pages. <code>&lt;Link&gt;</code> keeps the React state, while the plain <code>&lt;a href&gt;</code> reloads the page and wipes it.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Link</li><li class="tag">History API</li><li class="tag">SPA</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p><strong>Question:</strong> what does <code>&lt;Link to="/profile"&gt;</code> do differently from <code>&lt;a href="/profile"&gt;</code>?</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>&lt;Link&gt;</code> changes the URL with the browser's history API. React Router then re-renders only the matched route, so there is no reload and state like the click count is kept.</li><li>A plain <code>&lt;a href&gt;</code> makes the browser do a full navigation: the page, React and all its state load from scratch. The “Page loaded at” time changes to prove it.</li><li>Rule of thumb: <code>&lt;Link&gt;</code> for pages inside the app, <code>&lt;a&gt;</code> for external sites and files.</li><li>The demo uses <code>MemoryRouter</code>, so its routes live inside the demo and the fake address bar shows them.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>LinkVsAnchor.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="LinkVsAnchor.jsx source code"><code><span class="c">// MemoryRouter keeps the routes inside this demo, so the page URL stays the same</span>
+<span class="k">function</span> Layout() {
+  <span class="k">const</span> [clicks, setClicks] = useState(0);
+  <span class="k">const</span> loadedAt = useRef(<span class="k">new</span> Date().toLocaleTimeString()).current;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;mini-app&quot;</span>&gt;
+      &lt;AddressBar /&gt;
+      &lt;div className=<span class="s">&quot;mini-body&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+          &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Page loaded at &lt;strong&gt;{loadedAt}&lt;/strong&gt;&lt;/p&gt;
+          &lt;button className=<span class="s">&quot;ui-btn sm&quot;</span> onClick={() =&gt; setClicks((c) =&gt; c + 1)}&gt;
+            React state: {clicks} clicks
+          &lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          {<span class="c">/* Link: history API, no reload, state survives */</span>}
+          &lt;Link className=<span class="s">&quot;ui-btn ghost sm&quot;</span> to=<span class="s">&quot;/&quot;</span>&gt;Home (Link)&lt;/Link&gt;
+          &lt;Link className=<span class="s">&quot;ui-btn ghost sm&quot;</span> to=<span class="s">&quot;/profile&quot;</span>&gt;Profile (Link)&lt;/Link&gt;
+          {<span class="c">/* a plain anchor: the browser loads the whole page again */</span>}
+          &lt;a className=<span class="s">&quot;ui-btn danger sm&quot;</span> href={window.location.pathname + <span class="s">&quot;?reloaded=&quot;</span> + Date.now()}&gt;
+            Profile (&amp;lt;a href&amp;gt;)
+          &lt;/a&gt;
+        &lt;/div&gt;
+        &lt;Routes&gt;
+          &lt;Route path=<span class="s">&quot;/&quot;</span> element={&lt;p className=<span class="s">&quot;ui-alert info&quot;</span>&gt;🏠 Home page&lt;/p&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;/profile&quot;</span> element={&lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;👤 Profile page — the click count is still here.&lt;/p&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;MemoryRouter&gt;
+      &lt;Layout /&gt;
+    &lt;/MemoryRouter&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Previous</span><strong>&larr; Back to Week 13-2</strong></a>
+        <a class="next" href="task2.html"><span>Next</span><strong>02 · useParams &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+const {
+  MemoryRouter, Routes, Route, Link, NavLink, Outlet,
+  useParams, useNavigate, useLocation, useNavigationType,
+} = ReactRouterDOM;
+
+// A fake address bar so the demo can show the current route
+function AddressBar() {
+  const { pathname } = useLocation();
+  return (
+    <div className="addr" aria-label="Current route">
+      <span className="addr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <code>app.local{pathname}</code>
+    </div>
+  );
+}
+
+// MemoryRouter keeps the routes inside this demo, so the page URL stays the same
+function Layout() {
+  const [clicks, setClicks] = useState(0);
+  const loadedAt = useRef(new Date().toLocaleTimeString()).current;
+
+  return (
+    <div className="mini-app">
+      <AddressBar />
+      <div className="mini-body">
+        <div className="ui-row between">
+          <p className="ui-muted">Page loaded at <strong>{loadedAt}</strong></p>
+          <button className="ui-btn sm" onClick={() => setClicks((c) => c + 1)}>
+            React state: {clicks} clicks
+          </button>
+        </div>
+        <div className="ui-row">
+          {/* Link: history API, no reload, state survives */}
+          <Link className="ui-btn ghost sm" to="/">Home (Link)</Link>
+          <Link className="ui-btn ghost sm" to="/profile">Profile (Link)</Link>
+          {/* a plain anchor: the browser loads the whole page again */}
+          <a className="ui-btn danger sm" href={window.location.pathname + "?reloaded=" + Date.now()}>
+            Profile (&lt;a href&gt;)
+          </a>
+        </div>
+        <Routes>
+          <Route path="/" element={<p className="ui-alert info">🏠 Home page</p>} />
+          <Route path="/profile" element={<p className="ui-alert success">👤 Profile page — the click count is still here.</p>} />
+        </Routes>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <MemoryRouter>
+      <Layout />
+    </MemoryRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

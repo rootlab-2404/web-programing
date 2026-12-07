@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Asadbek Nosirjonov: Computer Engineering student at Gachon University building accessible web interfaces with HTML, CSS, JavaScript and React. A React portfolio for Week 12.">
+  <meta name="theme-color" content="#071211">
+  <title>Asadbek Nosirjonov | Front-end &amp; React Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='26' fill='white' text-anchor='middle'%3EAN%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="root">
+    <div class="boot" role="status"><span class="boot-mark">AN</span><span>Loading portfolio…</span></div>
+  </div>
+  <noscript><p class="noscript">This portfolio is built with React and needs JavaScript. You can still see my work on the <a href="../../index.html">course site</a>.</p></noscript>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+/* Asadbek Nosirjonov · React portfolio (Week 12)
+   Every section is a React component. Data lives in the arrays at the top. */
+
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+const EMAIL = "202537228@gachon.ac.kr";
+const GITHUB = "https://github.com/rootlab-2404";
+const REPO = "https://github.com/rootlab-2404/web-programing";
+
+/* ---------------- Data ---------------- */
+
+const NAV = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "journey", label: "Journey" },
+  { id: "contact", label: "Contact" },
+];
+
+const ROLES = ["Computer Engineering student", "Front-end developer", "React learner", "Cyber security enthusiast"];
+
+const STATS = [
+  { value: 13, suffix: "", label: "weeks of coursework" },
+  { value: 110, suffix: "+", label: "pages built" },
+  { value: 7, suffix: "+", label: "public APIs used" },
+  { value: 1, suffix: "", label: "team project" },
+];
+
+const PROJECTS = [
+  {
+    id: "cybershield", title: "CyberShield", cat: ["JavaScript", "APIs"], year: "2026", tag: "Personal project",
+    summary: "A security dashboard: live news from four sources, a Threat Pulse, a Password Lab and a quiz.",
+    details: [
+      "Pulls live security headlines from four RSS sources and merges them into one feed.",
+      "Threat Pulse analyses the headlines and charts which threats are trending.",
+      "Password Lab checks strength locally and generates secure passwords; nothing leaves the browser.",
+      "A 20-question quiz that shuffles itself every time you play.",
+    ],
+    tech: ["JavaScript", "RSS / APIs", "Charts", "CSS"],
+    demo: "../../cybershield/index.html", code: REPO + "/tree/main/cybershield", accent: "#2dd4bf", icon: "🛡️",
+  },
+  {
+    id: "travel", title: "AI Travel Planner", cat: ["Team"], year: "2026", tag: "Team 19 · designer",
+    summary: "TravelAI, our team project: an AI assistant that plans a trip. I designed the interface.",
+    details: [
+      "Built with Team 19 as the course team project.",
+      "My role was designer: layout, colours, typography and the presentation.",
+      "Includes a written proposal with features, team roles, technologies and a timeline.",
+    ],
+    tech: ["Team work", "UI design", "Proposal"],
+    demo: "https://bahriddinoff01.github.io/ai-travel-planner/", code: "../../team%20files/index.html", codeLabel: "Team files", accent: "#e0b872", icon: "✈️",
+  },
+  {
+    id: "weather", title: "Weather dashboard", cat: ["React", "APIs"], year: "2026", tag: "Week 12 homework",
+    summary: "Live weather from Open-Meteo by city, coordinates or your location, built with useEffect.",
+    details: [
+      "Geocodes a city name, then loads the current temperature, wind and conditions.",
+      "Aborts stale requests in the effect cleanup so old answers never win.",
+      "Separate messages for not found, bad coordinates, rate limits and no connection.",
+    ],
+    tech: ["React", "useEffect", "Open-Meteo", "Geolocation"],
+    demo: "../week%2012-2/homework.html", code: REPO + "/tree/main/week%2012/week%2012-2", accent: "#60a5fa", icon: "⛅",
+  },
+  {
+    id: "cart", title: "Shopping cart", cat: ["React"], year: "2026", tag: "Week 12 homework",
+    summary: "Products, a cart sidebar and quantity controls, with totals computed from state.",
+    details: [
+      "ShoppingCart owns the state and passes data and callbacks to its children.",
+      "Adding an existing product raises its quantity with .map() and the spread.",
+      "Totals are derived with .reduce() on every render, never stored twice.",
+    ],
+    tech: ["React", "useState", "Lifting state up"],
+    demo: "../week%2012-1/homework.html", code: REPO + "/tree/main/week%2012/week%2012-1", accent: "#f472b6", icon: "🛒",
+  },
+  {
+    id: "profile-editor", title: "Student profile editor", cat: ["React"], year: "2026", tag: "Week 13 homework",
+    summary: "A full React form with photo preview, validation, a bio counter and skill tags.",
+    details: [
+      "One state object and one change handler for every field.",
+      "Photo preview with URL.createObjectURL, freed again in the effect cleanup.",
+      "Skill tags: Enter adds a tag, × removes it, duplicates are ignored.",
+    ],
+    tech: ["React", "Forms", "Validation", "useEffect"],
+    demo: "../../week%2013/week%2013-1/homework.html", code: REPO + "/tree/main/week%2013/week%2013-1", accent: "#a78bfa", icon: "🪪",
+  },
+  {
+    id: "shelf", title: "Shelf Finder", cat: ["JavaScript", "APIs"], year: "2026", tag: "Week 7",
+    summary: "Book search on the Open Library API with cover images and a reading list.",
+    details: [
+      "Searches Open Library as you type and shows covers, authors and years.",
+      "Books can be saved to a reading list.",
+      "Handles empty results and network errors gracefully.",
+    ],
+    tech: ["JavaScript", "Fetch API", "Open Library"],
+    demo: "../../week%207/book_search.html", code: REPO + "/tree/main/week%207", accent: "#fb923c", icon: "📚",
+  },
+  {
+    id: "access", title: "Access Lab", cat: ["JavaScript"], year: "2026", tag: "Week 9",
+    summary: "Interactive accessibility demos and a Lighthouse audit of my own portfolio.",
+    details: [
+      "Demos on keyboard navigation, alt text, colour contrast and accessible forms.",
+      "Audited this portfolio against WCAG 2.1 AA and fixed every issue found.",
+    ],
+    tech: ["Accessibility", "WCAG 2.1", "ARIA", "Lighthouse"],
+    demo: "../../week9container.html", code: REPO + "/tree/main/week%209", accent: "#34d399", icon: "♿",
+  },
+  {
+    id: "gallery", title: "Portfolio gallery", cat: ["React"], year: "2026", tag: "Week 11 homework",
+    summary: "ProjectCard, ProjectList and FilterBar: a project gallery filtered by technology.",
+    details: [
+      "Filter buttons are generated from the data with new Set(flatMap()).",
+      "The filter state is lifted up to ProjectList; FilterBar only calls onChange.",
+    ],
+    tech: ["React", "Props", "useState"],
+    demo: "../../week%2011/week%2011-2/homework.html", code: REPO + "/tree/main/week%2011/week%2011-2", accent: "#22d3ee", icon: "🗂️",
+  },
+];
+
+const SKILL_GROUPS = ["All", "Languages", "Front-end", "React", "Data & APIs", "Tools"];
+
+const SKILLS = [
+  { name: "HTML", group: "Languages", level: 90, about: "Semantic structure, forms, tables and accessible markup.", used: ["access", "cybershield", "shelf"] },
+  { name: "CSS", group: "Languages", level: 85, about: "Flexbox, Grid, custom properties, glass effects and responsive layouts.", used: ["cybershield", "travel", "access"] },
+  { name: "JavaScript", group: "Languages", level: 80, about: "DOM events, async/await, array methods and modules.", used: ["cybershield", "shelf", "access"] },
+  { name: "Responsive design", group: "Front-end", level: 85, about: "Mobile-first layouts that work from 320px phones to wide screens.", used: ["cybershield", "travel", "cart"] },
+  { name: "Accessibility", group: "Front-end", level: 80, about: "WCAG 2.1 AA, keyboard support, ARIA states and contrast checks.", used: ["access", "profile-editor"] },
+  { name: "UI design", group: "Front-end", level: 75, about: "Layout, colour and type choices; I was the designer of our team project.", used: ["travel", "cybershield"] },
+  { name: "Components & props", group: "React", level: 80, about: "Small reusable components that only display what they get.", used: ["gallery", "cart", "weather"] },
+  { name: "useState", group: "React", level: 80, about: "Immutable updates for arrays and objects, derived values, lifted state.", used: ["cart", "gallery", "profile-editor"] },
+  { name: "useEffect", group: "React", level: 70, about: "Fetching, timers and subscriptions with proper cleanup and abort.", used: ["weather", "profile-editor"] },
+  { name: "React forms", group: "React", level: 75, about: "Controlled inputs, one change handler, validation with field errors.", used: ["profile-editor"] },
+  { name: "Fetch API", group: "Data & APIs", level: 80, about: "Loading, error and empty states for every request.", used: ["weather", "shelf", "cybershield"] },
+  { name: "JSON & REST", group: "Data & APIs", level: 75, about: "Reading REST APIs like GitHub, Open-Meteo and Open Library.", used: ["weather", "shelf"] },
+  { name: "Git & GitHub", group: "Tools", level: 75, about: "Branches, commits and remotes; every week is versioned on GitHub.", used: ["gallery", "cybershield"] },
+  { name: "GitHub Pages", group: "Tools", level: 80, about: "Static deployment for this portfolio and all my course work.", used: ["cybershield", "travel"] },
+  { name: "Chrome DevTools", group: "Tools", level: 70, about: "Debugging, network inspection and Lighthouse audits.", used: ["access", "weather"] },
+];
+
+const JOURNEY = [
+  { when: "2025", title: "Started Computer Engineering", text: "Began my degree at Gachon University." },
+  { when: "Weeks 2–3", title: "HTML & CSS foundations", text: "Semantic pages, then 25 CSS topic demos and Flexbox layouts." },
+  { when: "Weeks 4–7", title: "JavaScript & APIs", text: "DOM apps, six live-data apps and Shelf Finder on Open Library." },
+  { when: "Weeks 8–9", title: "Forms & accessibility", text: "Validated forms, an Access Lab and a WCAG audit of my site." },
+  { when: "Week 10", title: "Git & deployment", text: "Version control and publishing with GitHub Pages." },
+  { when: "Weeks 11–14", title: "React", text: "Components, state, effects, forms, routing and live APIs — and this portfolio." },
+];
+
+const TERMINAL = {
+  whoami: ["Asadbek Nosirjonov", "Computer Engineering student · Gachon University", "Student ID 202537228"],
+  education: ["2025 → now  B.S. Computer Engineering, Gachon University", "Course: Web Programming (HTML, CSS, JS, React)"],
+  skills: ["languages  HTML · CSS · JavaScript · JSX", "react      components · state · effects · forms", "tools      Git · GitHub Pages · DevTools"],
+  interests: ["web development", "cyber security", "clean, accessible UI"],
+  goals: ["→ build full-stack apps with React", "→ grow in web security", "→ land a front-end internship"],
+  "ls projects": PROJECTS.map((p) => p.id + "/"),
+  help: ["commands: whoami, education, skills, interests, goals, ls projects, clear"],
+};
+
+/* ---------------- Hooks ---------------- */
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// cycles through words with a typing effect
+function useTyping(words, speed = 70, pause = 1600) {
+  const [text, setText] = useState(reducedMotion() ? words[0] : "");
+  useEffect(() => {
+    if (reducedMotion()) return;
+    let word = 0, i = 0, deleting = false, id;
+    const tick = () => {
+      const w = words[word];
+      i += deleting ? -1 : 1;
+      setText(w.slice(0, i));
+      let delay = deleting ? speed / 2 : speed;
+      if (!deleting && i === w.length) { deleting = true; delay = pause; }
+      else if (deleting && i === 0) { deleting = false; word = (word + 1) % words.length; delay = 300; }
+      id = setTimeout(tick, delay);
+    };
+    id = setTimeout(tick, 500);
+    return () => clearTimeout(id);
+  }, [words, speed, pause]);
+  return text;
+}
+
+// true once the element has scrolled into view
+function useInView(options = { threshold: 0.01, rootMargin: "0px 0px -8% 0px" }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setSeen(true); io.disconnect(); } }, options);
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  return [ref, seen];
+}
+
+// which section is currently on screen (for the nav highlight)
+function useActiveSection(ids) {
+  const [active, setActive] = useState("");
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
+
+/* ---------------- Small components ---------------- */
+
+function Reveal({ children, delay = 0, as: Tag = "div", className = "" }) {
+  const [ref, seen] = useInView();
+  return (
+    <Tag ref={ref} className={`reveal ${seen ? "in" : ""} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+      {children}
+    </Tag>
+  );
+}
+
+function SectionHead({ index, kicker, title, children }) {
+  return (
+    <Reveal className="section-head">
+      <p className="kicker"><span>{index}</span> / {kicker}</p>
+      <h2>{title}</h2>
+      {children && <p className="section-sub">{children}</p>}
+    </Reveal>
+  );
+}
+
+function Counter({ value, suffix }) {
+  const [ref, seen] = useInView({ threshold: 0.6 });
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!seen) return;
+    if (reducedMotion()) { setN(value); return; }
+    let frame, start;
+    const step = (t) => {
+      start ??= t;
+      const p = Math.min(1, (t - start) / 1200);
+      setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [seen, value]);
+  return <strong ref={ref}>{n}{suffix}</strong>;
+}
+
+/* ---------------- Sections ---------------- */
+
+function Nav() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection(useMemo(() => NAV.map((n) => n.id), []));
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <header className={`nav ${scrolled ? "scrolled" : ""}`}>
+      <div className="wrap nav-bar">
+        <a className="logo" href="#home" onClick={() => setOpen(false)}>
+          <span className="logo-mark" aria-hidden="true">AN</span>
+          <span className="logo-text">asadbek<span>.dev</span></span>
+        </a>
+        <button className="menu-btn" aria-expanded={open} aria-controls="nav-links" onClick={() => setOpen((o) => !o)}>
+          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+          <span className={`burger ${open ? "x" : ""}`} aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <nav aria-label="Sections" id="nav-links" className={`nav-links ${open ? "open" : ""}`}>
+          <ul>
+            {NAV.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} className={active === item.id ? "active" : ""}
+                   aria-current={active === item.id ? "true" : undefined} onClick={() => setOpen(false)}>{item.label}</a>
+              </li>
+            ))}
+            <li><a className="nav-cta" href="../../index.html">Course site ↗</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero() {
+  const role = useTyping(ROLES);
+  return (
+    <section id="home" className="hero" aria-labelledby="hero-name">
+      <div className="wrap hero-grid">
+        <div className="hero-text">
+          <p className="prompt"><span className="caret">&gt;</span> whoami</p>
+          <h1 id="hero-name">Asadbek <span className="grad">Nosirjonov</span></h1>
+          <p className="typing" aria-label={ROLES.join(", ")}>
+            <span aria-hidden="true">{role}</span><span className="cursor" aria-hidden="true"></span>
+          </p>
+          <p className="hero-lead">
+            I build clean, accessible web interfaces with HTML, CSS, JavaScript and React. I study Computer
+            Engineering at Gachon University and I am especially interested in web development and cyber security.
+          </p>
+          <div className="hero-actions">
+            <a className="btn primary" href="#projects">See my projects</a>
+            <a className="btn ghost" href="#contact">Get in touch</a>
+            <a className="btn link" href={GITHUB} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+        <div className="hero-visual">
+          <div className="portrait">
+            <img src="../../assets/asadbek.jpg" alt="Portrait of Asadbek Nosirjonov in a white winter jacket on a snowy street at night" width="420" height="520" />
+            <span className="float f1">⚛ React</span>
+            <span className="float f2">🛡 Security</span>
+            <span className="float f3">{"</>"} Front-end</span>
+          </div>
+        </div>
+      </div>
+      <div className="wrap">
+        <ul className="stats" aria-label="At a glance">
+          {STATS.map((s) => (
+            <li key={s.label}><Counter value={s.value} suffix={s.suffix} /><span>{s.label}</span></li>
+          ))}
+        </ul>
+      </div>
+      <a className="scroll-hint" href="#about" aria-label="Scroll to About"><span></span></a>
+    </section>
+  );
+}
+
+function Terminal() {
+  const [lines, setLines] = useState([{ cmd: "help", out: TERMINAL.help }]);
+  const [input, setInput] = useState("");
+  const bodyRef = useRef(null);
+
+  useEffect(() => { bodyRef.current.scrollTop = bodyRef.current.scrollHeight; }, [lines]);
+
+  function run(raw) {
+    const cmd = raw.trim().toLowerCase();
+    if (!cmd) return;
+    if (cmd === "clear") { setLines([]); return; }
+    const out = TERMINAL[cmd] || [`command not found: ${cmd}`, "type 'help' to see the commands"];
+    setLines((prev) => [...prev, { cmd, out, error: !TERMINAL[cmd] }]);
+  }
+
+  return (
+    <div className="terminal">
+      <div className="term-bar"><i></i><i></i><i></i><span>asadbek@portfolio ~</span></div>
+      <div className="term-body" ref={bodyRef} aria-live="polite">
+        {lines.map((l, i) => (
+          <div key={i} className="term-block">
+            <p><span className="ps">$</span> {l.cmd}</p>
+            {l.out.map((o, j) => <p key={j} className={l.error ? "err" : "out"}>{o}</p>)}
+          </div>
+        ))}
+        <form className="term-input" onSubmit={(e) => { e.preventDefault(); run(input); setInput(""); }}>
+          <label htmlFor="term" className="ps">$</label>
+          <input id="term" value={input} onChange={(e) => setInput(e.target.value)} autoComplete="off"
+                 spellCheck="false" aria-label="Type a terminal command" placeholder="type a command…" />
+        </form>
+      </div>
+      <div className="term-chips" role="group" aria-label="Run a command">
+        {Object.keys(TERMINAL).filter((k) => k !== "help").map((k) => (
+          <button key={k} type="button" onClick={() => run(k)}>{k}</button>
+        ))}
+        <button type="button" onClick={() => run("clear")}>clear</button>
+      </div>
+    </div>
+  );
+}
+
+function About() {
+  return (
+    <section id="about" className="section" aria-labelledby="about-title">
+      <div className="wrap">
+        <SectionHead index="01" kicker="About" title={<span id="about-title">Engineer in the making</span>} />
+        <div className="about-grid">
+          <Reveal className="about-text">
+            <p>
+              Hi, I'm Asadbek. What pulled me towards the web is how quick the feedback is: write a few lines,
+              refresh, and anyone in the world can open what you made.
+            </p>
+            <p>
+              This year I went from plain HTML pages to CSS layouts, JavaScript apps that load live data, an
+              accessibility audit of my own site, and now React: components, state, effects and forms.
+            </p>
+            <p>
+              Outside the weekly work I built <strong>CyberShield</strong>, a security dashboard, and I was the
+              designer of our team's <strong>AI Travel Planner</strong>.
+            </p>
+            <dl className="facts">
+              <div><dt>University</dt><dd>Gachon University</dd></div>
+              <div><dt>Studying</dt><dd>Computer Engineering</dd></div>
+              <div><dt>Focus</dt><dd>Front-end · Security</dd></div>
+              <div><dt>Student ID</dt><dd>202537228</dd></div>
+            </dl>
+          </Reveal>
+          <Reveal delay={120}><Terminal /></Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Skills() {
+  const [group, setGroup] = useState("All");
+  const [selected, setSelected] = useState("useState");
+  const visible = group === "All" ? SKILLS : SKILLS.filter((s) => s.group === group);
+  const skill = SKILLS.find((s) => s.name === selected);
+  const usedIn = skill ? PROJECTS.filter((p) => skill.used.includes(p.id)) : [];
+
+  return (
+    <section id="skills" className="section alt" aria-labelledby="skills-title">
+      <div className="wrap">
+        <SectionHead index="02" kicker="Skills" title={<span id="skills-title">Pick a skill, see where I used it</span>}>
+          Every skill here is backed by something I built. Click one to see the proof.
+        </SectionHead>
+        <Reveal className="tabs" as="div">
+          <div role="group" aria-label="Filter skills">
+            {SKILL_GROUPS.map((g) => (
+              <button key={g} className={g === group ? "on" : ""} aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>
+            ))}
+          </div>
+        </Reveal>
+        <div className="skills-grid">
+          <Reveal className="skill-chips">
+            {visible.map((s) => (
+              <button key={s.name} className={`skill-chip ${s.name === selected ? "on" : ""}`}
+                      aria-pressed={s.name === selected} onClick={() => setSelected(s.name)}>
+                {s.name}
+              </button>
+            ))}
+          </Reveal>
+          <Reveal delay={100} className="skill-panel" as="div">
+            {skill && (
+              <div key={skill.name} className="panel-inner" aria-live="polite">
+                <p className="panel-group">{skill.group}</p>
+                <h3>{skill.name}</h3>
+                <p>{skill.about}</p>
+                <div className="meter" role="img" aria-label={`Confidence ${skill.level} out of 100`}>
+                  <span style={{ width: skill.level + "%" }}></span>
+                </div>
+                <p className="panel-label">Used in</p>
+                {usedIn.length ? (
+                  <ul className="used">
+                    {usedIn.map((p) => (
+                      <li key={p.id}><a href={p.demo} target={p.demo.startsWith("http") ? "_blank" : undefined}
+                        rel="noopener noreferrer"><span aria-hidden="true">{p.icon}</span> {p.title} <em>{p.tag}</em></a></li>
+                    ))}
+                  </ul>
+                ) : <p className="muted">Used for small scripts and tools outside these projects.</p>}
+              </div>
+            )}
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectModal({ project, onClose }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    closeRef.current.focus();
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      prev && prev.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+           onClick={(e) => e.stopPropagation()} style={{ "--accent": project.accent }}>
+        <button ref={closeRef} className="modal-close" onClick={onClose} aria-label="Close details">×</button>
+        <div className="modal-icon" aria-hidden="true">{project.icon}</div>
+        <p className="card-tag">{project.tag} · {project.year}</p>
+        <h3 id="modal-title">{project.title}</h3>
+        <p>{project.summary}</p>
+        <ul className="modal-list">{project.details.map((d) => <li key={d}>{d}</li>)}</ul>
+        <ul className="tech">{project.tech.map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="card-links">
+          <a className="btn primary sm" href={project.demo} target="_blank" rel="noopener noreferrer">Open live ↗</a>
+          <a className="btn ghost sm" href={project.code} target="_blank" rel="noopener noreferrer">{project.codeLabel || "Source code"} ↗</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project, onOpen, index }) {
+  const ref = useRef(null);
+  // a gentle tilt that follows the mouse
+  function move(e) {
+    if (reducedMotion()) return;
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    ref.current.style.transform = `perspective(800px) rotateX(${-y * 5}deg) rotateY(${x * 5}deg) translateY(-4px)`;
+  }
+  const reset = () => { ref.current.style.transform = ""; };
+
+  return (
+    <Reveal delay={(index % 3) * 80} as="li">
+      <article ref={ref} className="card" style={{ "--accent": project.accent }} onMouseMove={move} onMouseLeave={reset}>
+        <div className="card-top">
+          <span className="card-icon" aria-hidden="true">{project.icon}</span>
+          <span className="card-tag">{project.tag}</span>
+        </div>
+        <h3>{project.title}</h3>
+        <p>{project.summary}</p>
+        <ul className="tech">{project.tech.slice(0, 3).map((t) => <li key={t}>{t}</li>)}</ul>
+        <div className="card-links">
+          <button className="btn ghost sm" onClick={() => onOpen(project)}>Details</button>
+          <a className="btn primary sm" href={project.demo} target="_blank" rel="noopener noreferrer">Live ↗</a>
+        </div>
+      </article>
+    </Reveal>
+  );
+}
+
+function Projects() {
+  const [filter, setFilter] = useState("All");
+  const [open, setOpen] = useState(null);
+  const filters = ["All", ...new Set(PROJECTS.flatMap((p) => p.cat))];
+  const list = filter === "All" ? PROJECTS : PROJECTS.filter((p) => p.cat.includes(filter));
+  const close = useCallback(() => setOpen(null), []);
+
+  return (
+    <section id="projects" className="section" aria-labelledby="projects-title">
+      <div className="wrap">
+        <SectionHead index="03" kicker="Projects" title={<span id="projects-title">Things I have built</span>}>
+          Open any card for the full story.
+        </SectionHead>
+        <Reveal className="tabs">
+          <div role="group" aria-label="Filter projects">
+            {filters.map((f) => (
+              <button key={f} className={f === filter ? "on" : ""} aria-pressed={f === filter} onClick={() => setFilter(f)}>
+                {f} <span className="count">{f === "All" ? PROJECTS.length : PROJECTS.filter((p) => p.cat.includes(f)).length}</span>
+              </button>
+            ))}
+          </div>
+        </Reveal>
+        <ul className="cards">
+          {list.map((p, i) => <ProjectCard key={p.id} project={p} index={i} onOpen={setOpen} />)}
+        </ul>
+        <Reveal className="more">
+          <a href={REPO} target="_blank" rel="noopener noreferrer">All my course work is on GitHub ↗</a>
+        </Reveal>
+      </div>
+      {open && <ProjectModal project={open} onClose={close} />}
+    </section>
+  );
+}
+
+function Journey() {
+  return (
+    <section id="journey" className="section alt" aria-labelledby="journey-title">
+      <div className="wrap">
+        <SectionHead index="04" kicker="Journey" title={<span id="journey-title">How I got here</span>} />
+        <ol className="timeline">
+          {JOURNEY.map((j, i) => (
+            <Reveal as="li" key={j.title} delay={i * 60}>
+              <span className="dot" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <div>
+                <p className="when">{j.when}</p>
+                <h3>{j.title}</h3>
+                <p>{j.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function Contact() {
+  const [copied, setCopied] = useState(false);
+  const [form, setForm] = useState({ name: "", topic: "Internship", message: "" });
+  const [error, setError] = useState("");
+  const MAX = 1000;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = EMAIL; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  const change = (e) => {
+    const { name, value } = e.target;
+    setForm((p) => ({ ...p, [name]: name === "message" ? value.slice(0, MAX) : value }));
+  };
+
+  function send(e) {
+    e.preventDefault();
+    if (!form.name.trim()) return setError("Please tell me your name.");
+    if (form.message.trim().length < 10) return setError("The message needs at least 10 characters.");
+    setError("");
+    const subject = encodeURIComponent(`[${form.topic}] Message from ${form.name.trim()}`);
+    const body = encodeURIComponent(form.message.trim());
+    window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+  }
+
+  return (
+    <section id="contact" className="section" aria-labelledby="contact-title">
+      <div className="wrap contact-grid">
+        <div>
+          <SectionHead index="05" kicker="Contact" title={<span id="contact-title">Let's build something together</span>}>
+            I'm open to internships, study projects and collaborations. The fastest way to reach me is email.
+          </SectionHead>
+          <Reveal className="contact-actions">
+            <button className="btn primary" onClick={copy} aria-live="polite">{copied ? "✓ Copied!" : "Copy my email"}</button>
+            <a className="btn ghost" href={`mailto:${EMAIL}`}>Send an email</a>
+          </Reveal>
+          <Reveal as="ul" className="socials">
+            <li><a href={GITHUB} target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⌥</span> GitHub</a></li>
+            <li><a href="../../index.html"><span aria-hidden="true">◆</span> Course portfolio</a></li>
+            <li><a href="../../team%20files/index.html"><span aria-hidden="true">✈</span> Team project</a></li>
+          </Reveal>
+        </div>
+        <Reveal delay={100}>
+          <form className="contact-form" onSubmit={send} noValidate>
+            <div className="field">
+              <label htmlFor="c-name">Your name</label>
+              <input id="c-name" name="name" value={form.name} onChange={change} autoComplete="name" />
+            </div>
+            <div className="field">
+              <label htmlFor="c-topic">Topic</label>
+              <select id="c-topic" name="topic" value={form.topic} onChange={change}>
+                <option>Internship</option><option>Collaboration</option><option>Project question</option><option>Something else</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="c-msg">Message</label>
+              <textarea id="c-msg" name="message" rows="5" value={form.message} onChange={change} aria-describedby="c-count" />
+              <span id="c-count" className="count">{form.message.length} / {MAX}</span>
+            </div>
+            {error && <p className="form-error" role="alert">{error}</p>}
+            <button className="btn primary wide" type="submit">Open in my email app →</button>
+          </form>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <div className="wrap footer-bar">
+        <p>© 2026 Asadbek Nosirjonov · Built with React 18</p>
+        <a href="#home">Back to top ↑</a>
+      </div>
+    </footer>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <a className="skip" href="#main">Skip to main content</a>
+      <Nav />
+      <main id="main">
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Journey />
+        <Contact />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

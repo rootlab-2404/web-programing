@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-1 exercise 4: Every value is stored in a history array. Shows the last 5, with Undo and Reset.">
+  <title>Counter with undo · Week 12-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-1</a></li><li><span aria-current="page">Exercise 4</span></li></ol></nav>
+        <span class="eyebrow">Week 12-1 · Exercise 4 · Counter with undo</span>
+        <h1>Counter with history &amp; undo</h1>
+        <p class="lead">A counter that remembers every value it has had. The last five are shown, Undo steps back one value, and Reset starts again from zero.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Array state</li><li class="tag">Derived state</li><li class="tag">.slice()</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The state is the full <code>history</code> array. The current count is not stored separately: it is the last item.</li><li>Each button adds a new value with <code>[...prev, value]</code>.</li><li>Undo drops the last value with <code>prev.slice(0, -1)</code>. It is disabled when only the starting <code>0</code> is left.</li><li><code>history.slice(-5)</code> gives the last five values, and the newest one is highlighted.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>HistoryCounter.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="HistoryCounter.jsx source code"><code><span class="k">function</span> HistoryCounter() {
+  <span class="c">// the whole history is the state; the current value is its last item</span>
+  <span class="k">const</span> [history, setHistory] = useState([0]);
+  <span class="k">const</span> count = history[history.length - 1];
+
+  <span class="k">const</span> push = (value) =&gt; setHistory((prev) =&gt; [...prev, value]);
+  <span class="k">const</span> undo = () =&gt; setHistory((prev) =&gt; (prev.length &gt; 1 ? prev.slice(0, -1) : prev));
+  <span class="k">const</span> reset = () =&gt; setHistory([0]);
+
+  <span class="k">const</span> lastFive = history.slice(-5);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-card center&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Current value&lt;/p&gt;
+        &lt;p className=<span class="s">&quot;ui-big&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{count}&lt;/p&gt;
+        &lt;div className=<span class="s">&quot;ui-row center-row&quot;</span>&gt;
+          &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; push(count - 1)}&gt;− 1&lt;/button&gt;
+          &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; push(count + 1)}&gt;+ 1&lt;/button&gt;
+          &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; push(count + 5)}&gt;+ 5&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-row center-row&quot;</span>&gt;
+          &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={undo} disabled={history.length === 1}&gt;↶ Undo&lt;/button&gt;
+          &lt;button className=<span class="s">&quot;ui-btn danger&quot;</span> onClick={reset}&gt;Reset&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Last {lastFive.length} values ({history.length} in total)&lt;/p&gt;
+        &lt;ol className=<span class="s">&quot;history&quot;</span>&gt;
+          {lastFive.map((value, i) =&gt; (
+            &lt;li key={history.length - lastFive.length + i}
+                className={i === lastFive.length - 1 ? <span class="s">&quot;now&quot;</span> : <span class="s">&quot;&quot;</span>}&gt;{value}&lt;/li&gt;
+          ))}
+        &lt;/ol&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;HistoryCounter /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task3.html"><span>Previous</span><strong>&larr; 03 · Scoreboard</strong></a>
+        <a class="next" href="task5.html"><span>Next</span><strong>05 · Shopping counter &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+function HistoryCounter() {
+  // the whole history is the state; the current value is its last item
+  const [history, setHistory] = useState([0]);
+  const count = history[history.length - 1];
+
+  const push = (value) => setHistory((prev) => [...prev, value]);
+  const undo = () => setHistory((prev) => (prev.length > 1 ? prev.slice(0, -1) : prev));
+  const reset = () => setHistory([0]);
+
+  const lastFive = history.slice(-5);
+
+  return (
+    <div className="ui ui-narrow">
+      <div className="ui-card center">
+        <p className="ui-kicker">Current value</p>
+        <p className="ui-big" aria-live="polite">{count}</p>
+        <div className="ui-row center-row">
+          <button className="ui-btn" onClick={() => push(count - 1)}>− 1</button>
+          <button className="ui-btn" onClick={() => push(count + 1)}>+ 1</button>
+          <button className="ui-btn ghost" onClick={() => push(count + 5)}>+ 5</button>
+        </div>
+        <div className="ui-row center-row">
+          <button className="ui-btn ghost" onClick={undo} disabled={history.length === 1}>↶ Undo</button>
+          <button className="ui-btn danger" onClick={reset}>Reset</button>
+        </div>
+      </div>
+      <div>
+        <p className="ui-kicker">Last {lastFive.length} values ({history.length} in total)</p>
+        <ol className="history">
+          {lastFive.map((value, i) => (
+            <li key={history.length - lastFive.length + i}
+                className={i === lastFive.length - 1 ? "now" : ""}>{value}</li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <HistoryCounter />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

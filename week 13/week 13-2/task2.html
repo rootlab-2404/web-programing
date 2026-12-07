@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 exercise 2: Reading productId and reviewId from /products/:productId/reviews/:reviewId.">
+  <title>useParams · Week 13-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-2</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 13-2 · Exercise 2 · useParams</span>
+        <h1>Reading URL parameters with useParams</h1>
+        <p class="lead">One route with two dynamic segments: <code>/products/:productId/reviews/:reviewId</code>. The table shows what <code>useParams()</code> returns for each link.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">useParams</li><li class="tag">Dynamic segments</li><li class="tag">Number()</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p><strong>Question:</strong> how do you read both IDs from <code>/products/:productId/reviews/:reviewId</code>?</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>const { productId, reviewId } = useParams();</code> gives back an object with one key per <code>:segment</code> in the path.</li><li>The values are always <strong>strings</strong>, as the <code>typeof</code> column shows. Use <code>Number()</code> before comparing them with numeric IDs.</li><li>The last link asks for a product that does not exist, and the page handles it with a clear message instead of crashing (optional chaining <code>product?.reviews</code>).</li><li><code>NavLink</code> marks the link of the current route as active.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ReviewPage.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ReviewPage.jsx source code"><code><span class="k">const</span> PRODUCTS = {
+  1: { name: <span class="s">&quot;Mechanical keyboard&quot;</span>, reviews: { 7: <span class="s">&quot;Great switches, a bit loud.&quot;</span>, 8: <span class="s">&quot;Worth every won.&quot;</span> } },
+  2: { name: <span class="s">&quot;Wireless mouse&quot;</span>, reviews: { 3: <span class="s">&quot;Light and fast.&quot;</span>, 9: <span class="s">&quot;Battery lasts weeks.&quot;</span> } },
+};
+
+<span class="k">function</span> ReviewPage() {
+  <span class="c">// both values come from the URL, and both are strings</span>
+  <span class="k">const</span> { productId, reviewId } = useParams();
+  <span class="k">const</span> product = PRODUCTS[Number(productId)];
+  <span class="k">const</span> review = product?.reviews[Number(reviewId)];
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;table className=<span class="s">&quot;params&quot;</span>&gt;
+        &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Param&lt;/th&gt;&lt;th&gt;Value&lt;/th&gt;&lt;th&gt;typeof&lt;/th&gt;&lt;th&gt;Number(value)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;&lt;code&gt;productId&lt;/code&gt;&lt;/td&gt;&lt;td&gt;<span class="s">&quot;{productId}&quot;</span>&lt;/td&gt;&lt;td&gt;{typeof productId}&lt;/td&gt;&lt;td&gt;{Number(productId)}&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;&lt;code&gt;reviewId&lt;/code&gt;&lt;/td&gt;&lt;td&gt;<span class="s">&quot;{reviewId}&quot;</span>&lt;/td&gt;&lt;td&gt;{typeof reviewId}&lt;/td&gt;&lt;td&gt;{Number(reviewId)}&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+      {review
+        ? &lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;“{review}” — review #{reviewId} <span class="k">of</span> &lt;strong&gt;{product.name}&lt;/strong&gt;&lt;/p&gt;
+        : &lt;p className=<span class="s">&quot;ui-alert error&quot;</span>&gt;No review #{reviewId} <span class="k">for</span> product #{productId}.&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> Shell() {
+  <span class="k">const</span> links = [[1, 7], [1, 8], [2, 3], [2, 9], [3, 1]];
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;mini-app&quot;</span>&gt;
+      &lt;AddressBar /&gt;
+      &lt;div className=<span class="s">&quot;mini-body&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          {links.map(([p, r]) =&gt; (
+            &lt;NavLink key={p + <span class="s">&quot;-&quot;</span> + r} className=<span class="s">&quot;ui-btn ghost sm&quot;</span> to={<span class="s">`/products/${p}/reviews/${r}`</span>}&gt;
+              product {p} · review {r}
+            &lt;/NavLink&gt;
+          ))}
+        &lt;/div&gt;
+        &lt;Routes&gt;
+          &lt;Route path=<span class="s">&quot;/&quot;</span> element={&lt;p className=<span class="s">&quot;ui-empty&quot;</span>&gt;Pick a review above.&lt;/p&gt;} /&gt;
+          &lt;Route path=<span class="s">&quot;/products/:productId/reviews/:reviewId&quot;</span> element={&lt;ReviewPage /&gt;} /&gt;
+        &lt;/Routes&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;MemoryRouter&gt;&lt;Shell /&gt;&lt;/MemoryRouter&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task1.html"><span>Previous</span><strong>&larr; 01 · Link vs &lt;a&gt;</strong></a>
+        <a class="next" href="task3.html"><span>Next</span><strong>03 · navigate with replace &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+const {
+  MemoryRouter, Routes, Route, Link, NavLink, Outlet,
+  useParams, useNavigate, useLocation, useNavigationType,
+} = ReactRouterDOM;
+
+// A fake address bar so the demo can show the current route
+function AddressBar() {
+  const { pathname } = useLocation();
+  return (
+    <div className="addr" aria-label="Current route">
+      <span className="addr-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <code>app.local{pathname}</code>
+    </div>
+  );
+}
+
+const PRODUCTS = {
+  1: { name: "Mechanical keyboard", reviews: { 7: "Great switches, a bit loud.", 8: "Worth every won." } },
+  2: { name: "Wireless mouse", reviews: { 3: "Light and fast.", 9: "Battery lasts weeks." } },
+};
+
+function ReviewPage() {
+  // both values come from the URL, and both are strings
+  const { productId, reviewId } = useParams();
+  const product = PRODUCTS[Number(productId)];
+  const review = product?.reviews[Number(reviewId)];
+
+  return (
+    <div className="ui">
+      <table className="params">
+        <thead><tr><th>Param</th><th>Value</th><th>typeof</th><th>Number(value)</th></tr></thead>
+        <tbody>
+          <tr><td><code>productId</code></td><td>"{productId}"</td><td>{typeof productId}</td><td>{Number(productId)}</td></tr>
+          <tr><td><code>reviewId</code></td><td>"{reviewId}"</td><td>{typeof reviewId}</td><td>{Number(reviewId)}</td></tr>
+        </tbody>
+      </table>
+      {review
+        ? <p className="ui-alert success">“{review}” — review #{reviewId} of <strong>{product.name}</strong></p>
+        : <p className="ui-alert error">No review #{reviewId} for product #{productId}.</p>}
+    </div>
+  );
+}
+
+function Shell() {
+  const links = [[1, 7], [1, 8], [2, 3], [2, 9], [3, 1]];
+  return (
+    <div className="mini-app">
+      <AddressBar />
+      <div className="mini-body">
+        <div className="ui-row">
+          {links.map(([p, r]) => (
+            <NavLink key={p + "-" + r} className="ui-btn ghost sm" to={`/products/${p}/reviews/${r}`}>
+              product {p} · review {r}
+            </NavLink>
+          ))}
+        </div>
+        <Routes>
+          <Route path="/" element={<p className="ui-empty">Pick a review above.</p>} />
+          <Route path="/products/:productId/reviews/:reviewId" element={<ReviewPage />} />
+        </Routes>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <MemoryRouter><Shell /></MemoryRouter>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

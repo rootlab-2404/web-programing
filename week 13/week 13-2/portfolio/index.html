@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-2 homework: Asadbek Nosirjonov's portfolio as a single-page React app with React Router. Home, About, Projects, project details and Contact without page reloads.">
+  <title>Asadbek Nosirjonov · Portfolio SPA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../spa.css">
+</head>
+<body>
+  <div id="root"><div class="boot" role="status"><i></i>Loading portfolio…</div></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@remix-run/router@1.15.3/dist/router.umd.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router@6.22.3/dist/umd/react-router.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-router-dom@6.22.3/dist/umd/react-router-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+const { HashRouter, Routes, Route, Link, NavLink, Outlet, useParams, useNavigate, useLocation } = ReactRouterDOM;
+
+const EMAIL = "202537228@gachon.ac.kr";
+const REPO = "https://github.com/rootlab-2404/web-programing";
+
+/* ---------- data ---------- */
+const PROJECTS = [
+  { id: "cybershield", icon: "🛡️", title: "CyberShield", kind: "Personal", year: 2026,
+    summary: "A security dashboard with live news, a Threat Pulse, a Password Lab and a quiz.",
+    body: ["Pulls live security headlines from four RSS sources into one feed.", "Threat Pulse charts which threats appear most in the news.", "Password Lab checks strength and generates passwords locally.", "A 20-question quiz that shuffles itself every time."],
+    tech: ["JavaScript", "RSS / APIs", "Charts"], live: "../../../cybershield/index.html", code: REPO + "/tree/main/cybershield" },
+  { id: "travel-planner", icon: "✈️", title: "AI Travel Planner", kind: "Team", year: 2026,
+    summary: "TravelAI, our Team 19 project. My role was the designer.",
+    body: ["An AI assistant that plans a trip from a few questions.", "I designed the layout, colours and typography, and the presentation.", "Comes with a written proposal: features, roles, technologies and a timeline."],
+    tech: ["UI design", "Team work"], live: "https://bahriddinoff01.github.io/ai-travel-planner/", code: "../../../team%20files/index.html" },
+  { id: "weather", icon: "⛅", title: "Weather dashboard", kind: "Coursework", year: 2026,
+    summary: "Live weather from Open-Meteo by city, coordinates or location.",
+    body: ["Turns a city name into coordinates, then loads the current weather.", "Aborts stale requests in the effect cleanup.", "Separate messages for each kind of error."],
+    tech: ["React", "useEffect", "Open-Meteo"], live: "../../../week%2012/week%2012-2/homework.html", code: REPO + "/tree/main/week%2012/week%2012-2" },
+  { id: "shopping-cart", icon: "🛒", title: "Shopping cart", kind: "Coursework", year: 2026,
+    summary: "Products, a cart sidebar and quantity controls driven by state.",
+    body: ["The parent owns the cart and passes callbacks to its children.", "Totals are computed with reduce() on every render."],
+    tech: ["React", "useState"], live: "../../../week%2012/week%2012-1/homework.html", code: REPO + "/tree/main/week%2012/week%2012-1" },
+  { id: "profile-editor", icon: "🪪", title: "Student profile editor", kind: "Coursework", year: 2026,
+    summary: "A React form with photo preview, validation and skill tags.",
+    body: ["One state object and one change handler for every field.", "Photo preview with URL.createObjectURL and cleanup.", "Enter adds a skill tag, × removes it."],
+    tech: ["React", "Forms"], live: "../../week%2013-1/homework.html", code: REPO + "/tree/main/week%2013/week%2013-1" },
+  { id: "shelf-finder", icon: "📚", title: "Shelf Finder", kind: "Coursework", year: 2026,
+    summary: "Book search on the Open Library API with covers and a reading list.",
+    body: ["Searches Open Library and shows covers, authors and years.", "Books can be saved to a reading list."],
+    tech: ["JavaScript", "Fetch API"], live: "../../../week%207/book_search.html", code: REPO + "/tree/main/week%207" },
+];
+
+/* ---------- helpers ---------- */
+function usePageTitle(title) {
+  useEffect(() => { document.title = `${title} · Asadbek Nosirjonov`; }, [title]);
+}
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
+/* ---------- layout ---------- */
+function Layout() {
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  useEffect(() => setOpen(false), [pathname]);
+  return (
+    <>
+      <div className="course-strip"><div className="wrap">
+        <span>Week 13-2 · Homework · Portfolio SPA</span>
+        <a href="../index.html">← Back to Week 13-2</a>
+      </div></div>
+      <header className="app-header">
+        <div className="wrap">
+          <Link to="/" className="brand"><span className="brand-mark">AN</span>Asadbek Nosirjonov</Link>
+          <button className="menu-btn" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>Menu</button>
+          <nav id="main-nav" className={"nav" + (open ? " open" : "")} aria-label="Main">
+            <NavLink to="/" end>Home</NavLink>
+            <NavLink to="/about">About</NavLink>
+            <NavLink to="/projects">Projects</NavLink>
+            <NavLink to="/contact">Contact</NavLink>
+          </nav>
+        </div>
+      </header>
+      <main id="main">
+        <div className="wrap" key={pathname}><div className="page"><Outlet /></div></div>
+      </main>
+      <footer className="app-footer"><div className="wrap">
+        <span>© 2026 Asadbek Nosirjonov · React Router SPA</span>
+        <span className="mono">#{pathname}</span>
+      </div></footer>
+    </>
+  );
+}
+
+/* ---------- pages ---------- */
+function ProjectCard({ p }) {
+  return (
+    <Link className="card project" to={`/projects/${p.id}`}>
+      <span className="icon" aria-hidden="true">{p.icon}</span>
+      <span className="tag">{p.kind} · {p.year}</span>
+      <h3>{p.title}</h3>
+      <p>{p.summary}</p>
+      <ul className="tags">{p.tech.map((t) => <li key={t} className="tag gold">{t}</li>)}</ul>
+    </Link>
+  );
+}
+
+function Home() {
+  usePageTitle("Home");
+  return (
+    <>
+      <div className="hero">
+        <div>
+          <span className="eyebrow">Computer Engineering · Web development</span>
+          <h1 className="title">Asadbek<br />Nosirjonov.</h1>
+          <p className="lead">I study Computer Engineering at Gachon University and build web interfaces with HTML, CSS, JavaScript and React. I care about clean, accessible pages that work on a phone as well as on a monitor.</p>
+          <div className="actions">
+            <Link className="btn primary" to="/projects">View my projects →</Link>
+            <Link className="btn ghost" to="/about">Read my profile</Link>
+          </div>
+        </div>
+        <div className="hero-photo">
+          <img src="../../../assets/asadbek.jpg" alt="Portrait of Asadbek Nosirjonov in a white winter jacket on a snowy street at night" width="400" height="500" />
+          <div className="id-card"><span className="muted">Student ID</span><strong>202537228</strong></div>
+        </div>
+      </div>
+      <ul className="stats" aria-label="At a glance">
+        <li><strong>13</strong><span>weeks of coursework</span></li>
+        <li><strong>{PROJECTS.length}</strong><span>featured projects</span></li>
+        <li><strong>110+</strong><span>pages built</span></li>
+        <li><strong>1</strong><span>team project</span></li>
+      </ul>
+      <section className="section">
+        <div className="section-head"><h2>Contents</h2><p>3 sections</p></div>
+        <ul className="contents">
+          <li><Link className="card" to="/about"><span className="no">01</span><h3>Profile</h3><span className="muted">Education, toolkit and timeline</span></Link></li>
+          <li><Link className="card" to="/projects"><span className="no">02</span><h3>Projects</h3><span className="muted">{PROJECTS.length} projects with details</span></Link></li>
+          <li><Link className="card" to="/contact"><span className="no">03</span><h3>Contact</h3><span className="muted">Email and a contact form</span></Link></li>
+        </ul>
+      </section>
+      <section className="section">
+        <div className="section-head"><h2>Selected work</h2><Link to="/projects">All projects →</Link></div>
+        <div className="grid">{PROJECTS.slice(0, 3).map((p) => <ProjectCard key={p.id} p={p} />)}</div>
+      </section>
+    </>
+  );
+}
+
+function About() {
+  usePageTitle("About");
+  return (
+    <>
+      <span className="eyebrow">01 · Profile</span>
+      <h1 className="title">About me</h1>
+      <p className="lead">Hi, I'm Asadbek. I like how fast the web gives feedback: write a few lines, refresh, and anyone in the world can open it. This year I went from plain HTML to React apps with routing.</p>
+      <div className="two-col section">
+        <div className="card panel">
+          <h2>Education</h2>
+          <dl className="facts" style={{ padding: 0 }}>
+            <div><dt>University</dt><dd>Gachon University</dd></div>
+            <div><dt>Major</dt><dd>Computer Engineering</dd></div>
+            <div><dt>Student ID</dt><dd className="mono">202537228</dd></div>
+            <div><dt>Interests</dt><dd>Web development · Cyber security</dd></div>
+          </dl>
+        </div>
+        <div className="card panel">
+          <h2>Toolkit</h2>
+          <ul className="tags">
+            {["HTML", "CSS", "JavaScript", "React", "React Router", "Fetch API", "Accessibility", "Git", "GitHub Pages", "DevTools"].map((t) => <li key={t} className="tag">{t}</li>)}
+          </ul>
+          <h3 style={{ marginTop: 24 }}>How I work</h3>
+          <ul className="checks">
+            <li>Start from semantic HTML</li>
+            <li>Check keyboard and contrast early</li>
+            <li>Keep components small and data-driven</li>
+          </ul>
+        </div>
+      </div>
+      <section className="section">
+        <div className="section-head"><h2>Timeline</h2></div>
+        <ol className="timeline">
+          <li><span className="when">2025</span><h3>Started Computer Engineering</h3><p className="muted">Gachon University.</p></li>
+          <li><span className="when">Weeks 2–7</span><h3>HTML, CSS, JavaScript & APIs</h3><p className="muted">From first pages to apps that load live data.</p></li>
+          <li><span className="when">Weeks 8–10</span><h3>Forms, accessibility & Git</h3><p className="muted">A WCAG audit of my site and deployment with GitHub Pages.</p></li>
+          <li><span className="when">Weeks 11–14</span><h3>React</h3><p className="muted">Components, state, effects, forms and React Router — this app.</p></li>
+        </ol>
+      </section>
+    </>
+  );
+}
+
+function Projects() {
+  usePageTitle("Projects");
+  const [kind, setKind] = useState("All");
+  const kinds = ["All", ...new Set(PROJECTS.map((p) => p.kind))];
+  const list = kind === "All" ? PROJECTS : PROJECTS.filter((p) => p.kind === kind);
+  return (
+    <>
+      <span className="eyebrow">02 · Projects</span>
+      <h1 className="title">Projects</h1>
+      <p className="lead">Every card opens its own page at <code>/projects/:id</code>, read with <code>useParams</code>.</p>
+      <section className="section">
+        <div className="toolbar">
+          <div className="seg" role="group" aria-label="Project type">
+            {kinds.map((k) => <button key={k} className={k === kind ? "on" : ""} aria-pressed={k === kind} onClick={() => setKind(k)}>{k}</button>)}
+          </div>
+          <span className="muted" aria-live="polite">{list.length} project{list.length === 1 ? "" : "s"}</span>
+        </div>
+        <div className="grid">{list.map((p) => <ProjectCard key={p.id} p={p} />)}</div>
+      </section>
+    </>
+  );
+}
+
+function ProjectDetail() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const p = PROJECTS.find((x) => x.id === id);
+  usePageTitle(p ? p.title : "Project not found");
+  if (!p) return <NotFound />;
+  return (
+    <>
+      <button className="back-link" onClick={() => navigate("/projects")}>← All projects</button>
+      <div className="detail">
+        <article className="card detail-main">
+          <span style={{ fontSize: "2.4rem" }} aria-hidden="true">{p.icon}</span>
+          <h1>{p.title}</h1>
+          <p className="lead" style={{ marginTop: 0 }}>{p.summary}</p>
+          <ul className="checks" style={{ marginTop: 20 }}>{p.body.map((b) => <li key={b}>{b}</li>)}</ul>
+          <div className="actions">
+            <a className="btn primary" href={p.live} target="_blank" rel="noopener noreferrer">Open live ↗</a>
+            <a className="btn ghost" href={p.code} target="_blank" rel="noopener noreferrer">Source ↗</a>
+          </div>
+        </article>
+        <aside className="card">
+          <dl className="facts">
+            <div><dt>Type</dt><dd>{p.kind}</dd></div>
+            <div><dt>Year</dt><dd>{p.year}</dd></div>
+            <div><dt>Tech</dt><dd>{p.tech.join(" · ")}</dd></div>
+            <div><dt>Route</dt><dd className="mono">/projects/{id}</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function Contact() {
+  usePageTitle("Contact");
+  const [form, setForm] = useState({ name: "", email: "", topic: "Collaboration", message: "" });
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(null);
+
+  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  function submit(e) {
+    e.preventDefault();
+    const err = {};
+    if (!form.name.trim()) err.name = "Please enter your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) err.email = "Please enter a valid email.";
+    if (form.message.trim().length < 10) err.message = "At least 10 characters, please.";
+    setErrors(err);
+    if (Object.keys(err).length) return;
+    console.log("Contact form submitted:", form); // the brief asks to log the data
+    setSent(form.name.trim());
+    setForm({ name: "", email: "", topic: "Collaboration", message: "" });
+  }
+
+  return (
+    <>
+      <span className="eyebrow">03 · Contact</span>
+      <h1 className="title">Get in touch</h1>
+      <p className="lead">Open to internships, study projects and collaborations.</p>
+      <div className="two-col section">
+        <div className="card panel">
+          <h2>Direct</h2>
+          <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+          <p><a href="https://github.com/rootlab-2404" target="_blank" rel="noopener noreferrer">github.com/rootlab-2404 ↗</a></p>
+          <p className="muted">The form is a controlled React form. On submit it validates the fields and logs the data to the console (open DevTools to see it).</p>
+        </div>
+        <form className="card form" onSubmit={submit} noValidate>
+          {sent && <p className="alert ok" role="status">✓ Thanks, {sent}! Your message was logged to the console.</p>}
+          <div className="field">
+            <label htmlFor="name">Name</label>
+            <input id="name" name="name" value={form.name} onChange={change} className={errors.name ? "invalid" : ""} aria-invalid={!!errors.name} />
+            {errors.name && <p className="err">{errors.name}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" value={form.email} onChange={change} className={errors.email ? "invalid" : ""} aria-invalid={!!errors.email} />
+            {errors.email && <p className="err">{errors.email}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="topic">Topic</label>
+            <select id="topic" name="topic" value={form.topic} onChange={change}>
+              <option>Collaboration</option><option>Internship</option><option>Question</option>
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="message">Message</label>
+            <textarea id="message" name="message" value={form.message} onChange={change} className={errors.message ? "invalid" : ""} aria-invalid={!!errors.message} />
+            {errors.message && <p className="err">{errors.message}</p>}
+          </div>
+          <button className="btn primary" type="submit">Send message</button>
+        </form>
+      </div>
+    </>
+  );
+}
+
+function NotFound() {
+  const { pathname } = useLocation();
+  usePageTitle("Page not found");
+  return (
+    <div className="card notfound">
+      <p className="big">404</p>
+      <h1>This page does not exist</h1>
+      <p className="muted">Nothing lives at <code>{pathname}</code>.</p>
+      <div className="actions"><Link className="btn primary" to="/">Go home</Link><Link className="btn ghost" to="/projects">See projects</Link></div>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <HashRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="about" element={<About />} />
+          <Route path="projects" element={<Projects />} />
+          <Route path="projects/:id" element={<ProjectDetail />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </HashRouter>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

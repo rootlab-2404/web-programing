@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 exercise 1: A textarea with a live “X / 200” count that stops at the limit.">
+  <title>Live character counter · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Exercise 1 · Live character counter</span>
+        <h1>Live character counter</h1>
+        <p class="lead">A controlled textarea with a live “X / 200” counter. Typing stops at the limit, and the bar turns amber in the last 20 characters.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Controlled input</li><li class="tag">slice()</li><li class="tag">Live feedback</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The textarea is controlled: its <code>value</code> comes from state and <code>onChange</code> updates it.</li><li><code>e.target.value.slice(0, MAX)</code> cuts anything past 200, so even pasted text stops at the limit. <code>maxLength</code> is a second guard.</li><li>The count, the remaining characters and the bar colour are all derived from <code>text.length</code>.</li><li>The counter is linked with <code>aria-describedby</code> and announced politely.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>CharacterCounter.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="CharacterCounter.jsx source code"><code><span class="k">const</span> MAX = 200;
+
+<span class="k">function</span> CharacterCounter() {
+  <span class="k">const</span> [text, setText] = useState(<span class="s">&quot;&quot;</span>);
+
+  <span class="k">function</span> handleChange(e) {
+    <span class="c">// controlled input: keep at most MAX characters</span>
+    setText(e.target.value.slice(0, MAX));
+  }
+
+  <span class="k">const</span> left = MAX - text.length;
+  <span class="k">const</span> level = left === 0 ? <span class="s">&quot;bad&quot;</span> : left &lt;= 20 ? <span class="s">&quot;warn&quot;</span> : <span class="s">&quot;&quot;</span>;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;about&quot;</span>&gt;Tell us about yourself&lt;/label&gt;
+        &lt;textarea id=<span class="s">&quot;about&quot;</span> className=<span class="s">&quot;ui-textarea&quot;</span> rows=<span class="s">&quot;5&quot;</span> value={text} onChange={handleChange}
+                  maxLength={MAX} aria-describedby=<span class="s">&quot;about-count&quot;</span> placeholder=<span class="s">&quot;Up to 200 characters&quot;</span> /&gt;
+      &lt;/div&gt;
+      &lt;div className={<span class="s">&quot;ui-progress &quot;</span> + level}&gt;&lt;span style={{ width: (text.length / MAX) * 100 + <span class="s">&quot;%&quot;</span> }}&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+        &lt;p id=<span class="s">&quot;about-count&quot;</span> className=<span class="s">&quot;ui-mono&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{text.length} / {MAX}&lt;/p&gt;
+        {left === 0
+          ? &lt;span className=<span class="s">&quot;ui-badge bad&quot;</span>&gt;Limit reached&lt;/span&gt;
+          : &lt;span className={<span class="s">&quot;ui-badge &quot;</span> + (level || <span class="s">&quot;ok&quot;</span>)}&gt;{left} left&lt;/span&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;CharacterCounter /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Previous</span><strong>&larr; Back to Week 13-1</strong></a>
+        <a class="next" href="task2.html"><span>Next</span><strong>02 · Contact form &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const MAX = 200;
+
+function CharacterCounter() {
+  const [text, setText] = useState("");
+
+  function handleChange(e) {
+    // controlled input: keep at most MAX characters
+    setText(e.target.value.slice(0, MAX));
+  }
+
+  const left = MAX - text.length;
+  const level = left === 0 ? "bad" : left <= 20 ? "warn" : "";
+
+  return (
+    <div className="ui ui-narrow">
+      <div className="ui-field">
+        <label htmlFor="about">Tell us about yourself</label>
+        <textarea id="about" className="ui-textarea" rows="5" value={text} onChange={handleChange}
+                  maxLength={MAX} aria-describedby="about-count" placeholder="Up to 200 characters" />
+      </div>
+      <div className={"ui-progress " + level}><span style={{ width: (text.length / MAX) * 100 + "%" }}></span></div>
+      <div className="ui-row between">
+        <p id="about-count" className="ui-mono" aria-live="polite">{text.length} / {MAX}</p>
+        {left === 0
+          ? <span className="ui-badge bad">Limit reached</span>
+          : <span className={"ui-badge " + (level || "ok")}>{left} left</span>}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <CharacterCounter />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 11-2 exercise 4: An array of students rendered with .map() and a stable key on every item.">
+  <title>Lists with keys · Week 11-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week11container.html">Week 11</a></li><li><a href="index.html">Week 11-2</a></li><li><span aria-current="page">Exercise 4</span></li></ol></nav>
+        <span class="eyebrow">Week 11-2 · Exercise 4 · Lists with keys</span>
+        <h1>Rendering a list with keys</h1>
+        <p class="lead">An array of student objects becomes a list with <code>.map()</code>. Every row gets the student ID as its <code>key</code>.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">.map()</li><li class="tag">key</li><li class="tag">Spread props</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>students.map()</code> returns a new array of <code>&lt;StudentRow /&gt;</code> elements, and React renders arrays directly.</li><li>The <code>key</code> is the student ID. It is unique and never changes, so React can tell the rows apart when the list changes. An array index would break if the list was sorted or filtered.</li><li><code>{...s}</code> spreads the object, so <code>name</code>, <code>major</code>, <code>year</code> and <code>id</code> all become props.</li><li>The key is not passed down as a prop. It is only for React.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>StudentList.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="StudentList.jsx source code"><code><span class="k">const</span> students = [
+  { id: 202537228, name: <span class="s">&quot;Asadbek Nosirjonov&quot;</span>, major: <span class="s">&quot;Computer Engineering&quot;</span>, year: 1 },
+  { id: 202512345, name: <span class="s">&quot;Jiwoo Park&quot;</span>, major: <span class="s">&quot;Software Engineering&quot;</span>, year: 2 },
+  { id: 202598765, name: <span class="s">&quot;Aziza Karimova&quot;</span>, major: <span class="s">&quot;Artificial Intelligence&quot;</span>, year: 1 },
+  { id: 202455501, name: <span class="s">&quot;Minjun Lee&quot;</span>, major: <span class="s">&quot;Computer Engineering&quot;</span>, year: 3 },
+  { id: 202344120, name: <span class="s">&quot;Bekzod Tursunov&quot;</span>, major: <span class="s">&quot;Data Science&quot;</span>, year: 4 },
+];
+
+<span class="k">function</span> StudentRow({ name, major, year, id }) {
+  <span class="k">return</span> (
+    &lt;li&gt;
+      &lt;span&gt;
+        &lt;strong&gt;{name}&lt;/strong&gt;
+        &lt;span className=<span class="s">&quot;ui-muted&quot;</span>&gt; · {major}&lt;/span&gt;
+      &lt;/span&gt;
+      &lt;span className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        &lt;span className=<span class="s">&quot;ui-badge&quot;</span>&gt;Year {year}&lt;/span&gt;
+        &lt;code className=<span class="s">&quot;ui-mono&quot;</span>&gt;{id}&lt;/code&gt;
+      &lt;/span&gt;
+    &lt;/li&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;{students.length} students&lt;/p&gt;
+      &lt;ul className=<span class="s">&quot;ui-list&quot;</span>&gt;
+        {<span class="c">/* .map() turns each object into a &lt;StudentRow /&gt;.
+            The key is the student ID: unique and it never changes. */</span>}
+        {students.map((s) =&gt; (
+          &lt;StudentRow key={s.id} {...s} /&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/div&gt;
+  );
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task3.html"><span>Previous</span><strong>&larr; 03 · ProductCard</strong></a>
+        <a class="next" href="task5.html"><span>Next</span><strong>05 · Conditional rendering &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const students = [
+  { id: 202537228, name: "Asadbek Nosirjonov", major: "Computer Engineering", year: 1 },
+  { id: 202512345, name: "Jiwoo Park", major: "Software Engineering", year: 2 },
+  { id: 202598765, name: "Aziza Karimova", major: "Artificial Intelligence", year: 1 },
+  { id: 202455501, name: "Minjun Lee", major: "Computer Engineering", year: 3 },
+  { id: 202344120, name: "Bekzod Tursunov", major: "Data Science", year: 4 },
+];
+
+function StudentRow({ name, major, year, id }) {
+  return (
+    <li>
+      <span>
+        <strong>{name}</strong>
+        <span className="ui-muted"> · {major}</span>
+      </span>
+      <span className="ui-row">
+        <span className="ui-badge">Year {year}</span>
+        <code className="ui-mono">{id}</code>
+      </span>
+    </li>
+  );
+}
+
+function App() {
+  return (
+    <div className="ui">
+      <p className="ui-kicker">{students.length} students</p>
+      <ul className="ui-list">
+        {/* .map() turns each object into a <StudentRow />.
+            The key is the student ID: unique and it never changes. */}
+        {students.map((s) => (
+          <StudentRow key={s.id} {...s} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

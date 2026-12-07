@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 exercise 2: Name, email and message, validated on submit, with a thank-you message.">
+  <title>Contact form · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Exercise 2 · Contact form</span>
+        <h1>Contact form</h1>
+        <p class="lead">A contact form with name, email and message. It validates on submit, shows a message under each wrong field, and thanks you by name when everything is right.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">One handler</li><li class="tag">Validation</li><li class="tag">Error messages</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>All three fields share one <code>values</code> object and one <code>handleChange</code>, which uses the input’s <code>name</code>: <code>{ ...prev, [name]: value }</code>.</li><li><code>validate()</code> is a plain function that returns an errors object. An empty object means the form is valid.</li><li><code>noValidate</code> turns off the browser’s bubbles so React shows its own messages.</li><li>Invalid fields get <code>aria-invalid</code> and <code>aria-describedby</code> pointing at their message.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ContactForm.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="ContactForm.jsx source code"><code><span class="k">const</span> EMPTY = { name: <span class="s">&quot;&quot;</span>, email: <span class="s">&quot;&quot;</span>, message: <span class="s">&quot;&quot;</span> };
+
+<span class="k">function</span> validate(values) {
+  <span class="k">const</span> errors = {};
+  <span class="k">if</span> (!values.name.trim()) errors.name = <span class="s">&quot;Please enter your name.&quot;</span>;
+  <span class="k">if</span> (!values.email.trim()) errors.email = <span class="s">&quot;Please enter your email.&quot;</span>;
+  <span class="k">else</span> <span class="k">if</span> (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = <span class="s">&quot;That email does not look right.&quot;</span>;
+  <span class="k">if</span> (values.message.trim().length &lt; 10) errors.message = <span class="s">&quot;The message needs at least 10 characters.&quot;</span>;
+  <span class="k">return</span> errors;
+}
+
+<span class="k">function</span> ContactForm() {
+  <span class="k">const</span> [values, setValues] = useState(EMPTY);
+  <span class="k">const</span> [errors, setErrors] = useState({});
+  <span class="k">const</span> [sentTo, setSentTo] = useState(null);
+
+  <span class="k">function</span> handleChange(e) {
+    <span class="k">const</span> { name, value } = e.target;
+    setValues((prev) =&gt; ({ ...prev, [name]: value }));
+  }
+
+  <span class="k">function</span> handleSubmit(e) {
+    e.preventDefault();
+    <span class="k">const</span> found = validate(values);
+    setErrors(found);
+    <span class="k">if</span> (Object.keys(found).length === 0) {
+      setSentTo(values.name.trim());
+      setValues(EMPTY);
+    }
+  }
+
+  <span class="k">if</span> (sentTo) {
+    <span class="k">return</span> (
+      &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;✓ Thank you, {sentTo}! Your message was sent.&lt;/p&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; setSentTo(null)}&gt;Send another message&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  <span class="k">const</span> field = (name) =&gt; ({
+    id: name, name, value: values[name], onChange: handleChange,
+    <span class="s">&quot;aria-invalid&quot;</span>: !!errors[name], <span class="s">&quot;aria-describedby&quot;</span>: errors[name] ? name + <span class="s">&quot;-error&quot;</span> : undefined,
+  });
+
+  <span class="k">return</span> (
+    &lt;form className=<span class="s">&quot;ui ui-narrow&quot;</span> onSubmit={handleSubmit} noValidate&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;name&quot;</span>&gt;Name&lt;/label&gt;
+        &lt;input className={<span class="s">&quot;ui-input&quot;</span> + (errors.name ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>)} {...field(<span class="s">&quot;name&quot;</span>)} autoComplete=<span class="s">&quot;name&quot;</span> /&gt;
+        {errors.name &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> id=<span class="s">&quot;name-error&quot;</span>&gt;{errors.name}&lt;/p&gt;}
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;email&quot;</span>&gt;Email&lt;/label&gt;
+        &lt;input type=<span class="s">&quot;email&quot;</span> className={<span class="s">&quot;ui-input&quot;</span> + (errors.email ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>)} {...field(<span class="s">&quot;email&quot;</span>)} autoComplete=<span class="s">&quot;email&quot;</span> /&gt;
+        {errors.email &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> id=<span class="s">&quot;email-error&quot;</span>&gt;{errors.email}&lt;/p&gt;}
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;message&quot;</span>&gt;Message&lt;/label&gt;
+        &lt;textarea rows=<span class="s">&quot;4&quot;</span> className={<span class="s">&quot;ui-textarea&quot;</span> + (errors.message ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>)} {...field(<span class="s">&quot;message&quot;</span>)} /&gt;
+        {errors.message &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> id=<span class="s">&quot;message-error&quot;</span>&gt;{errors.message}&lt;/p&gt;}
+      &lt;/div&gt;
+      &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Send message&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ContactForm /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task1.html"><span>Previous</span><strong>&larr; 01 · Live character counter</strong></a>
+        <a class="next" href="task3.html"><span>Next</span><strong>03 · Skills checklist &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const EMPTY = { name: "", email: "", message: "" };
+
+function validate(values) {
+  const errors = {};
+  if (!values.name.trim()) errors.name = "Please enter your name.";
+  if (!values.email.trim()) errors.email = "Please enter your email.";
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = "That email does not look right.";
+  if (values.message.trim().length < 10) errors.message = "The message needs at least 10 characters.";
+  return errors;
+}
+
+function ContactForm() {
+  const [values, setValues] = useState(EMPTY);
+  const [errors, setErrors] = useState({});
+  const [sentTo, setSentTo] = useState(null);
+
+  function handleChange(e) {
+    const { name, value } = e.target;
+    setValues((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const found = validate(values);
+    setErrors(found);
+    if (Object.keys(found).length === 0) {
+      setSentTo(values.name.trim());
+      setValues(EMPTY);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="ui ui-narrow">
+        <p className="ui-alert success">✓ Thank you, {sentTo}! Your message was sent.</p>
+        <button className="ui-btn ghost" onClick={() => setSentTo(null)}>Send another message</button>
+      </div>
+    );
+  }
+
+  const field = (name) => ({
+    id: name, name, value: values[name], onChange: handleChange,
+    "aria-invalid": !!errors[name], "aria-describedby": errors[name] ? name + "-error" : undefined,
+  });
+
+  return (
+    <form className="ui ui-narrow" onSubmit={handleSubmit} noValidate>
+      <div className="ui-field">
+        <label htmlFor="name">Name</label>
+        <input className={"ui-input" + (errors.name ? " invalid" : "")} {...field("name")} autoComplete="name" />
+        {errors.name && <p className="ui-error" id="name-error">{errors.name}</p>}
+      </div>
+      <div className="ui-field">
+        <label htmlFor="email">Email</label>
+        <input type="email" className={"ui-input" + (errors.email ? " invalid" : "")} {...field("email")} autoComplete="email" />
+        {errors.email && <p className="ui-error" id="email-error">{errors.email}</p>}
+      </div>
+      <div className="ui-field">
+        <label htmlFor="message">Message</label>
+        <textarea rows="4" className={"ui-textarea" + (errors.message ? " invalid" : "")} {...field("message")} />
+        {errors.message && <p className="ui-error" id="message-error">{errors.message}</p>}
+      </div>
+      <button className="ui-btn" type="submit">Send message</button>
+    </form>
+  );
+}
+
+function App() {
+  return <ContactForm />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

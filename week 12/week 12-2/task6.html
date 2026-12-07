@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 12-2 exercise 6: A live character count with useEffect, a 280 limit and a progress bar.">
+  <title>Character count · Week 12-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week12container.html">Week 12</a></li><li><a href="index.html">Week 12-2</a></li><li><span aria-current="page">Exercise 6</span></li></ol></nav>
+        <span class="eyebrow">Week 12-2 · Exercise 6 · Character count</span>
+        <h1>Character count with a limit</h1>
+        <p class="lead">A post box with a 280 character limit. An effect updates the count and the status, the progress bar turns amber near the limit and red past it, and the Post button locks when you go over.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">useEffect</li><li class="tag">Progress bar</li><li class="tag">Validation</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>The effect runs whenever <code>text</code> changes, then updates <code>count</code> and <code>status</code>.</li><li>The status is <code>ok</code> below 80% of the limit, <code>warn</code> up to the limit and <code>bad</code> past it. The bar and badge colours follow it.</li><li>The progress width is capped at 100% with <code>Math.min</code>.</li><li>The count is connected to the textarea with <code>aria-describedby</code>, so screen readers announce it.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>CharacterCount.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="CharacterCount.jsx source code"><code><span class="k">const</span> LIMIT = 280;
+
+<span class="k">function</span> CharacterCount() {
+  <span class="k">const</span> [text, setText] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [count, setCount] = useState(0);
+  <span class="k">const</span> [status, setStatus] = useState(<span class="s">&quot;ok&quot;</span>); <span class="c">// ok | warn | bad</span>
+
+  <span class="c">// the effect reacts to every change of text</span>
+  useEffect(() =&gt; {
+    <span class="k">const</span> n = text.length;
+    setCount(n);
+    setStatus(n &gt; LIMIT ? <span class="s">&quot;bad&quot;</span> : n &gt; LIMIT * 0.8 ? <span class="s">&quot;warn&quot;</span> : <span class="s">&quot;ok&quot;</span>);
+  }, [text]);
+
+  <span class="k">const</span> left = LIMIT - count;
+  <span class="k">const</span> percent = Math.min(100, (count / LIMIT) * 100);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+        &lt;label htmlFor=<span class="s">&quot;post&quot;</span>&gt;Write a post&lt;/label&gt;
+        &lt;textarea id=<span class="s">&quot;post&quot;</span> className={<span class="s">&quot;ui-textarea&quot;</span> + (status === <span class="s">&quot;bad&quot;</span> ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>)} rows=<span class="s">&quot;5&quot;</span>
+                  value={text} onChange={(e) =&gt; setText(e.target.value)}
+                  aria-describedby=<span class="s">&quot;post-count&quot;</span> placeholder=<span class="s">&quot;What are you working on?&quot;</span> /&gt;
+      &lt;/div&gt;
+      &lt;div className={<span class="s">&quot;ui-progress &quot;</span> + status}&gt;&lt;span style={{ width: percent + <span class="s">&quot;%&quot;</span> }}&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+        &lt;p id=<span class="s">&quot;post-count&quot;</span> className=<span class="s">&quot;ui-mono&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{count} / {LIMIT}&lt;/p&gt;
+        {status === <span class="s">&quot;ok&quot;</span> &amp;&amp; &lt;span className=<span class="s">&quot;ui-badge ok&quot;</span>&gt;{left} characters left&lt;/span&gt;}
+        {status === <span class="s">&quot;warn&quot;</span> &amp;&amp; &lt;span className=<span class="s">&quot;ui-badge warn&quot;</span>&gt;Only {left} left&lt;/span&gt;}
+        {status === <span class="s">&quot;bad&quot;</span> &amp;&amp; &lt;span className=<span class="s">&quot;ui-badge bad&quot;</span>&gt;{-left} over the limit&lt;/span&gt;}
+      &lt;/div&gt;
+      &lt;button className=<span class="s">&quot;ui-btn&quot;</span> disabled={count === 0 || status === <span class="s">&quot;bad&quot;</span>}&gt;Post&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;CharacterCount /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task5.html"><span>Previous</span><strong>&larr; 05 · GitHub profile with debounce</strong></a>
+        <a class="next" href="homework.html"><span>Next</span><strong>07 · Weather dashboard &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const LIMIT = 280;
+
+function CharacterCount() {
+  const [text, setText] = useState("");
+  const [count, setCount] = useState(0);
+  const [status, setStatus] = useState("ok"); // ok | warn | bad
+
+  // the effect reacts to every change of text
+  useEffect(() => {
+    const n = text.length;
+    setCount(n);
+    setStatus(n > LIMIT ? "bad" : n > LIMIT * 0.8 ? "warn" : "ok");
+  }, [text]);
+
+  const left = LIMIT - count;
+  const percent = Math.min(100, (count / LIMIT) * 100);
+
+  return (
+    <div className="ui ui-narrow">
+      <div className="ui-field">
+        <label htmlFor="post">Write a post</label>
+        <textarea id="post" className={"ui-textarea" + (status === "bad" ? " invalid" : "")} rows="5"
+                  value={text} onChange={(e) => setText(e.target.value)}
+                  aria-describedby="post-count" placeholder="What are you working on?" />
+      </div>
+      <div className={"ui-progress " + status}><span style={{ width: percent + "%" }}></span></div>
+      <div className="ui-row between">
+        <p id="post-count" className="ui-mono" aria-live="polite">{count} / {LIMIT}</p>
+        {status === "ok" && <span className="ui-badge ok">{left} characters left</span>}
+        {status === "warn" && <span className="ui-badge warn">Only {left} left</span>}
+        {status === "bad" && <span className="ui-badge bad">{-left} over the limit</span>}
+      </div>
+      <button className="ui-btn" disabled={count === 0 || status === "bad"}>Post</button>
+    </div>
+  );
+}
+
+function App() {
+  return <CharacterCount />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

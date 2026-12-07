@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 13-1 exercise 5: A 3-step wizard with validation on each step, a progress bar and a review summary.">
+  <title>Multi-step registration · Week 13-1 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week13container.html">Week 13</a></li><li><a href="index.html">Week 13-1</a></li><li><span aria-current="page">Exercise 5</span></li></ol></nav>
+        <span class="eyebrow">Week 13-1 · Exercise 5 · Multi-step registration</span>
+        <h1>Multi-step registration</h1>
+        <p class="lead">Registration split into three steps: account, personal details and review. Each step is checked before you can move on, and a progress bar shows how far along you are.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">Wizard</li><li class="tag">Step validation</li><li class="tag">Progress bar</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li>One <code>data</code> object holds the fields for every step, so going back never loses what you typed.</li><li><code>validateStep(step, data)</code> only checks the current step. Next moves forward only when it returns no errors.</li><li>The stepper marks finished steps with ✓ and the current step with <code>aria-current="step"</code>.</li><li>The review step shows a summary with the password hidden as dots.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>1 file</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>Wizard.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="Wizard.jsx source code"><code><span class="k">const</span> STEPS = [<span class="s">&quot;Account&quot;</span>, <span class="s">&quot;Personal&quot;</span>, <span class="s">&quot;Review&quot;</span>];
+<span class="k">const</span> START = { email: <span class="s">&quot;&quot;</span>, password: <span class="s">&quot;&quot;</span>, confirm: <span class="s">&quot;&quot;</span>, fullName: <span class="s">&quot;&quot;</span>, major: <span class="s">&quot;&quot;</span>, year: <span class="s">&quot;&quot;</span> };
+
+<span class="k">function</span> validateStep(step, d) {
+  <span class="k">const</span> e = {};
+  <span class="k">if</span> (step === 0) {
+    <span class="k">if</span> (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = <span class="s">&quot;Enter a valid email.&quot;</span>;
+    <span class="k">if</span> (d.password.length &lt; 8) e.password = <span class="s">&quot;Use at least 8 characters.&quot;</span>;
+    <span class="k">else</span> <span class="k">if</span> (!/\d/.test(d.password)) e.password = <span class="s">&quot;Add at least one number.&quot;</span>;
+    <span class="k">if</span> (d.confirm !== d.password) e.confirm = <span class="s">&quot;The passwords do not match.&quot;</span>;
+  }
+  <span class="k">if</span> (step === 1) {
+    <span class="k">if</span> (d.fullName.trim().length &lt; 2) e.fullName = <span class="s">&quot;Enter your full name.&quot;</span>;
+    <span class="k">if</span> (!d.major) e.major = <span class="s">&quot;Choose a major.&quot;</span>;
+    <span class="k">if</span> (!d.year) e.year = <span class="s">&quot;Choose your year.&quot;</span>;
+  }
+  <span class="k">return</span> e;
+}
+
+<span class="k">function</span> Field({ label, name, error, children }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;
+      &lt;label htmlFor={name}&gt;{label}&lt;/label&gt;
+      {children}
+      {error &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> id={name + <span class="s">&quot;-error&quot;</span>}&gt;{error}&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> Wizard() {
+  <span class="k">const</span> [step, setStep] = useState(0);
+  <span class="k">const</span> [data, setData] = useState(START);
+  <span class="k">const</span> [errors, setErrors] = useState({});
+  <span class="k">const</span> [done, setDone] = useState(false);
+
+  <span class="k">const</span> handleChange = (e) =&gt; setData((prev) =&gt; ({ ...prev, [e.target.name]: e.target.value }));
+  <span class="k">const</span> input = (name, extra = {}) =&gt; ({
+    id: name, name, value: data[name], onChange: handleChange, <span class="s">&quot;aria-invalid&quot;</span>: !!errors[name],
+    className: (extra.as === <span class="s">&quot;select&quot;</span> ? <span class="s">&quot;ui-select&quot;</span> : <span class="s">&quot;ui-input&quot;</span>) + (errors[name] ? <span class="s">&quot; invalid&quot;</span> : <span class="s">&quot;&quot;</span>),
+  });
+
+  <span class="k">function</span> next() {
+    <span class="k">const</span> found = validateStep(step, data);
+    setErrors(found);
+    <span class="k">if</span> (Object.keys(found).length === 0) setStep((s) =&gt; s + 1);
+  }
+
+  <span class="k">if</span> (done) {
+    <span class="k">return</span> (
+      &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-alert success&quot;</span>&gt;🎉 Welcome, {data.fullName}! Your account is ready.&lt;/p&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; { setData(START); setStep(0); setDone(false); }}&gt;Register someone <span class="k">else</span>&lt;/button&gt;
+      &lt;/div&gt;
+    );
+  }
+
+  <span class="k">const</span> percent = ((step + 1) / STEPS.length) * 100;
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui ui-narrow&quot;</span>&gt;
+      &lt;ol className=<span class="s">&quot;stepper&quot;</span>&gt;
+        {STEPS.map((label, i) =&gt; (
+          &lt;li key={label} className={i &lt; step ? <span class="s">&quot;done&quot;</span> : i === step ? <span class="s">&quot;current&quot;</span> : <span class="s">&quot;&quot;</span>}
+              aria-current={i === step ? <span class="s">&quot;step&quot;</span> : undefined}&gt;
+            &lt;span&gt;{i &lt; step ? <span class="s">&quot;✓&quot;</span> : i + 1}&lt;/span&gt;{label}
+          &lt;/li&gt;
+        ))}
+      &lt;/ol&gt;
+      &lt;div className=<span class="s">&quot;ui-progress&quot;</span>&gt;&lt;span style={{ width: percent + <span class="s">&quot;%&quot;</span> }}&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Step {step + 1} <span class="k">of</span> {STEPS.length}&lt;/p&gt;
+
+      {step === 0 &amp;&amp; (
+        &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+          &lt;Field label=<span class="s">&quot;Email&quot;</span> name=<span class="s">&quot;email&quot;</span> error={errors.email}&gt;&lt;input type=<span class="s">&quot;email&quot;</span> {...input(<span class="s">&quot;email&quot;</span>)} /&gt;&lt;/Field&gt;
+          &lt;Field label=<span class="s">&quot;Password&quot;</span> name=<span class="s">&quot;password&quot;</span> error={errors.password}&gt;&lt;input type=<span class="s">&quot;password&quot;</span> {...input(<span class="s">&quot;password&quot;</span>)} /&gt;&lt;/Field&gt;
+          &lt;Field label=<span class="s">&quot;Confirm password&quot;</span> name=<span class="s">&quot;confirm&quot;</span> error={errors.confirm}&gt;&lt;input type=<span class="s">&quot;password&quot;</span> {...input(<span class="s">&quot;confirm&quot;</span>)} /&gt;&lt;/Field&gt;
+        &lt;/div&gt;
+      )}
+      {step === 1 &amp;&amp; (
+        &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+          &lt;Field label=<span class="s">&quot;Full name&quot;</span> name=<span class="s">&quot;fullName&quot;</span> error={errors.fullName}&gt;&lt;input {...input(<span class="s">&quot;fullName&quot;</span>)} /&gt;&lt;/Field&gt;
+          &lt;Field label=<span class="s">&quot;Major&quot;</span> name=<span class="s">&quot;major&quot;</span> error={errors.major}&gt;
+            &lt;select {...input(<span class="s">&quot;major&quot;</span>, { as: <span class="s">&quot;select&quot;</span> })}&gt;
+              &lt;option value=<span class="s">&quot;&quot;</span>&gt;Choose…&lt;/option&gt;
+              &lt;option&gt;Computer Engineering&lt;/option&gt;&lt;option&gt;Software Engineering&lt;/option&gt;
+              &lt;option&gt;Artificial Intelligence&lt;/option&gt;&lt;option&gt;Data Science&lt;/option&gt;
+            &lt;/select&gt;
+          &lt;/Field&gt;
+          &lt;Field label=<span class="s">&quot;Year&quot;</span> name=<span class="s">&quot;year&quot;</span> error={errors.year}&gt;
+            &lt;select {...input(<span class="s">&quot;year&quot;</span>, { as: <span class="s">&quot;select&quot;</span> })}&gt;
+              &lt;option value=<span class="s">&quot;&quot;</span>&gt;Choose…&lt;/option&gt;
+              {[1, 2, 3, 4].map((y) =&gt; &lt;option key={y} value={y}&gt;Year {y}&lt;/option&gt;)}
+            &lt;/select&gt;
+          &lt;/Field&gt;
+        &lt;/div&gt;
+      )}
+      {step === 2 &amp;&amp; (
+        &lt;dl className=<span class="s">&quot;review ui-card&quot;</span>&gt;
+          &lt;div&gt;&lt;dt&gt;Email&lt;/dt&gt;&lt;dd&gt;{data.email}&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Password&lt;/dt&gt;&lt;dd&gt;{<span class="s">&quot;•&quot;</span>.repeat(data.password.length)}&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Full name&lt;/dt&gt;&lt;dd&gt;{data.fullName}&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Major&lt;/dt&gt;&lt;dd&gt;{data.major}&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Year&lt;/dt&gt;&lt;dd&gt;Year {data.year}&lt;/dd&gt;&lt;/div&gt;
+        &lt;/dl&gt;
+      )}
+
+      &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+        &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> onClick={() =&gt; { setErrors({}); setStep((s) =&gt; s - 1); }} disabled={step === 0}&gt;← Back&lt;/button&gt;
+        {step &lt; STEPS.length - 1
+          ? &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={next}&gt;Next →&lt;/button&gt;
+          : &lt;button className=<span class="s">&quot;ui-btn&quot;</span> onClick={() =&gt; setDone(true)}&gt;Create account&lt;/button&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;Wizard /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task4.html"><span>Previous</span><strong>&larr; 04 · Course feedback form</strong></a>
+        <a class="next" href="homework.html"><span>Next</span><strong>06 · Student profile editor &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+const STEPS = ["Account", "Personal", "Review"];
+const START = { email: "", password: "", confirm: "", fullName: "", major: "", year: "" };
+
+function validateStep(step, d) {
+  const e = {};
+  if (step === 0) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = "Enter a valid email.";
+    if (d.password.length < 8) e.password = "Use at least 8 characters.";
+    else if (!/\d/.test(d.password)) e.password = "Add at least one number.";
+    if (d.confirm !== d.password) e.confirm = "The passwords do not match.";
+  }
+  if (step === 1) {
+    if (d.fullName.trim().length < 2) e.fullName = "Enter your full name.";
+    if (!d.major) e.major = "Choose a major.";
+    if (!d.year) e.year = "Choose your year.";
+  }
+  return e;
+}
+
+function Field({ label, name, error, children }) {
+  return (
+    <div className="ui-field">
+      <label htmlFor={name}>{label}</label>
+      {children}
+      {error && <p className="ui-error" id={name + "-error"}>{error}</p>}
+    </div>
+  );
+}
+
+function Wizard() {
+  const [step, setStep] = useState(0);
+  const [data, setData] = useState(START);
+  const [errors, setErrors] = useState({});
+  const [done, setDone] = useState(false);
+
+  const handleChange = (e) => setData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  const input = (name, extra = {}) => ({
+    id: name, name, value: data[name], onChange: handleChange, "aria-invalid": !!errors[name],
+    className: (extra.as === "select" ? "ui-select" : "ui-input") + (errors[name] ? " invalid" : ""),
+  });
+
+  function next() {
+    const found = validateStep(step, data);
+    setErrors(found);
+    if (Object.keys(found).length === 0) setStep((s) => s + 1);
+  }
+
+  if (done) {
+    return (
+      <div className="ui ui-narrow">
+        <p className="ui-alert success">🎉 Welcome, {data.fullName}! Your account is ready.</p>
+        <button className="ui-btn ghost" onClick={() => { setData(START); setStep(0); setDone(false); }}>Register someone else</button>
+      </div>
+    );
+  }
+
+  const percent = ((step + 1) / STEPS.length) * 100;
+
+  return (
+    <div className="ui ui-narrow">
+      <ol className="stepper">
+        {STEPS.map((label, i) => (
+          <li key={label} className={i < step ? "done" : i === step ? "current" : ""}
+              aria-current={i === step ? "step" : undefined}>
+            <span>{i < step ? "✓" : i + 1}</span>{label}
+          </li>
+        ))}
+      </ol>
+      <div className="ui-progress"><span style={{ width: percent + "%" }}></span></div>
+      <p className="ui-muted">Step {step + 1} of {STEPS.length}</p>
+
+      {step === 0 && (
+        <div className="ui">
+          <Field label="Email" name="email" error={errors.email}><input type="email" {...input("email")} /></Field>
+          <Field label="Password" name="password" error={errors.password}><input type="password" {...input("password")} /></Field>
+          <Field label="Confirm password" name="confirm" error={errors.confirm}><input type="password" {...input("confirm")} /></Field>
+        </div>
+      )}
+      {step === 1 && (
+        <div className="ui">
+          <Field label="Full name" name="fullName" error={errors.fullName}><input {...input("fullName")} /></Field>
+          <Field label="Major" name="major" error={errors.major}>
+            <select {...input("major", { as: "select" })}>
+              <option value="">Choose…</option>
+              <option>Computer Engineering</option><option>Software Engineering</option>
+              <option>Artificial Intelligence</option><option>Data Science</option>
+            </select>
+          </Field>
+          <Field label="Year" name="year" error={errors.year}>
+            <select {...input("year", { as: "select" })}>
+              <option value="">Choose…</option>
+              {[1, 2, 3, 4].map((y) => <option key={y} value={y}>Year {y}</option>)}
+            </select>
+          </Field>
+        </div>
+      )}
+      {step === 2 && (
+        <dl className="review ui-card">
+          <div><dt>Email</dt><dd>{data.email}</dd></div>
+          <div><dt>Password</dt><dd>{"•".repeat(data.password.length)}</dd></div>
+          <div><dt>Full name</dt><dd>{data.fullName}</dd></div>
+          <div><dt>Major</dt><dd>{data.major}</dd></div>
+          <div><dt>Year</dt><dd>Year {data.year}</dd></div>
+        </dl>
+      )}
+
+      <div className="ui-row between">
+        <button className="ui-btn ghost" onClick={() => { setErrors({}); setStep((s) => s - 1); }} disabled={step === 0}>← Back</button>
+        {step < STEPS.length - 1
+          ? <button className="ui-btn" onClick={next}>Next →</button>
+          : <button className="ui-btn" onClick={() => setDone(true)}>Create account</button>}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <Wizard />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
