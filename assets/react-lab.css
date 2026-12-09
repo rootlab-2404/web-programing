@@ -292,3 +292,19 @@ a.part:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); col
 .item > span:nth-child(2) { min-width: 0; }
 .item .d, .lead, .notes-list li, .task-brief, .page-head h1 { overflow-wrap: break-word; }
 .lead code, .notes-list code, .task-brief code, .item .d code { overflow-wrap: anywhere; }
+
+/* Week 14-2 · Node.js previews */
+.http-res { border: 1px solid #d6e2df; border-radius: 12px; overflow: hidden; background: #fff; }
+.http-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid #e3ece9; font-size: .85rem; }
+.http-head code { font-family: var(--mono); color: var(--ink); }
+.http-body { border-radius: 0; max-height: 320px; overflow: auto; }
+.grades { min-width: 460px; }
+.grades caption { text-align: left; padding: 0 0 8px; }
+.table-scroll { overflow-x: auto; }
+.grade { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; font-family: var(--display); }
+.g-A { background: #dcfce7; color: #14532d; } .g-B { background: #e0f2fe; color: #075985; }
+.g-C { background: #fef9c3; color: #713f12; } .g-D { background: #ffedd5; color: #9a3412; } .g-F { background: #fee2e2; color: #991b1b; }
+.node-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid #e3ece9; }
+.node-hero > div:first-child { flex: 1 1 280px; min-width: 0; }
+.project { display: grid; gap: 10px; align-content: start; }
+.project .ui-btn { justify-self: start; }

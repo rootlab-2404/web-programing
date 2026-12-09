@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-2 exercise 1: Four routes and a JSON 404 fallback, data read with fs and the port from dotenv.">
+  <title>Node.js server · Week 14-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week14container.html">Week 14</a></li><li><a href="index.html">Week 14-2</a></li><li><span aria-current="page">Exercise 1</span></li></ol></nav>
+        <span class="eyebrow">Week 14-2 · Exercise 1 · Node.js server</span>
+        <h1>A Node.js server on the http module</h1>
+        <p class="lead">A server built on Node's built-in <code>http</code> module: a welcome route, the server time, students and projects read from JSON files, and a JSON 404 for anything else. GitHub Pages cannot run Node, so the preview answers the same routes in the browser from the same data.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">http</li><li class="tag">fs/promises</li><li class="tag">dotenv</li><li class="tag">JSON 404</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Build a Node.js server with the <code>http</code> module:</p><ul><li><code>/</code> welcome text, <code>/time</code> the server time, <code>/data</code> students from a JSON file, <code>/api/projects</code> portfolio projects.</li><li>Any other path returns a 404 instead of crashing.</li><li>The port comes from an <code>.env</code> file through <code>dotenv</code>.</li></ul><p>Run it: <code>cd "week 14/week 14-2/server"</code>, <code>npm install</code>, <code>npm start</code>, then open <code>http://localhost:3000</code>.</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>http.createServer()</code> gets every request. <code>new URL(req.url, …)</code> splits off the query string so <code>/time?x=1</code> still matches <code>/time</code>.</li><li>One <code>send()</code> helper writes the status, the <code>Content-Type</code> and the body, so every route answers the same way.</li><li><code>readJson()</code> uses <code>fs.promises.readFile</code>, so a slow disk never blocks other visitors. A broken file is caught and returned as a 500 error.</li><li>Unknown paths get <code>404</code> with a JSON body that names the path. Other methods than GET get <code>405</code>.</li><li><code>dotenv</code> reads <code>PORT</code> from <code>.env</code>. Only <code>.env.example</code> is committed, and <code>.gitignore</code> keeps the real <code>.env</code> and <code>node_modules</code> out of Git.</li><li><code>Access-Control-Allow-Origin: *</code> lets the React page in Task 04 call the API from the browser.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>4 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/server.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/server.js source code"><code><span class="c">// Week 14-2 · Task 01: a Node.js server on the built-in http module.</span>
+<span class="c">// Run: npm install &amp;&amp; npm start  -&gt;  http://localhost:3000</span>
+<span class="k">const</span> http = require(<span class="s">&quot;http&quot;</span>);
+<span class="k">const</span> fs = require(<span class="s">&quot;fs&quot;</span>);
+<span class="k">const</span> path = require(<span class="s">&quot;path&quot;</span>);
+
+<span class="c">// dotenv loads PORT from a local .env file (copy .env.example to .env).</span>
+<span class="c">// The try/catch keeps the server working even before `npm install`.</span>
+<span class="k">try</span> {
+  require(<span class="s">&quot;dotenv&quot;</span>).config({ path: path.join(__dirname, <span class="s">&quot;.env&quot;</span>) });
+} <span class="k">catch</span> {
+  console.log(<span class="s">&quot;dotenv is not installed yet, using the default port&quot;</span>);
+}
+
+<span class="k">const</span> PORT = Number(process.env.PORT) || 3000;
+
+<span class="c">// one helper for every response</span>
+<span class="k">function</span> send(res, status, body, type = <span class="s">&quot;application/json; charset=utf-8&quot;</span>) {
+  res.writeHead(status, {
+    <span class="s">&quot;Content-Type&quot;</span>: type,
+    <span class="s">&quot;Access-Control-Allow-Origin&quot;</span>: <span class="s">&quot;*&quot;</span>, <span class="c">// lets the React page (Task 04) call the API</span>
+  });
+  res.end(typeof body === <span class="s">&quot;string&quot;</span> ? body : JSON.stringify(body, null, 2));
+}
+
+<span class="c">// read a JSON file next to this script, asynchronously</span>
+<span class="k">async</span> <span class="k">function</span> readJson(file) {
+  <span class="k">const</span> text = <span class="k">await</span> fs.promises.readFile(path.join(__dirname, file), <span class="s">&quot;utf8&quot;</span>);
+  <span class="k">return</span> JSON.parse(text);
+}
+
+<span class="k">const</span> server = http.createServer(<span class="k">async</span> (req, res) =&gt; {
+  <span class="k">const</span> { pathname } = <span class="k">new</span> URL(req.url, <span class="s">`http://${req.headers.host || &quot;localhost&quot;}`</span>);
+  console.log(<span class="s">`${new Date().toLocaleTimeString(&quot;en-GB&quot;)}  ${req.method} ${pathname}`</span>);
+
+  <span class="k">if</span> (req.method !== <span class="s">&quot;GET&quot;</span>) {
+    <span class="k">return</span> send(res, 405, { error: <span class="s">&quot;Only GET is supported&quot;</span> });
+  }
+
+  <span class="k">try</span> {
+    <span class="k">if</span> (pathname === <span class="s">&quot;/&quot;</span>) {
+      <span class="k">return</span> send(res, 200, <span class="s">&quot;Welcome to Asadbek&#x27;s Week 14-2 Node.js server!&quot;</span>, <span class="s">&quot;text/plain; charset=utf-8&quot;</span>);
+    }
+    <span class="k">if</span> (pathname === <span class="s">&quot;/time&quot;</span>) {
+      <span class="k">const</span> now = <span class="k">new</span> Date();
+      <span class="k">return</span> send(res, 200, { iso: now.toISOString(), local: now.toLocaleString(<span class="s">&quot;en-GB&quot;</span>) });
+    }
+    <span class="k">if</span> (pathname === <span class="s">&quot;/data&quot;</span>) {
+      <span class="k">return</span> send(res, 200, <span class="k">await</span> readJson(<span class="s">&quot;students.json&quot;</span>));
+    }
+    <span class="k">if</span> (pathname === <span class="s">&quot;/api/projects&quot;</span>) {
+      <span class="k">return</span> send(res, 200, <span class="k">await</span> readJson(<span class="s">&quot;projects.json&quot;</span>));
+    }
+    <span class="c">// every other path: a JSON 404 instead of a crash</span>
+    <span class="k">return</span> send(res, 404, { error: <span class="s">&quot;Route not found&quot;</span>, path: pathname });
+  } <span class="k">catch</span> (error) {
+    <span class="k">return</span> send(res, 500, { error: <span class="s">&quot;Server error&quot;</span>, message: error.message });
+  }
+});
+
+server.listen(PORT, () =&gt; {
+  console.log(<span class="s">`Server running at http://localhost:${PORT}`</span>);
+});</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/package.json</b></div>
+            <pre class="code" tabindex="0" aria-label="server/package.json source code"><code>{
+  <span class="s">&quot;name&quot;</span>: <span class="s">&quot;week14-2-server&quot;</span>,
+  <span class="s">&quot;version&quot;</span>: <span class="s">&quot;1.0.0&quot;</span>,
+  <span class="s">&quot;private&quot;</span>: true,
+  <span class="s">&quot;description&quot;</span>: <span class="s">&quot;Week 14-2 Node.js tasks: http server, grade calculator and practice exercises&quot;</span>,
+  <span class="s">&quot;main&quot;</span>: <span class="s">&quot;server.js&quot;</span>,
+  <span class="s">&quot;scripts&quot;</span>: {
+    <span class="s">&quot;start&quot;</span>: <span class="s">&quot;node server.js&quot;</span>,
+    <span class="s">&quot;grades&quot;</span>: <span class="s">&quot;node grades.js&quot;</span>
+  },
+  <span class="s">&quot;dependencies&quot;</span>: {
+    <span class="s">&quot;dotenv&quot;</span>: <span class="s">&quot;^16.4.5&quot;</span>
+  }
+}</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/.env.example</b></div>
+            <pre class="code" tabindex="0" aria-label="server/.env.example source code"><code># Copy this file to .env (never commit .env)
+PORT=3000</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ServerPreview.jsx (browser preview)</b></div>
+            <pre class="code" tabindex="0" aria-label="ServerPreview.jsx (browser preview) source code"><code><span class="c">// Browser preview of server.js: the same routes, answered from the same JSON data</span>
+<span class="k">function</span> route(pathname) {
+  <span class="k">const</span> now = <span class="k">new</span> Date();
+  <span class="k">if</span> (pathname === <span class="s">&quot;/&quot;</span>) <span class="k">return</span> { status: 200, type: <span class="s">&quot;text/plain&quot;</span>, body: <span class="s">&quot;Welcome to Asadbek&#x27;s Week 14-2 Node.js server!&quot;</span> };
+  <span class="k">if</span> (pathname === <span class="s">&quot;/time&quot;</span>) <span class="k">return</span> { status: 200, type: <span class="s">&quot;application/json&quot;</span>, body: { iso: now.toISOString(), local: now.toLocaleString(<span class="s">&quot;en-GB&quot;</span>) } };
+  <span class="k">if</span> (pathname === <span class="s">&quot;/data&quot;</span>) <span class="k">return</span> { status: 200, type: <span class="s">&quot;application/json&quot;</span>, body: STUDENTS_JSON };
+  <span class="k">if</span> (pathname === <span class="s">&quot;/api/projects&quot;</span>) <span class="k">return</span> { status: 200, type: <span class="s">&quot;application/json&quot;</span>, body: PROJECTS_JSON };
+  <span class="k">return</span> { status: 404, type: <span class="s">&quot;application/json&quot;</span>, body: { error: <span class="s">&quot;Route not found&quot;</span>, path: pathname } };
+}
+
+<span class="k">const</span> ROUTES = [
+  [<span class="s">&quot;/&quot;</span>, <span class="s">&quot;Welcome&quot;</span>], [<span class="s">&quot;/time&quot;</span>, <span class="s">&quot;Server time&quot;</span>], [<span class="s">&quot;/data&quot;</span>, <span class="s">&quot;Students from disk&quot;</span>],
+  [<span class="s">&quot;/api/projects&quot;</span>, <span class="s">&quot;Portfolio projects&quot;</span>], [<span class="s">&quot;/anything-else&quot;</span>, <span class="s">&quot;404 fallback&quot;</span>],
+];
+
+<span class="k">function</span> ServerPreview() {
+  <span class="k">const</span> [path, setPath] = useState(<span class="s">&quot;/time&quot;</span>);
+  <span class="k">const</span> [custom, setCustom] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [log, setLog] = useState([]);
+  <span class="k">const</span> [res, setRes] = useState(() =&gt; route(<span class="s">&quot;/time&quot;</span>));
+
+  <span class="k">function</span> request(p) {
+    <span class="k">const</span> clean = <span class="s">&quot;/&quot;</span> + p.replace(/^\/+/, <span class="s">&quot;&quot;</span>).split(<span class="s">&quot;?&quot;</span>)[0];
+    <span class="k">const</span> r = route(clean);
+    setPath(clean);
+    setRes(r);
+    setLog((prev) =&gt; [<span class="s">`${new Date().toLocaleTimeString(&quot;en-GB&quot;)}  GET ${clean}  ${r.status}`</span>, ...prev].slice(0, 5));
+  }
+
+  <span class="k">const</span> body = typeof res.body === <span class="s">&quot;string&quot;</span> ? res.body : JSON.stringify(res.body, null, 2);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+        {ROUTES.map(([p, label]) =&gt; (
+          &lt;button key={p} className={<span class="s">&quot;ui-btn sm &quot;</span> + (p === path ? <span class="s">&quot;active&quot;</span> : <span class="s">&quot;ghost&quot;</span>)} onClick={() =&gt; request(p)} title={label}&gt;
+            GET {p}
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;form className=<span class="s">&quot;ui-row&quot;</span> onSubmit={(e) =&gt; { e.preventDefault(); <span class="k">if</span> (custom.trim()) request(custom.trim()); }}&gt;
+        &lt;label htmlFor=<span class="s">&quot;path&quot;</span> className=<span class="s">&quot;sr-only&quot;</span>&gt;Custom path&lt;/label&gt;
+        &lt;span className=<span class="s">&quot;ui-mono ui-muted&quot;</span>&gt;localhost:3000&lt;/span&gt;
+        &lt;input id=<span class="s">&quot;path&quot;</span> className=<span class="s">&quot;ui-input grow ui-mono&quot;</span> placeholder=<span class="s">&quot;/any/path&quot;</span> value={custom} onChange={(e) =&gt; setCustom(e.target.value)} /&gt;
+        &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Send&lt;/button&gt;
+      &lt;/form&gt;
+      &lt;div className=<span class="s">&quot;http-res&quot;</span>&gt;
+        &lt;div className=<span class="s">&quot;http-head&quot;</span>&gt;
+          &lt;span className={<span class="s">&quot;ui-badge &quot;</span> + (res.status === 200 ? <span class="s">&quot;ok&quot;</span> : <span class="s">&quot;bad&quot;</span>)}&gt;{res.status} {res.status === 200 ? <span class="s">&quot;OK&quot;</span> : <span class="s">&quot;Not Found&quot;</span>}&lt;/span&gt;
+          &lt;code&gt;GET {path}&lt;/code&gt;
+          &lt;span className=<span class="s">&quot;ui-muted&quot;</span>&gt;Content-Type: {res.type}&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;pre className=<span class="s">&quot;log http-body&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{body}&lt;/pre&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Server console&lt;/p&gt;
+        &lt;pre className=<span class="s">&quot;log&quot;</span>&gt;{[<span class="s">&quot;Server running at http://localhost:3000&quot;</span>, ...log.slice().reverse()].join(<span class="s">&quot;\n&quot;</span>)}&lt;/pre&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ServerPreview /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="index.html"><span>Previous</span><strong>&larr; Back to Week 14-2</strong></a>
+        <a class="next" href="task2.html"><span>Next</span><strong>02 · Grade calculator &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+// same data as server/students.json and server/projects.json
+const STUDENTS_JSON = [{"id": 1, "name": "Aziza Karimova", "major": "Computer Engineering", "scores": [95, 88, 92]}, {"id": 2, "name": "Bekzod Tursunov", "major": "Software Engineering", "scores": [78, 84, 80]}, {"id": 3, "name": "Diyora Ismoilova", "major": "Data Science", "scores": [70, 65, 71]}, {"id": 4, "name": "Javohir Rasulov", "major": "Computer Engineering", "scores": [55, 62, 57]}, {"id": 5, "name": "Malika Ergasheva", "major": "Artificial Intelligence", "scores": [96, 91, 96]}, {"id": 6, "name": "Jiwoo Park", "major": "Software Engineering", "scores": [84, 79, 77]}];
+const PROJECTS_JSON = [{"id": "cybershield", "title": "CyberShield", "description": "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.", "tech": ["JavaScript", "RSS / APIs", "Charts"], "url": "cybershield/index.html"}, {"id": "github-portfolio", "title": "GitHub API portfolio", "description": "A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.", "tech": ["React", "React Router", "REST API"], "url": "week%2014/week%2014-1/github-portfolio/index.html"}, {"id": "portfolio-spa", "title": "Portfolio SPA", "description": "Home, About, Projects, project details and Contact as one React Router app with no reloads.", "tech": ["React", "React Router"], "url": "week%2013/week%2013-2/portfolio/index.html"}, {"id": "weather", "title": "Weather dashboard", "description": "Live weather from Open-Meteo by city, coordinates or location, built with useEffect.", "tech": ["React", "useEffect", "Open-Meteo"], "url": "week%2012/week%2012-2/homework.html"}, {"id": "travel-planner", "title": "AI Travel Planner", "description": "TravelAI, the Team 19 project. My role was the designer.", "tech": ["UI design", "Team work"], "url": "https://bahriddinoff01.github.io/ai-travel-planner/"}];
+
+// Browser preview of server.js: the same routes, answered from the same JSON data
+function route(pathname) {
+  const now = new Date();
+  if (pathname === "/") return { status: 200, type: "text/plain", body: "Welcome to Asadbek's Week 14-2 Node.js server!" };
+  if (pathname === "/time") return { status: 200, type: "application/json", body: { iso: now.toISOString(), local: now.toLocaleString("en-GB") } };
+  if (pathname === "/data") return { status: 200, type: "application/json", body: STUDENTS_JSON };
+  if (pathname === "/api/projects") return { status: 200, type: "application/json", body: PROJECTS_JSON };
+  return { status: 404, type: "application/json", body: { error: "Route not found", path: pathname } };
+}
+
+const ROUTES = [
+  ["/", "Welcome"], ["/time", "Server time"], ["/data", "Students from disk"],
+  ["/api/projects", "Portfolio projects"], ["/anything-else", "404 fallback"],
+];
+
+function ServerPreview() {
+  const [path, setPath] = useState("/time");
+  const [custom, setCustom] = useState("");
+  const [log, setLog] = useState([]);
+  const [res, setRes] = useState(() => route("/time"));
+
+  function request(p) {
+    const clean = "/" + p.replace(/^\/+/, "").split("?")[0];
+    const r = route(clean);
+    setPath(clean);
+    setRes(r);
+    setLog((prev) => [`${new Date().toLocaleTimeString("en-GB")}  GET ${clean}  ${r.status}`, ...prev].slice(0, 5));
+  }
+
+  const body = typeof res.body === "string" ? res.body : JSON.stringify(res.body, null, 2);
+
+  return (
+    <div className="ui">
+      <div className="ui-row">
+        {ROUTES.map(([p, label]) => (
+          <button key={p} className={"ui-btn sm " + (p === path ? "active" : "ghost")} onClick={() => request(p)} title={label}>
+            GET {p}
+          </button>
+        ))}
+      </div>
+      <form className="ui-row" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) request(custom.trim()); }}>
+        <label htmlFor="path" className="sr-only">Custom path</label>
+        <span className="ui-mono ui-muted">localhost:3000</span>
+        <input id="path" className="ui-input grow ui-mono" placeholder="/any/path" value={custom} onChange={(e) => setCustom(e.target.value)} />
+        <button className="ui-btn" type="submit">Send</button>
+      </form>
+      <div className="http-res">
+        <div className="http-head">
+          <span className={"ui-badge " + (res.status === 200 ? "ok" : "bad")}>{res.status} {res.status === 200 ? "OK" : "Not Found"}</span>
+          <code>GET {path}</code>
+          <span className="ui-muted">Content-Type: {res.type}</span>
+        </div>
+        <pre className="log http-body" aria-live="polite">{body}</pre>
+      </div>
+      <div>
+        <p className="ui-kicker">Server console</p>
+        <pre className="log">{["Server running at http://localhost:3000", ...log.slice().reverse()].join("\n")}</pre>
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <ServerPreview />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

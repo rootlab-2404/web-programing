@@ -1,0 +1,37 @@
+[
+  {
+    "id": "cybershield",
+    "title": "CyberShield",
+    "description": "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.",
+    "tech": ["JavaScript", "RSS / APIs", "Charts"],
+    "url": "cybershield/index.html"
+  },
+  {
+    "id": "github-portfolio",
+    "title": "GitHub API portfolio",
+    "description": "A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.",
+    "tech": ["React", "React Router", "REST API"],
+    "url": "week%2014/week%2014-1/github-portfolio/index.html"
+  },
+  {
+    "id": "portfolio-spa",
+    "title": "Portfolio SPA",
+    "description": "Home, About, Projects, project details and Contact as one React Router app with no reloads.",
+    "tech": ["React", "React Router"],
+    "url": "week%2013/week%2013-2/portfolio/index.html"
+  },
+  {
+    "id": "weather",
+    "title": "Weather dashboard",
+    "description": "Live weather from Open-Meteo by city, coordinates or location, built with useEffect.",
+    "tech": ["React", "useEffect", "Open-Meteo"],
+    "url": "week%2012/week%2012-2/homework.html"
+  },
+  {
+    "id": "travel-planner",
+    "title": "AI Travel Planner",
+    "description": "TravelAI, the Team 19 project. My role was the designer.",
+    "tech": ["UI design", "Team work"],
+    "url": "https://bahriddinoff01.github.io/ai-travel-planner/"
+  }
+]

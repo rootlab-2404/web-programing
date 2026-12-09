@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Aziza Karimova",
+    "average": 91.7,
+    "grade": "A"
+  },
+  {
+    "name": "Bekzod Tursunov",
+    "average": 80.7,
+    "grade": "B"
+  },
+  {
+    "name": "Diyora Ismoilova",
+    "average": 68.7,
+    "grade": "D"
+  },
+  {
+    "name": "Javohir Rasulov",
+    "average": 58.0,
+    "grade": "F"
+  },
+  {
+    "name": "Malika Ergasheva",
+    "average": 94.3,
+    "grade": "A"
+  },
+  {
+    "name": "Jiwoo Park",
+    "average": 80.0,
+    "grade": "B"
+  }
+]

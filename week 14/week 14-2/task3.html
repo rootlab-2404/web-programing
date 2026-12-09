@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-2 exercise 3: Sync vs async reads, module.exports vs exports, listing files with sizes and reading JSON safely.">
+  <title>Node.js exercises · Week 14-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week14container.html">Week 14</a></li><li><a href="index.html">Week 14-2</a></li><li><span aria-current="page">Exercise 3</span></li></ol></nav>
+        <span class="eyebrow">Week 14-2 · Exercise 3 · Node.js exercises</span>
+        <h1>Node.js practice exercises</h1>
+        <p class="lead">Four short exercises on the parts of Node.js every server builds on: reading files, modules, the file system and JSON. Each has the question, the answer and a script you can run.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">fs/promises</li><li class="tag">path</li><li class="tag">modules</li><li class="tag">try / catch</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><strong>Exercise 1:</strong> the last <code>console.log</code> prints before the async read, which proves <code>readFile()</code> does not block.</li><li><strong>Exercise 2:</strong> <code>student.js</code> adds properties to <code>exports</code>, while <code>greet.js</code> must use <code>module.exports</code> because it exports one function.</li><li><strong>Exercise 3:</strong> <code>readdir()</code> + <code>stat()</code> + <code>isFile()</code>, awaited one by one inside an async function.</li><li><strong>Exercise 4:</strong> <code>readJson()</code> wraps both failure kinds (missing file, broken JSON) into one clear error. The script tries a missing file on purpose.</li><li>The sample output in the demo is what the scripts print in the <code>server</code> folder; file sizes depend on line endings.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>7 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/1-read-sync-async.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/1-read-sync-async.js source code"><code><span class="c">// Exercise 1: synchronous vs asynchronous file reading</span>
+<span class="k">const</span> fs = require(<span class="s">&quot;fs&quot;</span>);
+<span class="k">const</span> path = require(<span class="s">&quot;path&quot;</span>);
+<span class="k">const</span> file = path.join(__dirname, <span class="s">&quot;..&quot;</span>, <span class="s">&quot;students.json&quot;</span>);
+
+<span class="c">// blocking: nothing else runs until the whole file is read</span>
+<span class="k">const</span> data = fs.readFileSync(file, <span class="s">&quot;utf8&quot;</span>);
+console.log(<span class="s">&quot;sync read:&quot;</span>, JSON.parse(data).length, <span class="s">&quot;students&quot;</span>);
+
+<span class="c">// non-blocking: the callback runs later</span>
+fs.readFile(file, <span class="s">&quot;utf8&quot;</span>, (err, text) =&gt; {
+  <span class="k">if</span> (err) <span class="k">return</span> console.error(err.message);
+  console.log(<span class="s">&quot;async read:&quot;</span>, JSON.parse(text).length, <span class="s">&quot;students&quot;</span>);
+});
+
+console.log(<span class="s">&quot;this line runs before the async read finishes&quot;</span>);</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/student.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/student.js source code"><code><span class="c">// Exercise 2: adding properties to `exports` works…</span>
+exports.name = <span class="s">&quot;Asadbek Nosirjonov&quot;</span>;
+exports.major = <span class="s">&quot;Computer Engineering&quot;</span>;
+
+<span class="c">// …but `exports = { … }` would only repoint the local variable,</span>
+<span class="c">// and require() would still return the object above.</span></code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/greet.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/greet.js source code"><code><span class="c">// Exercise 2: one value instead of many -&gt; module.exports</span>
+module.exports = <span class="k">function</span> greet(name) {
+  <span class="k">return</span> <span class="s">`Hello, ${name}!`</span>;
+};</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/2-modules.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/2-modules.js source code"><code><span class="c">// Exercise 2: module.exports vs exports</span>
+<span class="k">const</span> student = require(<span class="s">&quot;./student&quot;</span>);
+<span class="k">const</span> greet = require(<span class="s">&quot;./greet&quot;</span>);
+
+console.log(student.name, <span class="s">&quot;-&quot;</span>, student.major);
+console.log(greet(student.name));</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/3-list-files.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/3-list-files.js source code"><code><span class="c">// Exercise 3: list every file in a folder with its size</span>
+<span class="k">const</span> fs = require(<span class="s">&quot;fs/promises&quot;</span>);
+<span class="k">const</span> path = require(<span class="s">&quot;path&quot;</span>);
+
+<span class="k">async</span> <span class="k">function</span> listFiles(dir = path.join(__dirname, <span class="s">&quot;..&quot;</span>)) {
+  <span class="k">const</span> entries = <span class="k">await</span> fs.readdir(dir);
+  <span class="k">for</span> (<span class="k">const</span> entry <span class="k">of</span> entries) {
+    <span class="k">const</span> fullPath = path.join(dir, entry);
+    <span class="k">const</span> stats = <span class="k">await</span> fs.stat(fullPath);
+    <span class="k">if</span> (stats.isFile()) console.log(<span class="s">`${entry.padEnd(20)} ${stats.size} bytes`</span>);
+  }
+}
+
+listFiles().<span class="k">catch</span>((error) =&gt; console.error(error.message));</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/exercises/4-read-json.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/exercises/4-read-json.js source code"><code><span class="c">// Exercise 4: reading JSON safely</span>
+<span class="k">const</span> fs = require(<span class="s">&quot;fs/promises&quot;</span>);
+<span class="k">const</span> path = require(<span class="s">&quot;path&quot;</span>);
+
+<span class="k">async</span> <span class="k">function</span> readJson(file) {
+  <span class="k">try</span> {
+    <span class="k">const</span> text = <span class="k">await</span> fs.readFile(file, <span class="s">&quot;utf8&quot;</span>);
+    <span class="k">return</span> JSON.parse(text);
+  } <span class="k">catch</span> (error) {
+    <span class="c">// missing file (ENOENT) or broken JSON (SyntaxError) end up here</span>
+    <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`Could not read ${path.basename(file)}: ${error.message}`</span>);
+  }
+}
+
+readJson(path.join(__dirname, <span class="s">&quot;..&quot;</span>, <span class="s">&quot;students.json&quot;</span>))
+  .then((students) =&gt; console.log(students.length, <span class="s">&quot;students loaded&quot;</span>))
+  .<span class="k">catch</span>((error) =&gt; console.error(error.message));
+
+readJson(path.join(__dirname, <span class="s">&quot;missing.json&quot;</span>))
+  .<span class="k">catch</span>((error) =&gt; console.error(error.message));</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>ExerciseExplorer.jsx (demo)</b></div>
+            <pre class="code" tabindex="0" aria-label="ExerciseExplorer.jsx (demo) source code"><code><span class="k">const</span> EXERCISES = [
+  {
+    title: <span class="s">&quot;Synchronous vs asynchronous reading&quot;</span>,
+    question: <span class="s">&quot;What is the difference between readFileSync() and readFile(), and which one belongs in a server?&quot;</span>,
+    answer: <span class="s">&quot;readFileSync() blocks the event loop until the file is read, so every other request waits. readFile() hands the read to the operating system and calls back later, so Node keeps serving other work. In a server, use the asynchronous form.&quot;</span>,
+    command: <span class="s">&quot;node exercises/1-read-sync-async.js&quot;</span>,
+    output: [<span class="s">&quot;sync read: 6 students&quot;</span>, <span class="s">&quot;this line runs before the async read finishes&quot;</span>, <span class="s">&quot;async read: 6 students&quot;</span>],
+  },
+  {
+    title: <span class="s">&quot;module.exports vs exports&quot;</span>,
+    question: <span class="s">&quot;What goes wrong when you reassign exports instead of adding properties to it?&quot;</span>,
+    answer: <span class="s">&quot;exports starts as a reference to module.exports. Adding properties through either name works, but exports = {…} only repoints the local variable: require() still returns the original object. To export a single function, use module.exports = ….&quot;</span>,
+    command: <span class="s">&quot;node exercises/2-modules.js&quot;</span>,
+    output: [<span class="s">&quot;Asadbek Nosirjonov - Computer Engineering&quot;</span>, <span class="s">&quot;Hello, Asadbek Nosirjonov!&quot;</span>],
+  },
+  {
+    title: <span class="s">&quot;List files and their sizes&quot;</span>,
+    question: <span class="s">&quot;With fs/promises and path, print every file in a folder with its size in bytes.&quot;</span>,
+    answer: <span class="s">&quot;readdir() lists the names, path.join() builds a portable path, stat() returns the metadata and isFile() skips folders. The loop is awaited inside an async function, so the event loop stays free.&quot;</span>,
+    command: <span class="s">&quot;node exercises/3-list-files.js&quot;</span>,
+    output: [<span class="s">&quot;README.md            612 bytes&quot;</span>, <span class="s">&quot;grades.js            823 bytes&quot;</span>, <span class="s">&quot;grades.json          556 bytes&quot;</span>, <span class="s">&quot;package.json         344 bytes&quot;</span>, <span class="s">&quot;projects.json        1310 bytes&quot;</span>, <span class="s">&quot;server.js            1946 bytes&quot;</span>, <span class="s">&quot;students.json        596 bytes&quot;</span>],
+  },
+  {
+    title: <span class="s">&quot;Reading JSON safely&quot;</span>,
+    question: <span class="s">&quot;Write an async helper that reads and parses a JSON file. Why is try/catch needed?&quot;</span>,
+    answer: <span class="s">&quot;readFile() rejects when the file is missing and JSON.parse() throws on broken text. Both surface as exceptions, so the helper catches them and throws one readable error instead of leaving an unhandled rejection.&quot;</span>,
+    command: <span class="s">&quot;node exercises/4-read-json.js&quot;</span>,
+    output: [<span class="s">&quot;6 students loaded&quot;</span>, <span class="s">&quot;Could not read missing.json: ENOENT: no such file or directory, open &#x27;…/missing.json&#x27;&quot;</span>],
+  },
+];
+
+<span class="k">function</span> ExerciseExplorer() {
+  <span class="k">const</span> [active, setActive] = useState(0);
+  <span class="k">const</span> [ran, setRan] = useState(false);
+  <span class="k">const</span> ex = EXERCISES[active];
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;ui-row&quot;</span> role=<span class="s">&quot;tablist&quot;</span> aria-label=<span class="s">&quot;Exercises&quot;</span>&gt;
+        {EXERCISES.map((e, i) =&gt; (
+          &lt;button key={e.title} role=<span class="s">&quot;tab&quot;</span> aria-selected={i === active}
+                  className={<span class="s">&quot;ui-btn sm &quot;</span> + (i === active ? <span class="s">&quot;active&quot;</span> : <span class="s">&quot;ghost&quot;</span>)}
+                  onClick={() =&gt; { setActive(i); setRan(false); }}&gt;
+            {String(i + 1).padStart(2, <span class="s">&quot;0&quot;</span>)} · {e.title}
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div className=<span class="s">&quot;ui-card ui&quot;</span> role=<span class="s">&quot;tabpanel&quot;</span>&gt;
+        &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Exercise {active + 1}&lt;/p&gt;
+        &lt;h3&gt;{ex.question}&lt;/h3&gt;
+        &lt;p&gt;{ex.answer}&lt;/p&gt;
+        &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+          &lt;code className=<span class="s">&quot;ui-mono&quot;</span>&gt;$ {ex.command}&lt;/code&gt;
+          &lt;button className=<span class="s">&quot;ui-btn sm&quot;</span> onClick={() =&gt; setRan(true)}&gt;▶ Show output&lt;/button&gt;
+        &lt;/div&gt;
+        {ran &amp;&amp; &lt;pre className=<span class="s">&quot;log&quot;</span> aria-live=<span class="s">&quot;polite&quot;</span>&gt;{ex.output.join(<span class="s">&quot;\n&quot;</span>)}&lt;/pre&gt;}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;ExerciseExplorer /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task2.html"><span>Previous</span><strong>&larr; 02 · Grade calculator</strong></a>
+        <a class="next" href="task4.html"><span>Next</span><strong>04 · React portfolio + Node API &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+// same data as server/students.json and server/projects.json
+const STUDENTS_JSON = [{"id": 1, "name": "Aziza Karimova", "major": "Computer Engineering", "scores": [95, 88, 92]}, {"id": 2, "name": "Bekzod Tursunov", "major": "Software Engineering", "scores": [78, 84, 80]}, {"id": 3, "name": "Diyora Ismoilova", "major": "Data Science", "scores": [70, 65, 71]}, {"id": 4, "name": "Javohir Rasulov", "major": "Computer Engineering", "scores": [55, 62, 57]}, {"id": 5, "name": "Malika Ergasheva", "major": "Artificial Intelligence", "scores": [96, 91, 96]}, {"id": 6, "name": "Jiwoo Park", "major": "Software Engineering", "scores": [84, 79, 77]}];
+const PROJECTS_JSON = [{"id": "cybershield", "title": "CyberShield", "description": "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.", "tech": ["JavaScript", "RSS / APIs", "Charts"], "url": "cybershield/index.html"}, {"id": "github-portfolio", "title": "GitHub API portfolio", "description": "A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.", "tech": ["React", "React Router", "REST API"], "url": "week%2014/week%2014-1/github-portfolio/index.html"}, {"id": "portfolio-spa", "title": "Portfolio SPA", "description": "Home, About, Projects, project details and Contact as one React Router app with no reloads.", "tech": ["React", "React Router"], "url": "week%2013/week%2013-2/portfolio/index.html"}, {"id": "weather", "title": "Weather dashboard", "description": "Live weather from Open-Meteo by city, coordinates or location, built with useEffect.", "tech": ["React", "useEffect", "Open-Meteo"], "url": "week%2012/week%2012-2/homework.html"}, {"id": "travel-planner", "title": "AI Travel Planner", "description": "TravelAI, the Team 19 project. My role was the designer.", "tech": ["UI design", "Team work"], "url": "https://bahriddinoff01.github.io/ai-travel-planner/"}];
+
+const EXERCISES = [
+  {
+    title: "Synchronous vs asynchronous reading",
+    question: "What is the difference between readFileSync() and readFile(), and which one belongs in a server?",
+    answer: "readFileSync() blocks the event loop until the file is read, so every other request waits. readFile() hands the read to the operating system and calls back later, so Node keeps serving other work. In a server, use the asynchronous form.",
+    command: "node exercises/1-read-sync-async.js",
+    output: ["sync read: 6 students", "this line runs before the async read finishes", "async read: 6 students"],
+  },
+  {
+    title: "module.exports vs exports",
+    question: "What goes wrong when you reassign exports instead of adding properties to it?",
+    answer: "exports starts as a reference to module.exports. Adding properties through either name works, but exports = {…} only repoints the local variable: require() still returns the original object. To export a single function, use module.exports = ….",
+    command: "node exercises/2-modules.js",
+    output: ["Asadbek Nosirjonov - Computer Engineering", "Hello, Asadbek Nosirjonov!"],
+  },
+  {
+    title: "List files and their sizes",
+    question: "With fs/promises and path, print every file in a folder with its size in bytes.",
+    answer: "readdir() lists the names, path.join() builds a portable path, stat() returns the metadata and isFile() skips folders. The loop is awaited inside an async function, so the event loop stays free.",
+    command: "node exercises/3-list-files.js",
+    output: ["README.md            612 bytes", "grades.js            823 bytes", "grades.json          556 bytes", "package.json         344 bytes", "projects.json        1310 bytes", "server.js            1946 bytes", "students.json        596 bytes"],
+  },
+  {
+    title: "Reading JSON safely",
+    question: "Write an async helper that reads and parses a JSON file. Why is try/catch needed?",
+    answer: "readFile() rejects when the file is missing and JSON.parse() throws on broken text. Both surface as exceptions, so the helper catches them and throws one readable error instead of leaving an unhandled rejection.",
+    command: "node exercises/4-read-json.js",
+    output: ["6 students loaded", "Could not read missing.json: ENOENT: no such file or directory, open '…/missing.json'"],
+  },
+];
+
+function ExerciseExplorer() {
+  const [active, setActive] = useState(0);
+  const [ran, setRan] = useState(false);
+  const ex = EXERCISES[active];
+
+  return (
+    <div className="ui">
+      <div className="ui-row" role="tablist" aria-label="Exercises">
+        {EXERCISES.map((e, i) => (
+          <button key={e.title} role="tab" aria-selected={i === active}
+                  className={"ui-btn sm " + (i === active ? "active" : "ghost")}
+                  onClick={() => { setActive(i); setRan(false); }}>
+            {String(i + 1).padStart(2, "0")} · {e.title}
+          </button>
+        ))}
+      </div>
+      <div className="ui-card ui" role="tabpanel">
+        <p className="ui-kicker">Exercise {active + 1}</p>
+        <h3>{ex.question}</h3>
+        <p>{ex.answer}</p>
+        <div className="ui-row between">
+          <code className="ui-mono">$ {ex.command}</code>
+          <button className="ui-btn sm" onClick={() => setRan(true)}>▶ Show output</button>
+        </div>
+        {ran && <pre className="log" aria-live="polite">{ex.output.join("\n")}</pre>}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <ExerciseExplorer />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

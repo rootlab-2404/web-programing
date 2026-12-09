@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-2 homework: A React portfolio that loads its projects from GET /api/projects, with bundled fallback data.">
+  <title>React portfolio + Node API · Week 14-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week14container.html">Week 14</a></li><li><a href="index.html">Week 14-2</a></li><li><span aria-current="page">Homework</span></li></ol></nav>
+        <span class="eyebrow">Week 14-2 · Homework · React portfolio + Node API</span>
+        <h1>React portfolio with a Node.js API</h1>
+        <p class="lead">A React portfolio whose project list comes from my Node server at <code>/api/projects</code>. When the server is not running (as on GitHub Pages) it waits two seconds, then shows the bundled copy of the same data and says so.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">React</li><li class="tag">fetch</li><li class="tag">Node API</li><li class="tag">Fallback</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Connect a React front end to the Node.js server:</p><ul><li>Load the portfolio projects from <code>GET /api/projects</code>.</li><li>Show a loading state while the request runs.</li><li>When the server is not available, fall back to bundled data instead of an empty page.</li></ul></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>loadProjects()</code> calls <code>http://localhost:3000/api/projects</code> with a 2-second timeout made from an <code>AbortController</code>.</li><li>If the request fails or times out, it returns the bundled copy of <code>projects.json</code> and marks the source as <code>fallback</code>. The badge shows which one you are seeing.</li><li>The effect depends on <code>[attempt]</code>, so Retry simply bumps a counter. The cleanup aborts a request that is still running.</li><li>The server sends <code>Access-Control-Allow-Origin: *</code>; without it the browser would block the response from another origin.</li><li>To see live data: start the server with <code>npm start</code>, open this page and press Retry.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>2 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/projects.json</b></div>
+            <pre class="code" tabindex="0" aria-label="server/projects.json source code"><code>[
+  {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;cybershield&quot;</span>,
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;CyberShield&quot;</span>,
+    <span class="s">&quot;description&quot;</span>: <span class="s">&quot;A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.&quot;</span>,
+    <span class="s">&quot;tech&quot;</span>: [<span class="s">&quot;JavaScript&quot;</span>, <span class="s">&quot;RSS / APIs&quot;</span>, <span class="s">&quot;Charts&quot;</span>],
+    <span class="s">&quot;url&quot;</span>: <span class="s">&quot;cybershield/index.html&quot;</span>
+  },
+  {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;github-portfolio&quot;</span>,
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;GitHub API portfolio&quot;</span>,
+    <span class="s">&quot;description&quot;</span>: <span class="s">&quot;A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.&quot;</span>,
+    <span class="s">&quot;tech&quot;</span>: [<span class="s">&quot;React&quot;</span>, <span class="s">&quot;React Router&quot;</span>, <span class="s">&quot;REST API&quot;</span>],
+    <span class="s">&quot;url&quot;</span>: <span class="s">&quot;week%2014/week%2014-1/github-portfolio/index.html&quot;</span>
+  },
+  {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;portfolio-spa&quot;</span>,
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Portfolio SPA&quot;</span>,
+    <span class="s">&quot;description&quot;</span>: <span class="s">&quot;Home, About, Projects, project details and Contact as one React Router app with no reloads.&quot;</span>,
+    <span class="s">&quot;tech&quot;</span>: [<span class="s">&quot;React&quot;</span>, <span class="s">&quot;React Router&quot;</span>],
+    <span class="s">&quot;url&quot;</span>: <span class="s">&quot;week%2013/week%2013-2/portfolio/index.html&quot;</span>
+  },
+  {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;weather&quot;</span>,
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;Weather dashboard&quot;</span>,
+    <span class="s">&quot;description&quot;</span>: <span class="s">&quot;Live weather from Open-Meteo by city, coordinates or location, built with useEffect.&quot;</span>,
+    <span class="s">&quot;tech&quot;</span>: [<span class="s">&quot;React&quot;</span>, <span class="s">&quot;useEffect&quot;</span>, <span class="s">&quot;Open-Meteo&quot;</span>],
+    <span class="s">&quot;url&quot;</span>: <span class="s">&quot;week%2012/week%2012-2/homework.html&quot;</span>
+  },
+  {
+    <span class="s">&quot;id&quot;</span>: <span class="s">&quot;travel-planner&quot;</span>,
+    <span class="s">&quot;title&quot;</span>: <span class="s">&quot;AI Travel Planner&quot;</span>,
+    <span class="s">&quot;description&quot;</span>: <span class="s">&quot;TravelAI, the Team 19 project. My role was the designer.&quot;</span>,
+    <span class="s">&quot;tech&quot;</span>: [<span class="s">&quot;UI design&quot;</span>, <span class="s">&quot;Team work&quot;</span>],
+    <span class="s">&quot;url&quot;</span>: <span class="s">&quot;https://bahriddinoff01.github.io/ai-travel-planner/&quot;</span>
+  }
+]</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>NodePortfolio.jsx</b></div>
+            <pre class="code" tabindex="0" aria-label="NodePortfolio.jsx source code"><code><span class="k">const</span> API_URL = <span class="s">&quot;http://localhost:3000/api/projects&quot;</span>;
+<span class="k">const</span> SITE = <span class="s">&quot;../../&quot;</span>; <span class="c">// project urls in projects.json are relative to the site root</span>
+
+<span class="c">// fetch the projects from the Node API; give up after 2 seconds</span>
+<span class="k">async</span> <span class="k">function</span> loadProjects(signal) {
+  <span class="k">const</span> timeout = <span class="k">new</span> AbortController();
+  <span class="k">const</span> timer = setTimeout(() =&gt; timeout.abort(), 2000);
+  signal.addEventListener(<span class="s">&quot;abort&quot;</span>, () =&gt; timeout.abort());
+  <span class="k">try</span> {
+    <span class="k">const</span> res = <span class="k">await</span> fetch(API_URL, { signal: timeout.signal });
+    <span class="k">if</span> (!res.ok) <span class="k">throw</span> <span class="k">new</span> Error(<span class="s">`API answered ${res.status}`</span>);
+    <span class="k">return</span> { projects: <span class="k">await</span> res.json(), source: <span class="s">&quot;api&quot;</span> };
+  } <span class="k">catch</span> {
+    <span class="c">// server not running (or GitHub Pages): use the bundled copy</span>
+    <span class="k">return</span> { projects: PROJECTS_JSON, source: <span class="s">&quot;fallback&quot;</span> };
+  } <span class="k">finally</span> {
+    clearTimeout(timer);
+  }
+}
+
+<span class="k">function</span> ProjectCard({ project }) {
+  <span class="k">const</span> href = project.url.startsWith(<span class="s">&quot;http&quot;</span>) ? project.url : SITE + project.url;
+  <span class="k">return</span> (
+    &lt;article className=<span class="s">&quot;ui-card hover project&quot;</span>&gt;
+      &lt;h3&gt;{project.title}&lt;/h3&gt;
+      &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;{project.description}&lt;/p&gt;
+      &lt;ul className=<span class="s">&quot;ui-tags&quot;</span>&gt;{project.tech.map((t) =&gt; &lt;li key={t}&gt;{t}&lt;/li&gt;)}&lt;/ul&gt;
+      &lt;a className=<span class="s">&quot;ui-btn sm&quot;</span> href={href} target=<span class="s">&quot;_blank&quot;</span> rel=<span class="s">&quot;noopener noreferrer&quot;</span>&gt;Open ↗&lt;/a&gt;
+    &lt;/article&gt;
+  );
+}
+
+<span class="k">function</span> NodePortfolio() {
+  <span class="k">const</span> [state, setState] = useState({ loading: true, projects: [], source: <span class="s">&quot;&quot;</span> });
+  <span class="k">const</span> [attempt, setAttempt] = useState(0);
+
+  useEffect(() =&gt; {
+    <span class="k">const</span> controller = <span class="k">new</span> AbortController();
+    setState((s) =&gt; ({ ...s, loading: true }));
+    loadProjects(controller.signal).then((result) =&gt; {
+      <span class="k">if</span> (!controller.signal.aborted) setState({ loading: false, ...result });
+    });
+    <span class="k">return</span> () =&gt; controller.abort();
+  }, [attempt]);
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;div className=<span class="s">&quot;node-hero&quot;</span>&gt;
+        &lt;div&gt;
+          &lt;p className=<span class="s">&quot;ui-kicker&quot;</span>&gt;Portfolio · powered by Node.js&lt;/p&gt;
+          &lt;h3 className=<span class="s">&quot;ui-title&quot;</span>&gt;Asadbek Nosirjonov&lt;/h3&gt;
+          &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;Computer Engineering student at Gachon University. The project list below comes <span class="k">from</span> &lt;code&gt;GET /api/projects&lt;/code&gt;.&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+          {state.loading
+            ? &lt;span className=<span class="s">&quot;ui-badge&quot;</span>&gt;&lt;span className=<span class="s">&quot;ui-spinner&quot;</span> aria-hidden=<span class="s">&quot;true&quot;</span>&gt;&lt;/span&gt; Contacting localhost:3000…&lt;/span&gt;
+            : state.source === <span class="s">&quot;api&quot;</span>
+              ? &lt;span className=<span class="s">&quot;ui-badge ok&quot;</span>&gt;● Live <span class="k">from</span> the Node API&lt;/span&gt;
+              : &lt;span className=<span class="s">&quot;ui-badge warn&quot;</span>&gt;● Server offline · bundled data&lt;/span&gt;}
+          &lt;button className=<span class="s">&quot;ui-btn sm ghost&quot;</span> onClick={() =&gt; setAttempt((n) =&gt; n + 1)} disabled={state.loading}&gt;Retry&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      {!state.loading &amp;&amp; state.source === <span class="s">&quot;fallback&quot;</span> &amp;&amp; (
+        &lt;p className=<span class="s">&quot;ui-alert info&quot;</span>&gt;Run &lt;code&gt;npm start&lt;/code&gt; in &lt;code&gt;week 14/week 14-2/server&lt;/code&gt; and press Retry to load the list <span class="k">from</span> your own server.&lt;/p&gt;
+      )}
+      &lt;div className=<span class="s">&quot;ui-grid wide&quot;</span> aria-busy={state.loading}&gt;
+        {state.loading
+          ? [1, 2, 3].map((i) =&gt; &lt;div key={i} className=<span class="s">&quot;ui-skeleton&quot;</span> style={{ height: 170 }}&gt;&lt;/div&gt;)
+          : state.projects.map((p) =&gt; &lt;ProjectCard key={p.id} project={p} /&gt;)}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;NodePortfolio /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task3.html"><span>Previous</span><strong>&larr; 03 · Node.js exercises</strong></a>
+        <a class="next" href="index.html"><span>Back to</span><strong>Week 14-2 · Node.js &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+// same data as server/students.json and server/projects.json
+const STUDENTS_JSON = [{"id": 1, "name": "Aziza Karimova", "major": "Computer Engineering", "scores": [95, 88, 92]}, {"id": 2, "name": "Bekzod Tursunov", "major": "Software Engineering", "scores": [78, 84, 80]}, {"id": 3, "name": "Diyora Ismoilova", "major": "Data Science", "scores": [70, 65, 71]}, {"id": 4, "name": "Javohir Rasulov", "major": "Computer Engineering", "scores": [55, 62, 57]}, {"id": 5, "name": "Malika Ergasheva", "major": "Artificial Intelligence", "scores": [96, 91, 96]}, {"id": 6, "name": "Jiwoo Park", "major": "Software Engineering", "scores": [84, 79, 77]}];
+const PROJECTS_JSON = [{"id": "cybershield", "title": "CyberShield", "description": "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.", "tech": ["JavaScript", "RSS / APIs", "Charts"], "url": "cybershield/index.html"}, {"id": "github-portfolio", "title": "GitHub API portfolio", "description": "A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.", "tech": ["React", "React Router", "REST API"], "url": "week%2014/week%2014-1/github-portfolio/index.html"}, {"id": "portfolio-spa", "title": "Portfolio SPA", "description": "Home, About, Projects, project details and Contact as one React Router app with no reloads.", "tech": ["React", "React Router"], "url": "week%2013/week%2013-2/portfolio/index.html"}, {"id": "weather", "title": "Weather dashboard", "description": "Live weather from Open-Meteo by city, coordinates or location, built with useEffect.", "tech": ["React", "useEffect", "Open-Meteo"], "url": "week%2012/week%2012-2/homework.html"}, {"id": "travel-planner", "title": "AI Travel Planner", "description": "TravelAI, the Team 19 project. My role was the designer.", "tech": ["UI design", "Team work"], "url": "https://bahriddinoff01.github.io/ai-travel-planner/"}];
+
+const API_URL = "http://localhost:3000/api/projects";
+const SITE = "../../"; // project urls in projects.json are relative to the site root
+
+// fetch the projects from the Node API; give up after 2 seconds
+async function loadProjects(signal) {
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 2000);
+  signal.addEventListener("abort", () => timeout.abort());
+  try {
+    const res = await fetch(API_URL, { signal: timeout.signal });
+    if (!res.ok) throw new Error(`API answered ${res.status}`);
+    return { projects: await res.json(), source: "api" };
+  } catch {
+    // server not running (or GitHub Pages): use the bundled copy
+    return { projects: PROJECTS_JSON, source: "fallback" };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function ProjectCard({ project }) {
+  const href = project.url.startsWith("http") ? project.url : SITE + project.url;
+  return (
+    <article className="ui-card hover project">
+      <h3>{project.title}</h3>
+      <p className="ui-muted">{project.description}</p>
+      <ul className="ui-tags">{project.tech.map((t) => <li key={t}>{t}</li>)}</ul>
+      <a className="ui-btn sm" href={href} target="_blank" rel="noopener noreferrer">Open ↗</a>
+    </article>
+  );
+}
+
+function NodePortfolio() {
+  const [state, setState] = useState({ loading: true, projects: [], source: "" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState((s) => ({ ...s, loading: true }));
+    loadProjects(controller.signal).then((result) => {
+      if (!controller.signal.aborted) setState({ loading: false, ...result });
+    });
+    return () => controller.abort();
+  }, [attempt]);
+
+  return (
+    <div className="ui">
+      <div className="node-hero">
+        <div>
+          <p className="ui-kicker">Portfolio · powered by Node.js</p>
+          <h3 className="ui-title">Asadbek Nosirjonov</h3>
+          <p className="ui-muted">Computer Engineering student at Gachon University. The project list below comes from <code>GET /api/projects</code>.</p>
+        </div>
+        <div className="ui-row">
+          {state.loading
+            ? <span className="ui-badge"><span className="ui-spinner" aria-hidden="true"></span> Contacting localhost:3000…</span>
+            : state.source === "api"
+              ? <span className="ui-badge ok">● Live from the Node API</span>
+              : <span className="ui-badge warn">● Server offline · bundled data</span>}
+          <button className="ui-btn sm ghost" onClick={() => setAttempt((n) => n + 1)} disabled={state.loading}>Retry</button>
+        </div>
+      </div>
+      {!state.loading && state.source === "fallback" && (
+        <p className="ui-alert info">Run <code>npm start</code> in <code>week 14/week 14-2/server</code> and press Retry to load the list from your own server.</p>
+      )}
+      <div className="ui-grid wide" aria-busy={state.loading}>
+        {state.loading
+          ? [1, 2, 3].map((i) => <div key={i} className="ui-skeleton" style={{ height: 170 }}></div>)
+          : state.projects.map((p) => <ProjectCard key={p.id} project={p} />)}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  return <NodePortfolio />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

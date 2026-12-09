@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Week 14-2 exercise 2: Reads students.json, averages three scores, assigns A–F and writes grades.json.">
+  <title>Grade calculator · Week 14-2 | Asadbek Nosirjonov</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/react-lab.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container"><div class="bar">
+      <a class="brand" href="../../index.html"><span class="mark" aria-hidden="true">AN</span><span><span class="name">Asadbek Nosirjonov</span><span class="sub">Web Programming Portfolio</span></span></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="../../index.html">Home</a></li>
+          <li><a href="../../index.html#weeks" aria-current="page">Assignments</a></li>
+          <li><a href="../../team%20files/index.html">Team project</a></li>
+          <li><a href="https://github.com/rootlab-2404/web-programing">GitHub</a></li>
+        </ul>
+      </nav>
+    </div></div>
+  </header>
+
+  <main id="main">
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../week14container.html">Week 14</a></li><li><a href="index.html">Week 14-2</a></li><li><span aria-current="page">Exercise 2</span></li></ol></nav>
+        <span class="eyebrow">Week 14-2 · Exercise 2 · Grade calculator</span>
+        <h1>Student grade calculator</h1>
+        <p class="lead">The Node script reads <code>students.json</code>, averages three scores per student, gives a letter grade and writes <code>grades.json</code>. The page runs the same calculation in the browser, so you can try your own scores.</p>
+        <ul class="meta" aria-label="Summary"><li class="tag accent">fs</li><li class="tag">JSON.parse</li><li class="tag">map + reduce</li><li class="tag">if / else</li></ul>
+      </div>
+    </div>
+
+    <div class="container main">
+      <section class="section" aria-labelledby="brief-title">
+        <div class="section-head"><h2 id="brief-title">Task</h2></div>
+        <div class="task-brief glass"><p>Write a Node.js program that:</p><ul><li>reads <code>students.json</code> with <code>fs</code>,</li><li>calculates each student's average of three scores,</li><li>assigns a grade: A 90+, B 80+, C 70+, D 60+, F below 60,</li><li>writes the results to <code>grades.json</code> and prints them.</li></ul><p>Run it: <code>npm run grades</code>.</p></div>
+      </section>
+      <section class="section" aria-labelledby="result-title">
+        <div class="section-head"><h2 id="result-title">Live result</h2><p>Running React 18 in the browser</p></div>
+        <div class="demo-frame"><div class="demo glass" id="root"><p class="loading"><span class="ui-spinner" aria-hidden="true"></span> Loading React…</p></div></div>
+      </section>
+
+      <section class="section" aria-labelledby="how-title">
+        <div class="section-head"><h2 id="how-title">How it works</h2></div>
+        <ul class="notes-list glass"><li><code>readFileSync()</code> returns the text and <code>JSON.parse()</code> turns it into an array of students. A short script that runs once can use the synchronous version.</li><li><code>reduce()</code> adds the scores, and dividing by <code>scores.length</code> keeps it right for any number of subjects. The average is rounded to one decimal.</li><li><code>letterGrade()</code> is an if / else chain from the highest grade down, so the first match wins.</li><li><code>writeFileSync()</code> saves the new array to <code>grades.json</code> and <code>console.table()</code> prints it as a table.</li><li>The calculator checks that every score is a number from 0 to 100 before it calculates.</li></ul>
+      </section>
+
+      <section class="section" aria-labelledby="code-title">
+        <div class="section-head"><h2 id="code-title">Code</h2><p>4 files</p></div>
+        <div class="code-stack">
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/grades.js</b></div>
+            <pre class="code" tabindex="0" aria-label="server/grades.js source code"><code><span class="c">// Week 14-2 · Task 02: Student Grade Calculator</span>
+<span class="c">// Run: node grades.js  -&gt;  prints a table and writes grades.json</span>
+<span class="k">const</span> fs = require(<span class="s">&quot;fs&quot;</span>);
+<span class="k">const</span> path = require(<span class="s">&quot;path&quot;</span>);
+
+<span class="k">function</span> letterGrade(average) {
+  <span class="k">if</span> (average &gt;= 90) <span class="k">return</span> <span class="s">&quot;A&quot;</span>;
+  <span class="k">if</span> (average &gt;= 80) <span class="k">return</span> <span class="s">&quot;B&quot;</span>;
+  <span class="k">if</span> (average &gt;= 70) <span class="k">return</span> <span class="s">&quot;C&quot;</span>;
+  <span class="k">if</span> (average &gt;= 60) <span class="k">return</span> <span class="s">&quot;D&quot;</span>;
+  <span class="k">return</span> <span class="s">&quot;F&quot;</span>;
+}
+
+<span class="k">const</span> students = JSON.parse(fs.readFileSync(path.join(__dirname, <span class="s">&quot;students.json&quot;</span>), <span class="s">&quot;utf8&quot;</span>));
+
+<span class="k">const</span> results = students.map((student) =&gt; {
+  <span class="k">const</span> total = student.scores.reduce((sum, score) =&gt; sum + score, 0);
+  <span class="k">const</span> average = Math.round((total / student.scores.length) * 10) / 10;
+  <span class="k">return</span> { name: student.name, average, grade: letterGrade(average) };
+});
+
+fs.writeFileSync(path.join(__dirname, <span class="s">&quot;grades.json&quot;</span>), JSON.stringify(results, null, 2));
+console.table(results);
+console.log(<span class="s">`Saved ${results.length} results to grades.json`</span>);</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/students.json</b></div>
+            <pre class="code" tabindex="0" aria-label="server/students.json source code"><code>[
+  { <span class="s">&quot;id&quot;</span>: 1, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Aziza Karimova&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Computer Engineering&quot;</span>, <span class="s">&quot;scores&quot;</span>: [95, 88, 92] },
+  { <span class="s">&quot;id&quot;</span>: 2, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Bekzod Tursunov&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Software Engineering&quot;</span>, <span class="s">&quot;scores&quot;</span>: [78, 84, 80] },
+  { <span class="s">&quot;id&quot;</span>: 3, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Diyora Ismoilova&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Data Science&quot;</span>, <span class="s">&quot;scores&quot;</span>: [70, 65, 71] },
+  { <span class="s">&quot;id&quot;</span>: 4, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Javohir Rasulov&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Computer Engineering&quot;</span>, <span class="s">&quot;scores&quot;</span>: [55, 62, 57] },
+  { <span class="s">&quot;id&quot;</span>: 5, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Malika Ergasheva&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Artificial Intelligence&quot;</span>, <span class="s">&quot;scores&quot;</span>: [96, 91, 96] },
+  { <span class="s">&quot;id&quot;</span>: 6, <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Jiwoo Park&quot;</span>, <span class="s">&quot;major&quot;</span>: <span class="s">&quot;Software Engineering&quot;</span>, <span class="s">&quot;scores&quot;</span>: [84, 79, 77] }
+]</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>server/grades.json (output)</b></div>
+            <pre class="code" tabindex="0" aria-label="server/grades.json (output) source code"><code>[
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Aziza Karimova&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 91.7,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;A&quot;</span>
+  },
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Bekzod Tursunov&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 80.7,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;B&quot;</span>
+  },
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Diyora Ismoilova&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 68.7,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;D&quot;</span>
+  },
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Javohir Rasulov&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 58.0,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;F&quot;</span>
+  },
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Malika Ergasheva&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 94.3,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;A&quot;</span>
+  },
+  {
+    <span class="s">&quot;name&quot;</span>: <span class="s">&quot;Jiwoo Park&quot;</span>,
+    <span class="s">&quot;average&quot;</span>: 80.0,
+    <span class="s">&quot;grade&quot;</span>: <span class="s">&quot;B&quot;</span>
+  }
+]</code></pre>
+          </div>
+          <div class="code-box">
+            <div class="code-bar"><i></i><i></i><i></i><b>GradeCalculator.jsx (browser version)</b></div>
+            <pre class="code" tabindex="0" aria-label="GradeCalculator.jsx (browser version) source code"><code><span class="c">// the same rules as grades.js</span>
+<span class="k">function</span> letterGrade(average) {
+  <span class="k">if</span> (average &gt;= 90) <span class="k">return</span> <span class="s">&quot;A&quot;</span>;
+  <span class="k">if</span> (average &gt;= 80) <span class="k">return</span> <span class="s">&quot;B&quot;</span>;
+  <span class="k">if</span> (average &gt;= 70) <span class="k">return</span> <span class="s">&quot;C&quot;</span>;
+  <span class="k">if</span> (average &gt;= 60) <span class="k">return</span> <span class="s">&quot;D&quot;</span>;
+  <span class="k">return</span> <span class="s">&quot;F&quot;</span>;
+}
+<span class="k">const</span> average = (scores) =&gt; Math.round((scores.reduce((s, n) =&gt; s + n, 0) / scores.length) * 10) / 10;
+
+<span class="k">function</span> GradeTable({ rows, caption }) {
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;table-scroll&quot;</span>&gt;&lt;table className=<span class="s">&quot;params grades&quot;</span>&gt;
+      &lt;caption className=<span class="s">&quot;ui-kicker&quot;</span>&gt;{caption}&lt;/caption&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Student&lt;/th&gt;&lt;th&gt;Scores&lt;/th&gt;&lt;th&gt;Average&lt;/th&gt;&lt;th&gt;Grade&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        {rows.map((r, i) =&gt; (
+          &lt;tr key={r.name + i}&gt;
+            &lt;td&gt;{r.name}&lt;/td&gt;&lt;td&gt;{r.scores.join(<span class="s">&quot; · &quot;</span>)}&lt;/td&gt;&lt;td&gt;{r.average.toFixed(1)}&lt;/td&gt;
+            &lt;td&gt;&lt;span className={<span class="s">&quot;grade g-&quot;</span> + r.grade}&gt;{r.grade}&lt;/span&gt;&lt;/td&gt;
+          &lt;/tr&gt;
+        ))}
+      &lt;/tbody&gt;
+    &lt;/table&gt;&lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> GradeCalculator() {
+  <span class="k">const</span> [form, setForm] = useState({ name: <span class="s">&quot;&quot;</span>, s1: <span class="s">&quot;&quot;</span>, s2: <span class="s">&quot;&quot;</span>, s3: <span class="s">&quot;&quot;</span> });
+  <span class="k">const</span> [error, setError] = useState(<span class="s">&quot;&quot;</span>);
+  <span class="k">const</span> [results, setResults] = useState([]);
+
+  <span class="k">const</span> change = (e) =&gt; setForm((f) =&gt; ({ ...f, [e.target.name]: e.target.value }));
+
+  <span class="k">function</span> calculate(e) {
+    e.preventDefault();
+    <span class="k">const</span> scores = [form.s1, form.s2, form.s3].map(Number);
+    <span class="k">if</span> (!form.name.trim()) <span class="k">return</span> setError(<span class="s">&quot;Enter the student&#x27;s name.&quot;</span>);
+    <span class="k">if</span> ([form.s1, form.s2, form.s3].some((v) =&gt; v === <span class="s">&quot;&quot;</span>) || scores.some((n) =&gt; isNaN(n) || n &lt; 0 || n &gt; 100)) {
+      <span class="k">return</span> setError(<span class="s">&quot;Every score must be a number from 0 to 100.&quot;</span>);
+    }
+    setError(<span class="s">&quot;&quot;</span>);
+    <span class="k">const</span> avg = average(scores);
+    setResults((prev) =&gt; [{ name: form.name.trim(), scores, average: avg, grade: letterGrade(avg) }, ...prev]);
+    setForm({ name: <span class="s">&quot;&quot;</span>, s1: <span class="s">&quot;&quot;</span>, s2: <span class="s">&quot;&quot;</span>, s3: <span class="s">&quot;&quot;</span> });
+  }
+
+  <span class="k">const</span> fromFile = STUDENTS_JSON.map((s) =&gt; {
+    <span class="k">const</span> avg = average(s.scores);
+    <span class="k">return</span> { name: s.name, scores: s.scores, average: avg, grade: letterGrade(avg) };
+  });
+
+  <span class="k">return</span> (
+    &lt;div className=<span class="s">&quot;ui&quot;</span>&gt;
+      &lt;form className=<span class="s">&quot;ui-card ui&quot;</span> onSubmit={calculate} noValidate&gt;
+        &lt;div className=<span class="s">&quot;ui-grid&quot;</span>&gt;
+          &lt;div className=<span class="s">&quot;ui-field&quot;</span>&gt;&lt;label htmlFor=<span class="s">&quot;name&quot;</span>&gt;Student name&lt;/label&gt;
+            &lt;input id=<span class="s">&quot;name&quot;</span> name=<span class="s">&quot;name&quot;</span> className=<span class="s">&quot;ui-input&quot;</span> value={form.name} onChange={change} /&gt;&lt;/div&gt;
+          {[<span class="s">&quot;s1&quot;</span>, <span class="s">&quot;s2&quot;</span>, <span class="s">&quot;s3&quot;</span>].map((k, i) =&gt; (
+            &lt;div className=<span class="s">&quot;ui-field&quot;</span> key={k}&gt;&lt;label htmlFor={k}&gt;Subject {i + 1}&lt;/label&gt;
+              &lt;input id={k} name={k} className=<span class="s">&quot;ui-input&quot;</span> type=<span class="s">&quot;number&quot;</span> min=<span class="s">&quot;0&quot;</span> max=<span class="s">&quot;100&quot;</span> inputMode=<span class="s">&quot;numeric&quot;</span> value={form[k]} onChange={change} /&gt;&lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+        {error &amp;&amp; &lt;p className=<span class="s">&quot;ui-error&quot;</span> role=<span class="s">&quot;alert&quot;</span>&gt;{error}&lt;/p&gt;}
+        &lt;div className=<span class="s">&quot;ui-row between&quot;</span>&gt;
+          &lt;div className=<span class="s">&quot;ui-row&quot;</span>&gt;
+            &lt;button className=<span class="s">&quot;ui-btn&quot;</span> type=<span class="s">&quot;submit&quot;</span>&gt;Calculate grade&lt;/button&gt;
+            &lt;button className=<span class="s">&quot;ui-btn ghost&quot;</span> type=<span class="s">&quot;button&quot;</span> onClick={() =&gt; setResults([])} disabled={!results.length}&gt;Clear results&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;p className=<span class="s">&quot;ui-muted&quot;</span>&gt;A 90–100 · B 80–89 · C 70–79 · D 60–69 · F below 60&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+      {results.length
+        ? &lt;GradeTable rows={results} caption=<span class="s">&quot;This session&quot;</span> /&gt;
+        : &lt;p className=<span class="s">&quot;ui-empty&quot;</span>&gt;Nothing calculated yet. Add a name and three scores.&lt;/p&gt;}
+      &lt;GradeTable rows={fromFile} caption=<span class="s">&quot;students.json, computed with map + reduce (same as node grades.js)&quot;</span> /&gt;
+    &lt;/div&gt;
+  );
+}
+
+<span class="k">function</span> App() {
+  <span class="k">return</span> &lt;GradeCalculator /&gt;;
+}
+
+ReactDOM.createRoot(document.getElementById(<span class="s">&quot;root&quot;</span>)).render(&lt;App /&gt;);</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <nav class="pager" aria-label="Exercises">
+        <a href="task1.html"><span>Previous</span><strong>&larr; 01 · Node.js server</strong></a>
+        <a class="next" href="task3.html"><span>Next</span><strong>03 · Node.js exercises &rarr;</strong></a>
+      </nav>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>&copy; 2026 Asadbek Nosirjonov · Student ID 202537228 · Computer Engineering</span>
+      <a href="https://github.com/rootlab-2404/web-programing">Source on GitHub</a>
+    </div>
+  </footer>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js" crossorigin></script>
+  <script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+// same data as server/students.json and server/projects.json
+const STUDENTS_JSON = [{"id": 1, "name": "Aziza Karimova", "major": "Computer Engineering", "scores": [95, 88, 92]}, {"id": 2, "name": "Bekzod Tursunov", "major": "Software Engineering", "scores": [78, 84, 80]}, {"id": 3, "name": "Diyora Ismoilova", "major": "Data Science", "scores": [70, 65, 71]}, {"id": 4, "name": "Javohir Rasulov", "major": "Computer Engineering", "scores": [55, 62, 57]}, {"id": 5, "name": "Malika Ergasheva", "major": "Artificial Intelligence", "scores": [96, 91, 96]}, {"id": 6, "name": "Jiwoo Park", "major": "Software Engineering", "scores": [84, 79, 77]}];
+const PROJECTS_JSON = [{"id": "cybershield", "title": "CyberShield", "description": "A security dashboard with live news from four sources, a Threat Pulse, a Password Lab and a quiz.", "tech": ["JavaScript", "RSS / APIs", "Charts"], "url": "cybershield/index.html"}, {"id": "github-portfolio", "title": "GitHub API portfolio", "description": "A routed React portfolio that loads repositories, commits and profile data from the GitHub REST API.", "tech": ["React", "React Router", "REST API"], "url": "week%2014/week%2014-1/github-portfolio/index.html"}, {"id": "portfolio-spa", "title": "Portfolio SPA", "description": "Home, About, Projects, project details and Contact as one React Router app with no reloads.", "tech": ["React", "React Router"], "url": "week%2013/week%2013-2/portfolio/index.html"}, {"id": "weather", "title": "Weather dashboard", "description": "Live weather from Open-Meteo by city, coordinates or location, built with useEffect.", "tech": ["React", "useEffect", "Open-Meteo"], "url": "week%2012/week%2012-2/homework.html"}, {"id": "travel-planner", "title": "AI Travel Planner", "description": "TravelAI, the Team 19 project. My role was the designer.", "tech": ["UI design", "Team work"], "url": "https://bahriddinoff01.github.io/ai-travel-planner/"}];
+
+// the same rules as grades.js
+function letterGrade(average) {
+  if (average >= 90) return "A";
+  if (average >= 80) return "B";
+  if (average >= 70) return "C";
+  if (average >= 60) return "D";
+  return "F";
+}
+const average = (scores) => Math.round((scores.reduce((s, n) => s + n, 0) / scores.length) * 10) / 10;
+
+function GradeTable({ rows, caption }) {
+  return (
+    <div className="table-scroll"><table className="params grades">
+      <caption className="ui-kicker">{caption}</caption>
+      <thead><tr><th>Student</th><th>Scores</th><th>Average</th><th>Grade</th></tr></thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={r.name + i}>
+            <td>{r.name}</td><td>{r.scores.join(" · ")}</td><td>{r.average.toFixed(1)}</td>
+            <td><span className={"grade g-" + r.grade}>{r.grade}</span></td>
+          </tr>
+        ))}
+      </tbody>
+    </table></div>
+  );
+}
+
+function GradeCalculator() {
+  const [form, setForm] = useState({ name: "", s1: "", s2: "", s3: "" });
+  const [error, setError] = useState("");
+  const [results, setResults] = useState([]);
+
+  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  function calculate(e) {
+    e.preventDefault();
+    const scores = [form.s1, form.s2, form.s3].map(Number);
+    if (!form.name.trim()) return setError("Enter the student's name.");
+    if ([form.s1, form.s2, form.s3].some((v) => v === "") || scores.some((n) => isNaN(n) || n < 0 || n > 100)) {
+      return setError("Every score must be a number from 0 to 100.");
+    }
+    setError("");
+    const avg = average(scores);
+    setResults((prev) => [{ name: form.name.trim(), scores, average: avg, grade: letterGrade(avg) }, ...prev]);
+    setForm({ name: "", s1: "", s2: "", s3: "" });
+  }
+
+  const fromFile = STUDENTS_JSON.map((s) => {
+    const avg = average(s.scores);
+    return { name: s.name, scores: s.scores, average: avg, grade: letterGrade(avg) };
+  });
+
+  return (
+    <div className="ui">
+      <form className="ui-card ui" onSubmit={calculate} noValidate>
+        <div className="ui-grid">
+          <div className="ui-field"><label htmlFor="name">Student name</label>
+            <input id="name" name="name" className="ui-input" value={form.name} onChange={change} /></div>
+          {["s1", "s2", "s3"].map((k, i) => (
+            <div className="ui-field" key={k}><label htmlFor={k}>Subject {i + 1}</label>
+              <input id={k} name={k} className="ui-input" type="number" min="0" max="100" inputMode="numeric" value={form[k]} onChange={change} /></div>
+          ))}
+        </div>
+        {error && <p className="ui-error" role="alert">{error}</p>}
+        <div className="ui-row between">
+          <div className="ui-row">
+            <button className="ui-btn" type="submit">Calculate grade</button>
+            <button className="ui-btn ghost" type="button" onClick={() => setResults([])} disabled={!results.length}>Clear results</button>
+          </div>
+          <p className="ui-muted">A 90–100 · B 80–89 · C 70–79 · D 60–69 · F below 60</p>
+        </div>
+      </form>
+      {results.length
+        ? <GradeTable rows={results} caption="This session" />
+        : <p className="ui-empty">Nothing calculated yet. Add a name and three scores.</p>}
+      <GradeTable rows={fromFile} caption="students.json, computed with map + reduce (same as node grades.js)" />
+    </div>
+  );
+}
+
+function App() {
+  return <GradeCalculator />;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
